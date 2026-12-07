@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import datetime as dt
 import json
 import math
 import os
@@ -125,7 +124,10 @@ def read_prices(catalog_ids: set[str]) -> dict:
     missing = sorted(catalog_ids - items.keys())
     if missing:
         print(f"PERINGATAN: {len(missing)} bahan belum punya harga: {', '.join(missing)}", file=sys.stderr)
-    return {"region": "DKI Jakarta", "built": dt.date.today().isoformat(), "items": items}
+    # "built" = tanggal data harga terbaru (bukan tanggal build), supaya hasil build deterministik
+    # dan CI bisa membandingkan aset tanpa gagal hanya karena hari berganti.
+    latest = max((v["date"] for v in items.values()), default="")
+    return {"region": "DKI Jakarta", "built": latest, "items": items}
 
 
 def embed(texts: list[str]) -> tuple[list[list[float]], str]:
@@ -177,7 +179,7 @@ def main() -> None:
         raise SystemExit(f"VALIDASI GAGAL: {e}")
     models = json.loads((SRC / "models.json").read_text(encoding="utf-8"))
 
-    meta = {"built": dt.date.today().isoformat(), "embedModel": None, "dim": 0}
+    meta = {"embedModel": None, "dim": 0}
     if args.embed:
         names = {c["id"]: c["name"] for c in catalog}
         cat_txt = [f"{c['name']}; {', '.join(c['synonyms'])}; {c['category']}" for c in catalog]
