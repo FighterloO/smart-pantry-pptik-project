@@ -1,0 +1,7 @@
+file,bahan_benar,kotak
+# Contoh format. Foto di folder ini hanya gambar polos 8x8 piksel untuk uji --dry-run.
+01_tomat.png,tomat=3,
+02_wortel.png,wortel,
+03_tempe.png,tempe=1,
+c01_campuran.png,tomat|wortel|bawang_merah,tomat:100 100 300 300|tomat:100 350 300 550|wortel:400 100 600 700|bawang_merah:650 650 900 900
+c02_campuran.png,telur_ayam=2|tahu|cabai_rawit,telur_ayam:50 50 250 250|telur_ayam:50 300 250 500|tahu:300 300 700 700|cabai_rawit:750 50 950 300
