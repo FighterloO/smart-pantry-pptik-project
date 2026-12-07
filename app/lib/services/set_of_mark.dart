@@ -39,6 +39,17 @@ Jawab HANYA JSON:
 {"marks":[{"id":1,"catalog_id":"tomat","label":"tomat","confidence":0.9}],"extra":[]}
 ''';
 
+/// Mode tanpa YOLO (model deteksi belum ada / tidak menemukan kotak): LLM mencari sendiri bahan + kotaknya.
+String identifyPrompt(Iterable<String> catalogIds) => '''
+Kamu pengenal bahan makanan mentah.
+Sebutkan SETIAP bahan makanan yang terlihat di foto beserta jumlahnya.
+Pilih catalog_id HANYA dari daftar: ${catalogIds.join(', ')}.
+Jika bukan bahan di daftar, isi catalog_id null dan tulis namanya di label.
+Beri box [ymin,xmin,ymax,xmax] skala 0-1000 untuk tiap bahan (satu kotak meliputi semua buah bahan itu).
+Jawab HANYA JSON:
+{"items":[{"catalog_id":"tomat","label":"tomat","count":4,"unit":"buah","confidence":0.9,"box":[140,80,700,420]}]}
+''';
+
 class MarkLabel {
   const MarkLabel({required this.id, required this.catalogId, required this.label, required this.confidence});
 

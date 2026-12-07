@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+
+import '../../../services/scan_config.dart';
 
 /// Bottom sheet tombol "+": Foto · Galeri · Manual (mockup layar 2).
 Future<void> showAddSheet(BuildContext context) {
@@ -40,6 +43,7 @@ Future<void> showAddSheet(BuildContext context) {
             'Tips foto: cahaya terang, latar polos, bahan tidak saling menumpuk, maksimal ±6 jenis per foto.',
             style: TextStyle(fontSize: 12),
           ),
+          const _QuotaRow(),
         ]),
       ),
     ),
@@ -50,14 +54,43 @@ Future<void> _pick(BuildContext context, ImageSource source) async {
   // image_picker sudah mengecilkan & mengompres foto (Keputusan K5).
   final file = await ImagePicker().pickImage(source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 70);
   if (file == null || !context.mounted) return;
-  final bytes = await file.length();
+  final bytes = await file.readAsBytes();
   if (!context.mounted) return;
-  final messenger = ScaffoldMessenger.of(context);
+  final router = GoRouter.of(context);
   Navigator.pop(context);
-  // TODO(MB, Fase 2): kirim ke ScanController -> AiClient.identify -> LabelMapper -> layar konfirmasi.
-  messenger.showSnackBar(
-    SnackBar(content: Text('Foto siap (${(bytes / 1024).round()} KB). Identifikasi AI dibuat di Fase 2.')),
-  );
+  // Foto hanya dibawa di memori ke layar konfirmasi; tidak disimpan.
+  router.go('/dapur/scan', extra: bytes);
+}
+
+/// "Scan hari ini 13 / 50" (mockup layar 2), peringatan mulai 45/50.
+class _QuotaRow extends ConsumerWidget {
+  const _QuotaRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final q = ref.watch(quotaCounterProvider).valueOrNull;
+    if (q == null) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    final color = q.exhausted ? scheme.error : (q.shouldWarn ? scheme.tertiary : scheme.onSurfaceVariant);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(children: [
+        Icon(Icons.bolt, size: 16, color: color),
+        const SizedBox(width: 4),
+        Text('Scan hari ini ${q.used} / ${q.limit}', style: TextStyle(fontSize: 12, color: color)),
+        if (q.shouldWarn) ...[
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              q.exhausted ? 'Kuota habis, isi manual dulu' : 'Kuota hampir habis',
+              style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
 }
 
 class _Option extends StatelessWidget {
