@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import json
 import math
 import os
@@ -103,10 +104,18 @@ def read_recipes(catalog_ids: set[str]) -> list[dict]:
                 raise ValidationError(f"recipes.json '{r['id']}': bahan '{ing['catalogId']}' tidak ada di katalog")
             if ing["unit"] not in VALID_UNITS:
                 raise ValidationError(f"recipes.json '{r['id']}': satuan '{ing['unit']}' tidak dikenal")
+            if not ing["qty"] > 0:
+                raise ValidationError(f"recipes.json '{r['id']}': qty '{ing['catalogId']}' harus > 0")
+        if not r.get("title") or not r.get("ingredients") or not r.get("steps"):
+            raise ValidationError(f"recipes.json '{r['id']}': judul, bahan, dan langkah wajib diisi")
+        ids = [i["catalogId"] for i in r["ingredients"]]
+        if len(ids) != len(set(ids)):
+            raise ValidationError(f"recipes.json '{r['id']}': bahan yang sama ditulis dua kali")
     return recipes
 
 
-def read_prices(catalog_ids: set[str]) -> dict:
+def read_prices(catalog: dict[str, dict]) -> dict:
+    catalog_ids = set(catalog)
     items = {}
     with open(SRC / "prices.csv", encoding="utf-8", newline="") as f:
         for n, row in enumerate(csv.DictReader(f), start=2):
@@ -115,9 +124,22 @@ def read_prices(catalog_ids: set[str]) -> dict:
                 raise ValidationError(f"prices.csv baris {n}: '{cid}' tidak ada di katalog")
             if not row["source"].strip() or not row["date"].strip():
                 raise ValidationError(f"prices.csv baris {n}: sumber dan tanggal wajib diisi")
+            if cid in items:
+                raise ValidationError(f"prices.csv baris {n}: '{cid}' muncul dua kali")
+            if row["unit"].strip() != catalog[cid]["marketUnit"]:
+                raise ValidationError(
+                    f"prices.csv baris {n}: satuan '{row['unit']}' harus sama dengan satuan pasar "
+                    f"'{catalog[cid]['marketUnit']}' di katalog")
+            try:
+                dt.date.fromisoformat(row["date"].strip())
+                price = int(row["price"])
+            except ValueError:
+                raise ValidationError(f"prices.csv baris {n}: harga harus bilangan bulat dan tanggal YYYY-MM-DD")
+            if price <= 0:
+                raise ValidationError(f"prices.csv baris {n}: harga harus > 0")
             items[cid] = {
                 "unit": row["unit"].strip(),
-                "price": int(row["price"]),
+                "price": price,
                 "source": row["source"].strip(),
                 "date": row["date"].strip(),
             }
@@ -174,7 +196,7 @@ def main() -> None:
         catalog = read_catalog()
         ids = {c["id"] for c in catalog}
         recipes = read_recipes(ids)
-        prices = read_prices(ids)
+        prices = read_prices({c["id"]: c for c in catalog})
     except ValidationError as e:
         raise SystemExit(f"VALIDASI GAGAL: {e}")
     models = json.loads((SRC / "models.json").read_text(encoding="utf-8"))

@@ -1,1 +1,19 @@
 catalog_id,unit,price,source,date
+tomat,kg,19200,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Tomat Buah', rata-rata pasar DKI per kg",2026-12-07
+cabai_merah,kg,77633,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Cabe Merah Keriting', rata-rata pasar DKI per kg",2026-12-07
+cabai_rawit,kg,85267,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Cabe Rawit Merah', rata-rata pasar DKI per kg",2026-12-07
+bawang_merah,kg,42767,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Bawang Merah', rata-rata pasar DKI per kg",2026-12-07
+bawang_putih,kg,40500,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Bawang Putih', rata-rata pasar DKI per kg",2026-12-07
+kentang,kg,19000,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Kentang (sedang)', rata-rata pasar DKI per kg",2026-12-07
+telur_ayam,kg,26900,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Telur Ayam Ras', rata-rata pasar DKI per kg",2026-12-07
+daging_ayam,kg,38150,"PIHPS Nasional BI (https://www.bi.go.id/hargapangan), 'Daging Ayam Ras Segar', pasar tradisional DKI Jakarta per kg",2026-12-04
+garam,bungkus,5250,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Garam Dapur', rata-rata pasar DKI per bungkus 250 g",2026-12-07
+gula_pasir,kg,18850,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Gula Pasir', rata-rata pasar DKI per kg",2026-12-07
+minyak_goreng,liter,16890,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Minyak Goreng MINYAKITA', rata-rata pasar DKI per liter",2026-12-07
+kelapa,butir,15033,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Kelapa Kupas', rata-rata pasar DKI per butir",2026-12-07
+tepung_terigu,kg,11833,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Tepung Terigu', rata-rata pasar DKI per kg",2026-12-07
+beras,kg,13833,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Beras Medium', rata-rata pasar DKI per kg",2026-12-07
+ikan_kembung,kg,53250,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Ikan Kembung', rata-rata pasar DKI per kg",2026-12-07
+ikan_lele,kg,31333,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Ikan Lele', rata-rata pasar DKI per kg",2026-12-07
+ikan_bandeng,kg,49000,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Ikan Bandeng (sedang)', rata-rata pasar DKI per kg",2026-12-07
+daging_sapi,kg,146667,"Info Pangan Jakarta (https://infopangan.jakarta.go.id), komoditas 'Daging Sapi', rata-rata pasar DKI per kg",2026-12-07
