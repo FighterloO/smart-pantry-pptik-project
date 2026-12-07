@@ -21,6 +21,49 @@ daging_ayam,Daging ayam,ayam|ayam potong,protein,1,0,2,gram,kg,0.5,1,0
 jeruk_nipis,Jeruk nipis,jeruk limau,bumbu,1,7,21,buah,kg,0.25,40,0
 daun_bawang,Daun bawang,bawang daun,bumbu,0,2,7,batang,ikat,1,20,0
 seledri,Seledri,daun sop,bumbu,0,2,7,batang,ikat,1,10,0
-garam,Garam,,bumbu,0,365,365,sdt,bungkus,1,5,1
+garam,Garam,garam dapur|uyah,bumbu,0,365,365,sdt,bungkus,1,5,1
 gula_pasir,Gula pasir,gula,bumbu,0,365,365,sdt,kg,0.25,4,1
-minyak_goreng,Minyak goreng,minyak,bumbu,0,180,180,sdm,liter,1,13,1
+minyak_goreng,Minyak goreng,minyak|minyak sayur,bumbu,0,180,180,sdm,liter,1,13,1
+merica,Merica bubuk,lada|merica|sahang,bumbu,0,365,365,sdt,bungkus,1,2,1
+ketumbar,Ketumbar bubuk,ketumbar|katumbar,bumbu,0,365,365,sdt,bungkus,1,2,1
+kecap_manis,Kecap manis,kecap,bumbu,0,365,365,sdm,bungkus,1,15,1
+kaldu_bubuk,Kaldu bubuk,penyedap|kaldu ayam|kaldu jamur|royco|masako,bumbu,0,365,365,sdt,bungkus,1,4,1
+kecap_asin,Kecap asin,,bumbu,0,365,365,sdm,bungkus,1,15,0
+saus_tiram,Saus tiram,saos tiram,bumbu,0,180,180,sdm,bungkus,1,15,0
+saus_sambal,Saus sambal,saos sambal|saus cabai,bumbu,0,180,180,sdm,bungkus,1,15,0
+kemiri,Kemiri,muncang,bumbu,0,90,180,butir,kg,0.1,4,0
+lengkuas,Lengkuas,laos|laja,bumbu,0,7,21,gram,kg,0.1,1,0
+jahe,Jahe,jahe merah|jae,bumbu,0,14,30,gram,kg,0.1,1,0
+kunyit,Kunyit,kunir|koneng,bumbu,0,14,30,gram,kg,0.1,1,0
+serai,Serai,sereh|sere,bumbu,0,5,14,batang,ikat,1,15,0
+daun_salam,Daun salam,salam,bumbu,0,7,21,lembar,ikat,1,0.5,0
+daun_jeruk,Daun jeruk,daun jeruk purut,bumbu,0,5,14,lembar,ikat,1,0.3,0
+kemangi,Kemangi,daun kemangi|surawung,bumbu,0,1,4,ikat,ikat,1,50,0
+asam_jawa,Asam jawa,asem|asam,bumbu,0,180,365,gram,bungkus,1,1,0
+terasi,Terasi,belacan,bumbu,0,180,365,gram,bungkus,1,1,0
+gula_merah,Gula merah,gula jawa|gula aren|gula kelapa,bumbu,0,90,180,gram,kg,0.25,1,0
+bawang_goreng,Bawang goreng,brambang goreng,bumbu,0,30,60,sdm,bungkus,1,5,0
+cabai_hijau,Cabai hijau,cabe hijau|cabe ijo|lombok ijo,bumbu,0,3,10,buah,kg,0.1,10,0
+kacang_tanah,Kacang tanah,suuk|kacang tanah kupas,bumbu,0,60,120,gram,kg,0.25,1,0
+santan,Santan kemasan,santan|santan instan|santan kara,bumbu,0,180,180,bungkus,bungkus,1,65,0
+kelapa,Kelapa kupas,kelapa|kelapa parut|kelapa tua,bumbu,0,3,7,butir,butir,1,400,0
+tepung_terigu,Tepung terigu,terigu|tepung,karbohidrat,0,180,180,gram,kg,0.5,1,0
+tepung_beras,Tepung beras,,karbohidrat,0,180,180,gram,bungkus,1,1,0
+beras,Beras,nasi|beras putih,karbohidrat,0,180,180,gram,kg,1,1,0
+mi_telur,Mi telur,mie telur|mi kering|mie kuning,karbohidrat,0,180,180,bungkus,bungkus,1,200,0
+mi_instan,Mi instan,mie instan|indomie|mi rebus|mi goreng instan,karbohidrat,0,180,180,bungkus,bungkus,1,85,0
+bihun,Bihun,mihun|bihun jagung,karbohidrat,0,180,180,bungkus,bungkus,1,175,0
+jagung,Jagung manis,jagung,sayur,0,2,5,buah,kg,0.5,300,0
+labu_siam,Labu siam,jipang|manisa|waluh siam,sayur,0,7,21,buah,kg,0.5,300,0
+tauge,Tauge,toge|kecambah,sayur,0,1,3,gram,kg,0.25,1,0
+kacang_panjang,Kacang panjang,kacang lanjaran,sayur,0,2,5,ikat,ikat,1,250,0
+brokoli,Brokoli,brokoli hijau,sayur,0,2,5,buah,kg,0.25,300,0
+sawi_putih,Sawi putih,petsai|pecay,sayur,0,3,10,buah,kg,0.5,800,0
+pakcoy,Pakcoy,pak choi|sawi sendok,sayur,0,1,4,ikat,ikat,1,250,0
+jamur_tiram,Jamur tiram,jamur,sayur,0,1,4,gram,kg,0.25,1,0
+ikan_kembung,Ikan kembung,kembung|banyar,protein,0,0,2,gram,kg,0.5,1,0
+ikan_lele,Ikan lele,lele,protein,0,0,2,gram,kg,0.5,1,0
+ikan_bandeng,Ikan bandeng,bandeng,protein,0,0,2,gram,kg,0.5,1,0
+ikan_teri,Ikan teri,teri|teri medan|teri nasi,protein,0,30,90,gram,kg,0.1,1,0
+udang,Udang,udang kupas|udang segar,protein,0,0,2,gram,kg,0.25,1,0
+daging_sapi,Daging sapi,sapi|daging has,protein,0,0,3,gram,kg,0.25,1,0
