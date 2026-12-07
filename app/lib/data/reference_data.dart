@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/remote_data.dart';
+
 /// Data referensi baca-saja yang dibundel di assets/data/ (dibangun oleh tools/catalog/build_index.py).
 
 List<double> _vec(Object? v) =>
@@ -184,6 +186,7 @@ class ReferenceData {
   }
 }
 
+// Versi unduhan (Atur > Perbarui harga) dipakai bila lebih baru dari aset bawaan.
 final referenceDataProvider = FutureProvider<ReferenceData>(
-  (ref) => ReferenceData.load(rootBundle),
+  (ref) async => ReferenceData.load(await ref.watch(referenceBundleProvider.future)),
 );

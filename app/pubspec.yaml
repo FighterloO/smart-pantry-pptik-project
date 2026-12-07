@@ -40,6 +40,10 @@ dependencies:
   shared_preferences: ^2.3.3
   url_launcher: ^6.3.1
 
+  # Cadangan & pulihkan (alur E)
+  share_plus: ^11.0.0
+  file_picker: ^10.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
