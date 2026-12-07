@@ -1,0 +1,8 @@
+{
+  "_catatan": "Isi setelah langkah 05 (uji model). ID model gratis berubah-ubah, cek ulang tiap 2 minggu.",
+  "updated": "",
+  "providers": {
+    "openRouter": { "visionPrimary": "", "visionFallback": [], "embedModel": "", "dailyLimit": 50 },
+    "gemini": { "visionPrimary": "", "visionFallback": [], "embedModel": "" }
+  }
+}

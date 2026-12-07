@@ -1,0 +1,26 @@
+id,name,synonyms,category,detectable,shelf_ruang,shelf_kulkas,default_unit,market_unit,min_buy,grams_per_unit,staple
+tomat,Tomat,tomat merah|tomat buah,sayur,1,5,10,buah,kg,0.25,100,0
+cabai_merah,Cabai merah,cabe merah|lombok merah|cabai keriting,bumbu,1,3,10,buah,kg,0.1,10,0
+cabai_rawit,Cabai rawit,cabe rawit|lombok rawit|cengek,bumbu,1,3,10,buah,kg,0.1,3,0
+bawang_merah,Bawang merah,brambang,bumbu,1,30,30,siung,kg,0.25,8,0
+bawang_putih,Bawang putih,bawang bodas,bumbu,1,30,30,siung,kg,0.25,5,0
+bawang_bombay,Bawang bombay,bawang bombai,bumbu,1,30,30,buah,kg,0.25,150,0
+kentang,Kentang,,sayur,1,21,30,buah,kg,0.25,150,0
+wortel,Wortel,,sayur,1,5,14,buah,kg,0.25,100,0
+kubis,Kubis,kol|kobis,sayur,1,3,10,buah,kg,0.5,1000,0
+sawi_hijau,Sawi hijau,caisim|sawi,sayur,1,1,4,ikat,ikat,1,250,0
+kangkung,Kangkung,,sayur,1,1,3,ikat,ikat,1,250,0
+bayam,Bayam,,sayur,1,1,3,ikat,ikat,1,250,0
+terong,Terong,terung,sayur,1,3,7,buah,kg,0.25,200,0
+mentimun,Mentimun,timun|ketimun,sayur,1,3,7,buah,kg,0.25,200,0
+buncis,Buncis,,sayur,1,2,5,gram,kg,0.25,1,0
+telur_ayam,Telur ayam,telur|telor,protein,1,14,30,butir,kg,0.25,60,0
+tahu,Tahu,tahu putih|tahu kuning,protein,1,1,3,potong,potong,1,80,0
+tempe,Tempe,,protein,1,2,5,papan,papan,1,250,0
+daging_ayam,Daging ayam,ayam|ayam potong,protein,1,0,2,gram,kg,0.5,1,0
+jeruk_nipis,Jeruk nipis,jeruk limau,bumbu,1,7,21,buah,kg,0.25,40,0
+daun_bawang,Daun bawang,bawang daun,bumbu,0,2,7,batang,ikat,1,20,0
+seledri,Seledri,daun sop,bumbu,0,2,7,batang,ikat,1,10,0
+garam,Garam,,bumbu,0,365,365,sdt,bungkus,1,5,1
+gula_pasir,Gula pasir,gula,bumbu,0,365,365,sdt,kg,0.25,4,1
+minyak_goreng,Minyak goreng,minyak,bumbu,0,180,180,sdm,liter,1,13,1

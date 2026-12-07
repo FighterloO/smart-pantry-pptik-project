@@ -1,0 +1,1753 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Rencana Pengembangan SmartPantry</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: dokumen kerja satu kolom (maks 1080px), nav seksi lengket di atas, mockup layar HP dalam grid yang membungkus. */
+:root{
+  --bg:#F4F7F3; --surface:#FFFFFF; --surface-2:#E9EFE8; --fg:#16201A; --muted:#55625A; --line:#D6DED5;
+  --accent:#1E6B47; --accent-soft:#DBECE1; --warn:#9A6A06; --warn-soft:#F8EDD2; --danger:#B3321F; --danger-soft:#F7E1DD;
+  --code-bg:#EDF2EB; --frame:#1A2420;
+  /* Token aplikasi (permukaan mockup = tampilan terang aplikasi, sengaja tetap) */
+  --a-bg:#F7F8F4; --a-card:#FFFFFF; --a-ink:#18221C; --a-mute:#5E6B63; --a-line:#E2E7E1;
+  --a-pri:#1E6B47; --a-pri-ink:#FFFFFF; --a-pri-soft:#E3F0E8; --a-warn:#B57F0A; --a-warn-soft:#FBF1D9;
+  --a-dang:#C2392A; --a-dang-soft:#F9E3E0; --a-cam:#0E1411;
+  --f-display:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1411; --surface:#151D19; --surface-2:#1B2620; --fg:#E4EBE6; --muted:#9AA8A0; --line:#2A3731;
+    --accent:#62C793; --accent-soft:#1B3729; --warn:#E6B552; --warn-soft:#3A2F14; --danger:#F08070; --danger-soft:#3E1F1A;
+    --code-bg:#111915; --frame:#3B4B43; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1411; --surface:#151D19; --surface-2:#1B2620; --fg:#E4EBE6; --muted:#9AA8A0; --line:#2A3731;
+  --accent:#62C793; --accent-soft:#1B3729; --warn:#E6B552; --warn-soft:#3A2F14; --danger:#F08070; --danger-soft:#3E1F1A;
+  --code-bg:#111915; --frame:#3B4B43; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:clamp(28px,4.4vw,42px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:700}
+h4{font-size:15px;font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+code,pre,.mono{font-family:var(--f-mono);font-size:13px}
+:not(pre)>code{background:var(--code-bg);padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.5;margin:0}
+.eyebrow{font-family:var(--f-display);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+.prose{max-width:70ch;display:grid;gap:10px}
+
+/* Header */
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:36px 26px;display:grid;gap:14px}
+.lede{font-size:17px;max-width:68ch;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--fg)}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:thin}
+nav.toc a{flex:none;text-decoration:none;color:var(--muted);font-size:13.5px;font-weight:500;padding:6px 10px;border-radius:8px;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--surface-2);color:var(--fg);outline:none}
+nav.toc a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.toc{box-shadow:0 6px 14px -12px rgba(10,30,20,.35)}
+
+main .wrap{display:grid;gap:64px;padding-block:44px 80px}
+section{display:grid;gap:22px;scroll-margin-top:64px;min-width:0}
+.sec-head{display:grid;gap:6px}
+
+/* Kartu & grid */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:8px;align-content:start;min-width:0}
+.card ul,.card ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.decision{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start}
+.decision .k{font-family:var(--f-mono);font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:6px;margin-top:2px}
+.callout{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:14px 18px;display:grid;gap:6px}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.warn strong{color:var(--warn)}
+
+/* Tabel */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-display);font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td code{white-space:nowrap}
+
+/* Diagram mermaid */
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto;display:grid;gap:10px}
+.diagram pre.mermaid{margin:0;background:transparent;text-align:center;font-family:var(--f-body)}
+.diagram figcaption{font-size:13.5px;color:var(--muted)}
+
+/* Swatch */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.sw .chip{height:64px}
+.sw .lbl{padding:8px 12px;display:grid;font-size:13px}
+.sw .lbl b{font-family:var(--f-display)}
+
+/* Mockup HP */
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:34px 24px}
+figure.screen{margin:0;display:grid;gap:12px;justify-items:center;align-content:start}
+figure.screen figcaption{font-size:13.5px;color:var(--muted);max-width:290px;display:grid;gap:4px}
+figure.screen figcaption b{color:var(--fg);font-family:var(--f-display)}
+.phone{width:100%;max-width:272px;height:556px;border-radius:34px;border:9px solid var(--frame);background:var(--a-bg);color:var(--a-ink);overflow:hidden;display:flex;flex-direction:column;font-family:var(--f-display);font-size:12px;line-height:1.35;box-shadow:0 18px 40px -22px rgba(10,30,20,.45)}
+.sb{display:flex;justify-content:space-between;padding:8px 16px 4px;font-size:10.5px;font-weight:600;color:var(--a-ink)}
+.ap{flex:1;padding:6px 14px 10px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.ap .hi{font-size:10.5px;color:var(--a-mute);font-weight:500}
+.ap .ttl{font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--a-ink)}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.search{background:var(--a-card);border:1px solid var(--a-line);border-radius:10px;padding:7px 10px;color:var(--a-mute);font-size:11px}
+.chips{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden}
+.ch{font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:999px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-ink);white-space:nowrap}
+.ch.on{background:var(--a-pri);border-color:var(--a-pri);color:var(--a-pri-ink)}
+.item{background:var(--a-card);border:1px solid var(--a-line);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:9px}
+.ava{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--a-pri);background:var(--a-pri-soft)}
+.item .nm{font-weight:700;font-size:12px;color:var(--a-ink)}
+.item .sub{font-size:10.5px;color:var(--a-mute);font-weight:500}
+.pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.p-ok{background:var(--a-pri-soft);color:var(--a-pri)}
+.p-warn{background:var(--a-warn-soft);color:var(--a-warn)}
+.p-dang{background:var(--a-dang-soft);color:var(--a-dang)}
+.banner{border-radius:12px;padding:9px 11px;font-size:11px;font-weight:600}
+.banner.dang{background:var(--a-dang-soft);color:var(--a-dang)}
+.banner.ok{background:var(--a-pri-soft);color:var(--a-pri)}
+.btn{background:var(--a-pri);color:var(--a-pri-ink);border-radius:12px;padding:10px;text-align:center;font-weight:700;font-size:12px}
+.btn.ghost{background:var(--a-card);color:var(--a-pri);border:1px solid var(--a-line)}
+.opt{background:var(--a-card);border:1px solid var(--a-line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
+.opt.main{background:var(--a-pri);border-color:var(--a-pri);color:var(--a-pri-ink)}
+.opt.main .sub{color:var(--a-pri-soft)}
+.opt .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--a-pri-soft);color:var(--a-pri);flex:none}
+.opt.main .ic{background:rgba(255,255,255,.18);color:var(--a-pri-ink)}
+.opt .nm{font-weight:700;font-size:12.5px}
+.opt .sub{font-size:10.5px;color:var(--a-mute);font-weight:500}
+.tip{border:1px dashed var(--a-line);border-radius:12px;padding:9px 11px;font-size:10.5px;color:var(--a-mute);font-weight:500}
+.quota{display:flex;justify-content:space-between;font-size:10.5px;color:var(--a-mute);font-weight:600}
+.bar{height:6px;border-radius:99px;background:var(--a-line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--a-pri);border-radius:99px}
+.thumb{height:84px;border-radius:12px;background:linear-gradient(135deg,var(--a-dang) 0%,var(--a-warn) 45%,var(--a-pri) 100%);position:relative;opacity:.9}
+.thumb>span{position:absolute;left:8px;bottom:6px;font-size:9.5px;font-weight:700;color:#FFFFFF;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px}
+.thumb .bx{position:absolute;border:2px solid #FFFFFF;border-radius:6px}
+.thumb .bx b{position:absolute;top:-2px;left:-2px;background:#FFFFFF;color:var(--a-ink);font-size:9px;font-weight:800;padding:0 4px;border-radius:5px 0 5px 0}
+.thumb .bx.q{border-style:dashed}
+.no{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;background:var(--a-ink);color:var(--a-bg);font-size:9px;font-weight:800;flex:none}
+.res{background:var(--a-card);border:1px solid var(--a-line);border-radius:12px;padding:8px 10px;display:grid;gap:5px}
+.res .row .nm{font-weight:700;font-size:12px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--a-line);border-radius:8px;overflow:hidden;font-size:11px;font-weight:700}
+.step b{padding:2px 7px;background:var(--a-bg);color:var(--a-pri)}
+.step span{padding:2px 8px}
+.kv{display:flex;justify-content:space-between;font-size:10.5px;color:var(--a-mute);font-weight:500}
+.kv b{color:var(--a-ink);font-weight:700}
+.unk{border:1px dashed var(--a-warn);background:var(--a-warn-soft);border-radius:12px;padding:8px 10px;font-size:10.5px;color:var(--a-ink);font-weight:500}
+.unk b{color:var(--a-warn)}
+.rc{background:var(--a-card);border:1px solid var(--a-line);border-radius:12px;padding:9px 10px;display:grid;gap:4px}
+.rc .nm{font-weight:800;font-size:12.5px}
+.rc .sub{font-size:10.5px;color:var(--a-mute);font-weight:500}
+.meter{height:5px;border-radius:99px;background:var(--a-line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--a-pri)}
+.meter.w i{background:var(--a-warn)}
+.cbx{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--a-mute);flex:none}
+.cbx.on{background:var(--a-pri);border-color:var(--a-pri)}
+.price{font-variant-numeric:tabular-nums;font-weight:700;font-size:11.5px;white-space:nowrap}
+.total{background:var(--a-ink);color:var(--a-bg);border-radius:14px;padding:11px 12px;display:grid;gap:3px}
+.total .big{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.total .sub{font-size:9.5px;opacity:.75;font-weight:500}
+.set{background:var(--a-card);border:1px solid var(--a-line);border-radius:12px;padding:9px 10px;display:grid;gap:6px}
+.set h5{margin:0;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--a-mute);font-weight:700}
+.field{border:1px solid var(--a-line);border-radius:8px;padding:6px 8px;font-family:var(--f-mono);font-size:10.5px;background:var(--a-bg);color:var(--a-ink)}
+.tg{width:28px;height:16px;border-radius:99px;background:var(--a-pri);position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#FFFFFF}
+.tg.off{background:var(--a-line)}
+.tg.off::after{right:auto;left:2px}
+.ok-t{color:var(--a-pri);font-weight:700;font-size:10.5px}
+.tabbar{display:flex;justify-content:space-around;align-items:center;background:var(--a-card);border-top:1px solid var(--a-line);padding:6px 6px 10px;position:relative}
+.tabbar .t{display:grid;justify-items:center;gap:2px;font-size:9px;font-weight:600;color:var(--a-mute);width:44px}
+.tabbar .t.on{color:var(--a-pri)}
+.tabbar svg{width:18px;height:18px}
+.fab{width:44px;height:44px;border-radius:14px;background:var(--a-pri);color:var(--a-pri-ink);display:grid;place-items:center;margin-top:-22px;box-shadow:0 6px 14px -6px rgba(30,107,71,.6)}
+.fab svg{width:20px;height:20px}
+
+/* Timeline */
+.tl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tl{display:grid;grid-template-columns:minmax(190px,1.6fr) repeat(15,minmax(30px,1fr));min-width:820px;font-size:13px}
+.tl .hd{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center;padding:8px 0;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.tl .hd.l{text-align:left;padding-left:14px;font-family:var(--f-display);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tl .hd.ms{color:var(--danger);font-weight:500}
+.tl .lb{padding:8px 14px;border-bottom:1px solid var(--line);grid-column:1;display:grid;line-height:1.3}
+.tl .lb small{color:var(--muted);font-family:var(--f-mono);font-size:11px}
+.tl .bar{align-self:center;height:20px;border-radius:6px;margin:0 2px;background:var(--accent);opacity:.85}
+.tl .bar.prep{background:var(--muted)}
+.tl .bar.ai{background:var(--warn)}
+.tl .bar.ms{background:var(--danger)}
+.tl .cell{border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:10px;border-radius:3px;display:inline-block}
+
+/* Langkah */
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:4px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+ol.steps>li::before{content:counter(s,decimal-leading-zero);font-family:var(--f-mono);font-size:13px;color:var(--accent);background:var(--accent-soft);border-radius:8px;height:30px;display:grid;place-items:center;grid-row:1 / span 3}
+ol.steps .who{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+ol.steps ul{margin:4px 0 0;padding-left:18px;display:grid;gap:3px}
+ol.steps .done{font-size:13.5px;border-top:1px dashed var(--line);padding-top:8px;margin-top:6px}
+ol.steps .done b{color:var(--accent)}
+ol.steps>li>div{min-width:0}
+.phase-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:8px}
+.phase-h .w{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+
+.qs{display:grid;gap:10px;counter-reset:q;padding:0;margin:0;list-style:none}
+.qs li{counter-increment:q;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px 12px 52px;position:relative}
+.qs li::before{content:"Q" counter(q);position:absolute;left:14px;top:12px;font-family:var(--f-mono);font-size:12px;color:var(--accent);font-weight:500}
+.qs li .def{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
+
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .wrap{padding-block:24px}
+@media (max-width:560px){
+  ol.steps>li{grid-template-columns:1fr}
+  ol.steps>li::before{grid-row:auto;width:44px}
+  h2{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap">
+    <span class="eyebrow">Kelompok 11 · IF701 · Informatika PJJ S1 · PPPTIK 2026/2027</span>
+    <h1>Rencana Pengembangan SmartPantry</h1>
+    <p class="lede">PRD v1.2, kebutuhan use case, dan planning lengkap aplikasi Android <b>SmartPantry (Dapur Hemat)</b>: arsitektur, alur kerja tiap fitur, rancangan tampilan, model data, pipeline AI (LLM vision BYOK via OpenRouter + pemetaan vektor), struktur kode, langkah pembuatan per minggu, sampai rencana uji. Semua turunan langsung dari proposal Tugas 1.</p>
+    <div class="meta">
+      <span class="tag">Flutter · Android 8.0+</span>
+      <span class="tag">OpenRouter BYOK</span>
+      <span class="tag">Local-first: semua data di HP</span>
+      <span class="tag">Tanpa server · repo publik</span>
+      <span class="tag">YOLO on-device + LLM vision</span>
+      <span class="tag">Vector search resep</span>
+      <span class="tag">MVP = Fase 1–3</span>
+      <span class="tag">Revisi 3: YOLO + resep serupa</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Daftar isi">
+  <div class="wrap">
+    <a href="#prd">PRD</a>
+    <a href="#usecase">Use case</a>
+    <a href="#keputusan">1. Keputusan teknis</a>
+    <a href="#arsitektur">2. Arsitektur</a>
+    <a href="#alur">3. Alur kerja</a>
+    <a href="#desain">4. Desain UI</a>
+    <a href="#data">5. Model data</a>
+    <a href="#ai">6. Pipeline AI</a>
+    <a href="#kode">7. Struktur kode</a>
+    <a href="#langkah">8. Langkah pembuatan</a>
+    <a href="#jadwal">9. Jadwal</a>
+    <a href="#uji">10. Pengujian</a>
+    <a href="#risiko">11. Risiko</a>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<!-- PRD -->
+<section id="prd">
+  <div class="sec-head">
+    <span class="eyebrow">Product Requirements Document · versi 1.2</span>
+    <h2>PRD SmartPantry</h2>
+    <p class="muted prose">Rancang Bangun Aplikasi Mobile 'SmartPantry' Berbasis Object Detection dengan Fitur Estimasi Anggaran Belanja Pasar Tradisional dan Optimalisasi Resep Makanan. Versi yang bisa diedit bersama ada di <a href="https://claude.ai/artifact/HpcRTsXKF5Bb7bsY8x7W3c" target="_blank" rel="noopener">dokumen PRD v1.2</a>.</p>
+  </div>
+
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Atribut</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Kelompok</td><td>Kelompok 11, IF701, Informatika PJJ S1</td></tr>
+        <tr><td>Anggota tim</td><td>Mahbub Baihaqi · Muhammad Kharis Maula · Zulham Syafrawi · Agus Dwi Yanto · Indra Ainul Yakin</td></tr>
+        <tr><td>Tujuan dokumen</td><td>Pemenuhan tugas mata kuliah (proyek kelompok aplikasi mobile)</td></tr>
+        <tr><td>Versi dokumen</td><td>1.2 (Revisi arsitektur: YOLO on-device + LLM vision BYOK, semua data lokal)</td></tr>
+        <tr><td>Tanggal revisi</td><td>18 November 2026</td></tr>
+        <tr><td>Target platform</td><td>Android 8.0+ (API 26); kode Flutter siap untuk iOS, tetapi belum diuji</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Ringkasan perubahan v1.1 → v1.2</h3>
+    <p class="muted">Versi 1.2 memindahkan deteksi objek ke YOLO di perangkat, menyimpan semua data di HP tanpa server, dan mempertahankan vector search untuk resep.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Area</th><th>v1.1</th><th>v1.2</th></tr></thead>
+        <tbody>
+          <tr><td>Deteksi bahan</td><td>LLM vision saja (cloud)</td><td>YOLO di HP memberi kotak + jumlah; LLM vision menamai isi tiap kotak bernomor (set-of-mark)</td></tr>
+          <tr><td>Penyimpanan</td><td>Firebase (Auth, Firestore, Storage)</td><td>SQLite lokal di HP; tidak ada server aplikasi</td></tr>
+          <tr><td>Akun</td><td>Login Google/email wajib (P1)</td><td>Tanpa login; Google Sign-In hanya untuk cadangan ke Google Drive pengguna (P3)</td></tr>
+          <tr><td>Vector search</td><td>Memetakan hasil deteksi ke katalog + skor resep</td><td>Peringkat resep + fitur Resep serupa; embedding dihitung sekali dan dibundel di APK</td></tr>
+          <tr><td>Pemetaan label</td><td>Kemiripan vektor</td><td>Id katalog, sinonim, fuzzy match; embedding sebagai pelengkap opsional</td></tr>
+          <tr><td>Penyedia AI</td><td>OpenRouter</td><td>OpenRouter atau Gemini, keduanya BYOK</td></tr>
+          <tr><td>Data harga</td><td>PIHPS BI / Bapanas daerah</td><td>DKI Jakarta: Info Pangan Jakarta, PIHPS BI, Bapanas/SP2KP + harga saya</td></tr>
+          <tr><td>Resep</td><td>60 resep</td><td>100 resep (dataset Kaggle + LLM, langkah ditulis ulang, sumber dicantumkan) + foto masakan</td></tr>
+          <tr><td>Offline</td><td>Hanya fungsi non-scan</td><td>Semua fungsi non-AI + deteksi kotak YOLO tetap jalan tanpa internet</td></tr>
+          <tr><td>Jadwal</td><td>10 minggu</td><td>Minggu 2–16 semester, sesuai formulir proposal</td></tr>
+          <tr><td>Lisensi kode</td><td>Belum ditentukan</td><td>AGPL-3.0 (mengikuti Ultralytics YOLO), repo publik</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>1. Latar belakang &amp; rumusan masalah</h3>
+    <p>Rumah tangga dan anak kos sering tidak mencatat bahan makanan, sehingga bahan terlupakan sampai busuk (food waste), terbeli ganda, dan pengeluaran sulit dikendalikan. Saat akan belanja ke pasar tradisional, biaya sulit diperkirakan karena harga tidak tercatat secara digital.</p>
+    <p><b>Solusi produk.</b> SmartPantry adalah aplikasi Android yang menyimpan semua data di HP pengguna:</p>
+    <ol>
+      <li><b>Deteksi bahan otomatis.</b> Foto dikompres di perangkat, model YOLO di HP menemukan dan menghitung setiap bahan, lalu model AI vision gratis (OpenRouter atau Gemini, API key milik pengguna/BYOK) menamai isi tiap kotak. Hasil dicocokkan ke katalog bahan dan dikonfirmasi pengguna.</li>
+      <li><b>Optimalisasi resep.</b> Resep diurutkan berdasarkan bahan yang tersedia, bahan yang mendekati kedaluwarsa, dan kemiripan vektor; detail resep menampilkan Resep serupa hasil pencarian vektor.</li>
+      <li><b>Estimasi anggaran pasar tradisional.</b> Bahan yang kurang masuk daftar belanja dengan estimasi biaya dari harga acuan pasar DKI Jakarta, yang bisa diganti dengan harga milik pengguna.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>2. Tujuan produk &amp; indikator keberhasilan</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>ID</th><th>Tujuan</th><th>Indikator keberhasilan</th></tr></thead>
+        <tbody>
+          <tr><td>G1</td><td>Mempercepat pencatatan stok</td><td>≤ 10 detik per scan (kotak YOLO tampil ≤ 1 detik); ≥ 16 dari 20 bahan uji (80%) dikenali benar</td></tr>
+          <tr><td>G2</td><td>Mengurangi food waste</td><td>Notifikasi muncul H-2 sebelum kedaluwarsa; bahan hampir basi masuk 3 resep teratas</td></tr>
+          <tr><td>G3</td><td>Membantu memilih menu harian</td><td>Resep teratas punya ≥ 60% bahan wajib tersedia; detail resep menampilkan 3 Resep serupa</td></tr>
+          <tr><td>G4</td><td>Mengendalikan anggaran belanja</td><td>Selisih hitung aplikasi vs hitung manual 0%; selisih terhadap harga yang benar-benar dibayar ≤ 15% (diukur pada belanja nyata)</td></tr>
+          <tr><td>G5</td><td>Tetap berguna tanpa internet</td><td>Inventaris, resep, belanja, dan deteksi kotak YOLO berjalan dalam mode pesawat</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3. Target pengguna (persona)</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Persona</th><th>Karakteristik</th><th>Masalah utama</th><th>Fitur yang dibutuhkan</th></tr></thead>
+        <tbody>
+          <tr><td>Ibu rumah tangga</td><td>Belanja mingguan di pasar tradisional; mengatur makan seluruh keluarga</td><td>Lupa sisa sayur/bumbu di kulkas; sulit membagi anggaran saat harga naik-turun</td><td>Estimasi anggaran, pengingat kedaluwarsa, ide menu harian</td></tr>
+          <tr><td>Mahasiswa / anak kos</td><td>Anggaran bulanan terbatas; masak sendiri untuk berhemat</td><td>Bahan cepat layu karena porsi kecil; bingung memilih resep dari bahan seadanya</td><td>Resep dari bahan yang ada, scan cepat, Resep serupa</td></tr>
+          <tr><td>Pekerja muda</td><td>Mobilitas tinggi; jarang mengecek isi kulkas</td><td>Bahan terbuang; membeli bahan yang sebenarnya masih ada</td><td>Scan beberapa bahan sekaligus, daftar belanja otomatis</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>4a. Dalam lingkup</h3>
+      <ul>
+        <li>Deteksi objek bahan segar dengan YOLO di perangkat (kotak, label kasar, jumlah), untuk 20 jenis bahan umum, termasuk beberapa bahan dalam satu foto.</li>
+        <li>Identifikasi isi kotak dengan LLM vision via OpenRouter atau Gemini memakai API key pengguna (BYOK), dengan input manual sebagai cadangan.</li>
+        <li>Inventaris digital: jumlah, satuan, lokasi simpan, tanggal kedaluwarsa, kategori, riwayat pemakaian.</li>
+        <li>Pengingat kedaluwarsa H-2 dengan notifikasi lokal.</li>
+        <li>Rekomendasi resep lokal Indonesia (100 resep) dan Resep serupa berbasis pencarian vektor di perangkat.</li>
+        <li>Daftar belanja otomatis dan estimasi anggaran dari harga acuan pasar DKI Jakarta, dengan harga milik pengguna.</li>
+        <li>Pengelolaan API key (input, validasi, simpan terenkripsi, pilih penyedia dan model).</li>
+        <li>Cadangan dan pemulihan data (ekspor/impor file; opsional ke Google Drive pengguna).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>4b. Di luar lingkup</h3>
+      <ul>
+        <li>Server atau backend milik aplikasi, serta sinkronisasi real-time antarperangkat.</li>
+        <li>Transaksi pembayaran, integrasi kurir, dan pemesanan langsung ke pedagang.</li>
+        <li>Deteksi barcode kemasan pabrik.</li>
+        <li>Analisis nutrisi dan kalori tingkat klinis.</li>
+        <li>Identifikasi nama bahan sepenuhnya offline untuk semua bahan; ini hanya tercapai bila fine-tune YOLO (target tambahan) berhasil.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>5. Kebutuhan fungsional &amp; prioritas</h3>
+    <p class="muted">P1 = wajib selesai di MVP (Fase 1–3), P2 = penting untuk rilis tugas, P3 = bila waktu cukup.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>ID</th><th>Fitur</th><th>Deskripsi / user story</th><th>Prioritas</th><th>Fase</th></tr></thead>
+        <tbody>
+          <tr><td>F01</td><td>Inventaris pantry</td><td>Pengguna menambah, mengubah, mencari, memfilter, menghapus bahan, dan menandai sudah dipakai; status kedaluwarsa tampil berwarna + teks</td><td>P1</td><td>1</td></tr>
+          <tr><td>F02</td><td>Pengingat kedaluwarsa</td><td>Notifikasi lokal H-2 pada jam pengingat; bahan diurutkan dari yang paling dekat kedaluwarsa</td><td>P1</td><td>1</td></tr>
+          <tr><td>F03</td><td>Scan bahan (YOLO + LLM vision)</td><td>Pengguna memfoto satu atau beberapa bahan; YOLO di HP memberi kotak bernomor dan jumlah, LLM (BYOK) menamai isi kotak; pengguna mengoreksi jumlah dan tanggal sebelum menyimpan</td><td>P1</td><td>2</td></tr>
+          <tr><td>F04</td><td>Pengelolaan API key (BYOK)</td><td>Pilih OpenRouter atau Gemini, tempel key, validasi, simpan terenkripsi, hapus; pilih model utama dan cadangan</td><td>P1</td><td>2</td></tr>
+          <tr><td>F05</td><td>Rekomendasi resep berbasis stok</td><td>Resep diurutkan dengan skor = 0,5 × cakupan bahan + 0,3 × urgensi kedaluwarsa + 0,2 × kemiripan vektor</td><td>P1</td><td>2</td></tr>
+          <tr><td>F06</td><td>Masak sekarang</td><td>Memilih resep mengurangi stok bahan dan mencatat riwayat masak</td><td>P1</td><td>2</td></tr>
+          <tr><td>F07</td><td>Daftar belanja otomatis</td><td>Bahan resep yang kurang masuk daftar belanja; centang saat dibeli, lalu masuk inventaris</td><td>P1</td><td>3</td></tr>
+          <tr><td>F08</td><td>Estimasi anggaran belanja</td><td>Harga acuan per item, jumlah beli dibulatkan ke satuan pasar, total estimasi; harga bisa diganti harga saya</td><td>P1</td><td>3</td></tr>
+          <tr><td>F09</td><td>Resep serupa</td><td>Detail resep menampilkan 3 resep terdekat hasil pencarian vektor (exact k-NN, cosine similarity)</td><td>P2</td><td>2</td></tr>
+          <tr><td>F10</td><td>Resep hemat</td><td>Urutan "Paling hemat" berdasarkan estimasi biaya bahan yang kurang</td><td>P2</td><td>3</td></tr>
+          <tr><td>F11</td><td>Cadangan &amp; pulihkan</td><td>Ekspor/impor file JSON; opsional Masuk dengan Google untuk menyimpan cadangan di Google Drive pengguna</td><td>P3</td><td>4</td></tr>
+          <tr><td>F12</td><td>Riwayat &amp; batas anggaran</td><td>Rekap pengeluaran bulanan, peringatan bila estimasi melewati batas, foto hasil masakan (disimpan lokal)</td><td>P3</td><td>4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>6. Alur pengguna</h3>
+    <p class="muted">Pengguna mencatat bahan lewat foto, lalu aplikasi mengarahkan ke resep dan belanja.</p>
+    <ol>
+      <li>Pengguna membuka aplikasi tanpa login dan melihat tab Dapur: daftar bahan terurut dari yang paling dekat kedaluwarsa.</li>
+      <li>Pengguna menekan tombol + lalu memfoto satu atau beberapa bahan (atau memilih galeri / ketik manual).</li>
+      <li>Aplikasi mendeteksi bahan dengan YOLO di HP, menamai isi kotak dengan LLM bila online, lalu menampilkan layar konfirmasi berkotak.</li>
+      <li>Pengguna mengoreksi jumlah dan tanggal, lalu menyimpan; pengingat H-2 dijadwalkan otomatis.</li>
+      <li>Tab Resep menampilkan resep terurut; detail resep menampilkan bahan ada/kurang, langkah, dan Resep serupa.</li>
+      <li>Jika bahan lengkap, Masak sekarang mengurangi stok. Jika kurang, bahan masuk Daftar Belanja dengan estimasi biaya; setelah belanja, item masuk Dapur.</li>
+    </ol>
+  </div>
+  <figure class="diagram">
+<pre class="mermaid">
+flowchart TD
+  A["Foto bahan"] --> B["Kompres di HP"]
+  B --> C["YOLO di HP: kotak + jumlah"]
+  C --> D{"Online + API key?"}
+  D -- tidak --> E["Label kasar YOLO"]
+  D -- ya --> F["LLM vision (BYOK): menamai kotak bernomor"]
+  E --> G["Cocokkan ke katalog, pengguna mengoreksi"]
+  F --> G
+  G --> H["Simpan di HP: SQLite + pengingat H-2"]
+</pre>
+    <figcaption>Tanpa internet atau API key, label kasar YOLO tetap tampil untuk dikoreksi, jadi scan tidak pernah buntu.</figcaption>
+  </figure>
+
+  <div class="card">
+    <h3>7. Kebutuhan non-fungsional</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Parameter</th><th>Target</th><th>Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td>Waktu scan</td><td>≤ 10 detik per foto</td><td>Kompres ≤ 0,5 dtk, YOLO ≤ 1 dtk, LLM 3–7 dtk; bergantung koneksi dan antrean model gratis</td></tr>
+          <tr><td>Akurasi identifikasi</td><td>≥ 80% dari 20 bahan uji</td><td>Ditambah uji 5 foto campuran: precision &amp; recall kotak YOLO (IoU ≥ 0,5) dilaporkan terpisah dari akurasi nama</td></tr>
+          <tr><td>Ketersediaan offline</td><td>Semua fungsi non-AI 100% offline</td><td>Inventaris, resep, Resep serupa, belanja, dan kotak YOLO jalan tanpa internet; nama dari LLM butuh internet + API key</td></tr>
+          <tr><td>Usability</td><td>Skor SUS ≥ 68</td><td>Bahasa Indonesia; alur utama ≤ 3 ketukan; status tidak hanya ditandai warna</td></tr>
+          <tr><td>Privasi &amp; keamanan</td><td>Tanpa server aplikasi</td><td>Data di SQLite HP; API key di secure storage (Android Keystore), tidak masuk database, log, atau file cadangan; foto hanya dikirim ke penyedia AI saat scan</td></tr>
+          <tr><td>Kompatibilitas</td><td>Android 8.0 (API 26) ke atas</td><td>Diuji minimal di 2 HP, salah satunya kelas bawah</td></tr>
+          <tr><td>Ukuran aplikasi</td><td>APK ≤ 80 MB</td><td>Model YOLO ±10–30 MB + foto 100 resep ±5 MB</td></tr>
+          <tr><td>Lisensi</td><td>AGPL-3.0, repo publik</td><td>Konsekuensi memakai Ultralytics YOLO; semua sumber data dicantumkan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>8. Arsitektur &amp; tech stack</h3>
+    <p class="muted">Semua logika berjalan di HP. Di luar HP hanya ada penyedia AI (dipanggil dengan key pengguna), file JSON statis di repo GitHub (harga terbaru dan daftar model), dan Google Drive pengguna bila ia memilih membuat cadangan. Rincian teknis ada di Bagian 2 dan 6 di bawah.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Lapisan</th><th>Teknologi</th><th>Peran</th></tr></thead>
+        <tbody>
+          <tr><td>Aplikasi mobile</td><td>Flutter (Dart), Riverpod, go_router</td><td>UI, logika inventaris, skor resep, hitung belanja</td></tr>
+          <tr><td>Deteksi objek</td><td>YOLO open-vocabulary (<a href="https://docs.ultralytics.com/models/yolo-world" target="_blank" rel="noopener">YOLO-World</a> / <a href="https://docs.ultralytics.com/models/yoloe" target="_blank" rel="noopener">YOLOE</a>) diekspor ke TFLite, plugin <a href="https://pub.dev/documentation/ultralytics_yolo/latest" target="_blank" rel="noopener">ultralytics_yolo</a>; target tambahan: fine-tune YOLO11n</td><td>Kotak per bahan, label kasar, jumlah; berjalan di HP tanpa internet</td></tr>
+          <tr><td>Identifikasi bahan</td><td>LLM vision tier gratis via OpenRouter atau Gemini (BYOK); model dipilih lewat uji model</td><td>Menamai isi tiap kotak bernomor (set-of-mark prompting)</td></tr>
+          <tr><td>Vector search</td><td>Embedding bahan dan resep dihitung sekali (API embedding atau model lokal paraphrase-multilingual-MiniLM-L12-v2), dibundel di APK</td><td>Peringkat resep + Resep serupa dengan exact k-NN cosine similarity di HP</td></tr>
+          <tr><td>Database</td><td>SQLite lokal (drift)</td><td>Inventaris, belanja, riwayat masak, harga saya, cache scan</td></tr>
+          <tr><td>Notifikasi</td><td>flutter_local_notifications</td><td>Pengingat H-2 tanpa server</td></tr>
+          <tr><td>Keamanan key</td><td>flutter_secure_storage</td><td>API key terenkripsi di perangkat</td></tr>
+          <tr><td>Harga acuan</td><td><a href="https://infopangan.jakarta.go.id" target="_blank" rel="noopener">Info Pangan Jakarta</a>, <a href="https://www.bi.go.id/hargapangan" target="_blank" rel="noopener">PIHPS Nasional BI</a>, Panel Harga Bapanas / SP2KP Kemendag, survei pasar</td><td>Harga DKI Jakarta per item dengan sumber dan tanggal; diperbarui lewat repo</td></tr>
+          <tr><td>Resep</td><td>Dataset <a href="https://baselight.app/u/kaggle/dataset/canggih_indonesian_food_recipes" target="_blank" rel="noopener">Indonesian Food Recipes (Kaggle)</a> disaring skrip, resep sayur dibantu LLM</td><td>100 resep; daftar bahan dipakai, langkah ditulis ulang, URL sumber dicantumkan</td></tr>
+          <tr><td>Gambar resep</td><td>Foto sendiri, <a href="https://commons.wikimedia.org/wiki/Category:Food_of_Indonesia" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>, Unsplash, Pexels</td><td>Satu foto per resep (WebP 480 px) dengan kredit dan lisensi</td></tr>
+          <tr><td>Dataset YOLO</td><td>Foto sendiri, <a href="https://universe.roboflow.com" target="_blank" rel="noopener">Roboflow Universe</a>, <a href="https://docs.ultralytics.com/datasets/detect/open-images-v7" target="_blank" rel="noopener">Open Images V7</a></td><td>Data uji (wajib) dan data latih fine-tune (opsional)</td></tr>
+          <tr><td>Data referensi</td><td>Python (build_index.py, filter_recipes.py, export_yolo.py)</td><td>Validasi dan pembuatan aset JSON, penyaringan resep, ekspor model</td></tr>
+          <tr><td>CI/CD</td><td>GitHub (repo publik), GitHub Actions, GitHub Releases</td><td>Analyze, test, build APK, hosting harga dan daftar model</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Skor rekomendasi resep: skor = 0,5 × cakupan + 0,3 × urgensi + 0,2 × kemiripan vektor. Cakupan = bahan wajib tersedia / bahan wajib (bumbu dasar tidak dihitung); urgensi memberi bobot 1,0 untuk bahan yang kedaluwarsa hari ini atau besok.</p>
+  </div>
+
+  <div class="card">
+    <h3>9. Jadwal kerja &amp; pembagian peran</h3>
+    <p class="muted">Jadwal mengikuti formulir proposal (minggu 2–16), dengan MVP (Fase 1–3) selesai di minggu 12. Rincian per minggu ada di Bagian 9 di bawah.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Minggu</th><th>Kegiatan</th><th>Hasil yang dapat diperiksa</th><th>PIC</th></tr></thead>
+        <tbody>
+          <tr><td>2–4</td><td>Proposal &amp; PRD, desain Figma, repo + CI, database lokal</td><td>PRD v1.2, Figma hi-fi, repo publik lulus CI</td><td>Semua; Figma: ADY; repo: IAY; database: ZS</td></tr>
+          <tr><td>2–4</td><td>Katalog bahan, 100 resep, harga Jakarta, embedding</td><td>Aset JSON lulus validasi build_index.py</td><td>ZS (data), MB (format &amp; embedding)</td></tr>
+          <tr><td>3–4</td><td>Uji coba YOLO + foto uji</td><td>Keputusan tertulis: YOLO-World/YOLOE, fine-tune, atau cadangan</td><td>IAY (Colab, ekspor), MB, semua (foto)</td></tr>
+          <tr><td>5–8 (UTS)</td><td>Fase 1: inventaris + pengingat H-2; BYOK + scan awal</td><td>APK v0.1 + video demo Fase 1</td><td>MKM, ZS, MB</td></tr>
+          <tr><td>9–12 (Tugas 2)</td><td>Fase 2–3: YOLO + set-of-mark, resep + Resep serupa, belanja + estimasi</td><td>APK v0.2 + laporan uji 3 skenario</td><td>MB, MKM, ZS, ADY</td></tr>
+          <tr><td>9–13</td><td>Fine-tune YOLO11n (opsional)</td><td>Perbandingan akurasi dengan tahap A</td><td>IAY</td></tr>
+          <tr><td>13–14</td><td>Fase 4: pengaturan, cadangan &amp; pulihkan; bug bash</td><td>Tidak ada isu kritis terbuka</td><td>Semua; uji: ADY</td></tr>
+          <tr><td>14–16 (UAS)</td><td>APK final, poster, video, pameran</td><td>APK v1.0 di GitHub Releases</td><td>IAY (rilis), ADY (poster, video)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>10. Analisis risiko &amp; mitigasi</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Risiko</th><th>Hambatan</th><th>Dampak</th><th>Mitigasi</th></tr></thead>
+        <tbody>
+          <tr><td>Ekspor YOLO</td><td>YOLO-World/YOLOE dengan kelas kustom belum terbukti bisa diekspor ke TFLite</td><td>Tinggi</td><td>Diuji di minggu 3–4; cadangan: fine-tune YOLO11n biasa atau kotak dari LLM</td></tr>
+          <tr><td>Akurasi deteksi</td><td>Bahan lokal (tempe, kangkung, cabai rawit vs merah) mirip dan pencahayaan bervariasi</td><td>Sedang</td><td>YOLO untuk letak, LLM untuk nama, koreksi manual cepat; fine-tune bila data cukup</td></tr>
+          <tr><td>Kuota &amp; koneksi API</td><td>Tier gratis ±50 permintaan/hari; model gratis bisa hilang atau antre</td><td>Sedang</td><td>Dua penyedia (OpenRouter, Gemini), model cadangan, cache hasil scan, daftar model bisa diperbarui dari repo, label kasar YOLO saat offline</td></tr>
+          <tr><td>Keamanan API key</td><td>Key pengguna bocor</td><td>Sedang</td><td>Secure storage, tidak dicatat di log/cadangan, tombol hapus key, secret scanning di repo</td></tr>
+          <tr><td>Data hilang</td><td>Tidak ada server; HP rusak atau di-reset</td><td>Sedang</td><td>Fitur cadangan &amp; pulihkan, pengingat mencadangkan</td></tr>
+          <tr><td>Harga pasar</td><td>Harga fluktuatif dan tidak semua bahan ada di sumber resmi</td><td>Rendah</td><td>Gabungan beberapa sumber, survei pasar, harga saya, tampilkan sumber dan tanggal</td></tr>
+          <tr><td>Hak cipta</td><td>Langkah resep dan foto dari internet</td><td>Sedang</td><td>Langkah ditulis ulang, sumber dicantumkan, foto berlisensi terbuka atau foto sendiri</td></tr>
+          <tr><td>Waktu semester</td><td>Fitur banyak, waktu terbatas</td><td>Tinggi</td><td>P1 dulu; fine-tune YOLO dan F11–F12 hanya bila waktu cukup</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>11. Lembar pengesahan</h3>
+    <p class="muted">PRD versi 1.2 ini telah didiskusikan dan disepakati oleh seluruh anggota Kelompok 11.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Nama</th><th>Peran</th><th>Persetujuan</th></tr></thead>
+        <tbody>
+          <tr><td>Mahbub Baihaqi</td><td>AI Engineer: YOLO, LLM vision (BYOK), vector search</td><td></td></tr>
+          <tr><td>Muhammad Kharis Maula</td><td>Ketua tim, Mobile Developer (Flutter)</td><td></td></tr>
+          <tr><td>Zulham Syafrawi</td><td>Data &amp; Local Storage: SQLite, katalog, resep, harga</td><td></td></tr>
+          <tr><td>Agus Dwi Yanto</td><td>UI/UX &amp; QA: Figma, pengujian, dokumentasi, poster/video</td><td></td></tr>
+          <tr><td>Indra Ainul Yakin</td><td>DevOps: repo, CI/CD, rilis APK, pipeline ekspor/training YOLO</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- UC -->
+<section id="usecase">
+  <div class="sec-head">
+    <span class="eyebrow">Kebutuhan use case</span>
+    <h2>Use case SmartPantry</h2>
+    <p class="muted prose">Ada 14 use case dengan 1 aktor utama (Pengguna) dan 4 aktor pendukung. Setiap use case dipetakan ke fitur PRD (F01–F12) dan skenario uji di Bagian 10.</p>
+  </div>
+
+  <div class="card">
+    <h3>Aktor</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Aktor</th><th>Jenis</th><th>Peran</th></tr></thead>
+        <tbody>
+          <tr><td>Pengguna</td><td>Utama (manusia)</td><td>Ibu rumah tangga, anak kos, atau pekerja muda yang mengelola bahan, memilih resep, dan berbelanja</td></tr>
+          <tr><td>Penyedia AI (OpenRouter / Gemini)</td><td>Sistem eksternal</td><td>Menamai isi kotak bernomor dari foto; dipanggil dengan API key milik pengguna</td></tr>
+          <tr><td>Penjadwal notifikasi (waktu HP)</td><td>Sistem internal</td><td>Memicu pengingat H-2 pada jam yang ditentukan, tanpa server</td></tr>
+          <tr><td>Repo GitHub</td><td>Sistem eksternal</td><td>Menyediakan file <code>prices.json</code> dan <code>models.json</code> terbaru</td></tr>
+          <tr><td>Google Drive pengguna</td><td>Sistem eksternal (opsional)</td><td>Tempat menyimpan file cadangan setelah pengguna masuk dengan Google</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <figure class="diagram">
+    <h3>Diagram use case</h3>
+<style>
+.uc-wrap { overflow: visible; min-width: 0; width: 100%; }
+figure.diagram { grid-template-columns: minmax(0, 1fr); }
+.uc-svg { display: block; width: 100%; max-width: 100%; height: auto; font-family: var(--f-body); }
+.uc-sys { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
+.uc-sys-t { fill: var(--muted); font-size: 13px; font-weight: 600; font-family: var(--f-display); }
+.uc-e { fill: var(--surface); stroke: var(--accent); stroke-width: 1.4; }
+.uc-e2 { stroke-dasharray: 0; fill: var(--accent-soft); }
+.uc-t { fill: var(--fg); font-size: 12.5px; text-anchor: middle; }
+.uc-id { font-weight: 700; fill: var(--accent); }
+.uc-name { font-weight: 600; font-size: 13px; }
+.uc-st { fill: var(--muted); font-size: 11px; font-style: italic; }
+.uc-assoc { stroke: var(--muted); stroke-width: 1; }
+.uc-dep { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.uc-head { fill: var(--muted); }
+.uc-box { fill: var(--surface); stroke: var(--fg); stroke-width: 1.2; }
+.uc-actor circle, .uc-actor line { fill: none; stroke: var(--fg); stroke-width: 1.8; }
+</style>
+<div class="uc-wrap">
+<svg class="uc-svg" viewBox="0 0 940 822" role="img" aria-label="Diagram use case SmartPantry: 14 use case, aktor Pengguna dan 4 sistem pendukung">
+<defs><marker id="uc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="uc-head"/></marker></defs>
+<rect class="uc-sys" x="150" y="44" width="600" height="758" rx="10"/>
+<text class="uc-sys-t" x="166" y="68">Sistem SmartPantry (berjalan di HP)</text>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="112"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="162"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="212"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="262"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="312"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="362"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="412"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="462"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="512"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="562"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="612"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="662"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="712"/>
+<line class="uc-assoc" x1="92" y1="437" x2="168" y2="762"/>
+<path class="uc-dep" d="M432 362 C 502 362, 502 312, 435 312" marker-end="url(#uc-arrow)"/>
+<text class="uc-st" x="490" y="341">«include»</text>
+<path class="uc-dep" d="M432 412 C 472 412, 472 362, 435 366" marker-end="url(#uc-arrow)"/>
+<text class="uc-st" x="462" y="397">«extend»</text>
+<path class="uc-dep" d="M432 206 L514 160" marker-end="url(#uc-arrow)"/>
+<text class="uc-st" x="438" y="164">«include»</text>
+<path class="uc-dep" d="M516 264 L434 218" marker-end="url(#uc-arrow)"/>
+<text class="uc-st" x="438" y="278">«extend»</text>
+<line class="uc-assoc" x1="740" y1="264" x2="776" y2="264"/>
+<line class="uc-assoc" x1="432" y1="662" x2="776" y2="662"/>
+<line class="uc-assoc" x1="432" y1="712" x2="776" y2="712"/>
+<line class="uc-assoc" x1="432" y1="762" x2="776" y2="762"/>
+<ellipse class="uc-e" cx="300" cy="112" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="116"><tspan class="uc-id">UC01</tspan> Kelola inventaris</text>
+<ellipse class="uc-e" cx="300" cy="162" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="166"><tspan class="uc-id">UC02</tspan> Tandai dipakai / dibuang</text>
+<ellipse class="uc-e" cx="300" cy="212" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="216"><tspan class="uc-id">UC04</tspan> Scan bahan dengan foto</text>
+<ellipse class="uc-e" cx="300" cy="262" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="266"><tspan class="uc-id">UC05</tspan> Kelola API key &amp; model</text>
+<ellipse class="uc-e" cx="300" cy="312" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="316"><tspan class="uc-id">UC06</tspan> Lihat rekomendasi resep</text>
+<ellipse class="uc-e" cx="300" cy="362" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="366"><tspan class="uc-id">UC07</tspan> Lihat detail &amp; Resep serupa</text>
+<ellipse class="uc-e" cx="300" cy="412" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="416"><tspan class="uc-id">UC09</tspan> Tambah kekurangan ke belanja</text>
+<ellipse class="uc-e" cx="300" cy="462" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="466"><tspan class="uc-id">UC08</tspan> Masak resep</text>
+<ellipse class="uc-e" cx="300" cy="512" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="516"><tspan class="uc-id">UC10</tspan> Lihat estimasi &amp; ubah harga saya</text>
+<ellipse class="uc-e" cx="300" cy="562" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="566"><tspan class="uc-id">UC11</tspan> Selesaikan belanja</text>
+<ellipse class="uc-e" cx="300" cy="612" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="616"><tspan class="uc-id">UC14</tspan> Riwayat &amp; batas anggaran</text>
+<ellipse class="uc-e" cx="300" cy="662" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="666"><tspan class="uc-id">UC12</tspan> Perbarui harga &amp; daftar model</text>
+<ellipse class="uc-e" cx="300" cy="712" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="716"><tspan class="uc-id">UC13</tspan> Cadangkan &amp; pulihkan data</text>
+<ellipse class="uc-e" cx="300" cy="762" rx="132" ry="19"/>
+<text class="uc-t" x="300" y="766"><tspan class="uc-id">UC03</tspan> Terima pengingat H-2</text>
+<ellipse class="uc-e uc-e2" cx="628" cy="160" rx="112" ry="19"/>
+<text class="uc-t" x="628" y="164">Deteksi objek YOLO</text>
+<ellipse class="uc-e uc-e2" cx="628" cy="264" rx="112" ry="19"/>
+<text class="uc-t" x="628" y="268">Identifikasi isi kotak (LLM)</text>
+<rect class="uc-box" x="776" y="245" width="150" height="38" rx="6"/>
+<text class="uc-st" x="851.0" y="260" text-anchor="middle">«sistem»</text>
+<text class="uc-t uc-name" x="851.0" y="276">Penyedia AI</text>
+<rect class="uc-box" x="776" y="643" width="150" height="38" rx="6"/>
+<text class="uc-st" x="851.0" y="658" text-anchor="middle">«sistem»</text>
+<text class="uc-t uc-name" x="851.0" y="674">Repo GitHub</text>
+<rect class="uc-box" x="776" y="693" width="150" height="38" rx="6"/>
+<text class="uc-st" x="851.0" y="708" text-anchor="middle">«sistem»</text>
+<text class="uc-t uc-name" x="851.0" y="724">Google Drive</text>
+<rect class="uc-box" x="776" y="743" width="150" height="38" rx="6"/>
+<text class="uc-st" x="851.0" y="758" text-anchor="middle">«sistem»</text>
+<text class="uc-t uc-name" x="851.0" y="774">Penjadwal notifikasi</text>
+<g class="uc-actor"><circle cx="62" cy="403" r="11"/><line x1="62" y1="414" x2="62" y2="447"/><line x1="42" y1="425" x2="82" y2="425"/><line x1="62" y1="447" x2="47" y2="471"/><line x1="62" y1="447" x2="77" y2="471"/></g>
+<text class="uc-t uc-name" x="62" y="491">Pengguna</text>
+</svg>
+</div>
+    <figcaption>Garis lurus = aktor terlibat dalam use case. Panah putus-putus «include» = selalu dijalankan sebagai bagian use case asal; «extend» = hanya dijalankan pada kondisi tertentu (mis. identifikasi LLM hanya bila online dan API key tersedia; tambah ke belanja hanya bila ada bahan yang kurang).</figcaption>
+  </figure>
+
+  <div class="card">
+    <h3>Daftar use case</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>ID</th><th>Use case</th><th>Aktor</th><th>Deskripsi singkat</th><th>Fitur</th><th>Prioritas</th></tr></thead>
+        <tbody>
+          <tr><td>UC01</td><td>Kelola inventaris</td><td>Pengguna</td><td>Tambah manual, ubah, hapus, cari, dan filter bahan</td><td>F01</td><td>P1</td></tr>
+          <tr><td>UC02</td><td>Tandai dipakai / dibuang</td><td>Pengguna</td><td>Mengubah status bahan (sebagian, habis, dibuang); pengingat dibatalkan</td><td>F01</td><td>P1</td></tr>
+          <tr><td>UC03</td><td>Terima pengingat H-2</td><td>Penjadwal, Pengguna</td><td>Notifikasi muncul 2 hari sebelum kedaluwarsa; ketuk → resep yang memakainya</td><td>F02</td><td>P1</td></tr>
+          <tr><td>UC04</td><td>Scan bahan dengan foto</td><td>Pengguna, Penyedia AI</td><td>Foto satu/beberapa bahan → kotak YOLO → nama dari LLM → konfirmasi → simpan</td><td>F03</td><td>P1</td></tr>
+          <tr><td>UC05</td><td>Kelola API key &amp; model</td><td>Pengguna</td><td>Pilih penyedia, tempel key, validasi, simpan terenkripsi, hapus; pilih model</td><td>F04</td><td>P1</td></tr>
+          <tr><td>UC06</td><td>Lihat rekomendasi resep</td><td>Pengguna</td><td>Resep terurut berdasarkan cakupan, urgensi kedaluwarsa, dan kemiripan vektor</td><td>F05, F10</td><td>P1</td></tr>
+          <tr><td>UC07</td><td>Lihat detail &amp; Resep serupa</td><td>Pengguna</td><td>Bahan ada/kurang, langkah, foto + kredit, 3 Resep serupa</td><td>F09</td><td>P2</td></tr>
+          <tr><td>UC08</td><td>Masak resep</td><td>Pengguna</td><td>Konfirmasi memasak → stok berkurang, riwayat masak tercatat</td><td>F06</td><td>P1</td></tr>
+          <tr><td>UC09</td><td>Tambah kekurangan ke belanja</td><td>Pengguna</td><td>Bahan yang kurang masuk daftar belanja dengan jumlah beli satuan pasar</td><td>F07</td><td>P1</td></tr>
+          <tr><td>UC10</td><td>Lihat estimasi &amp; ubah harga saya</td><td>Pengguna</td><td>Subtotal per item dan total; harga acuan bisa diganti harga pribadi</td><td>F08</td><td>P1</td></tr>
+          <tr><td>UC11</td><td>Selesaikan belanja</td><td>Pengguna</td><td>Centang item, isi harga dibayar (opsional), item masuk inventaris</td><td>F07</td><td>P1</td></tr>
+          <tr><td>UC12</td><td>Perbarui harga &amp; daftar model</td><td>Pengguna, Repo GitHub</td><td>Unduh <code>prices.json</code> / <code>models.json</code> terbaru</td><td>F04, F08</td><td>P2</td></tr>
+          <tr><td>UC13</td><td>Cadangkan &amp; pulihkan data</td><td>Pengguna, Google Drive</td><td>Ekspor/impor file JSON; opsional unggah/unduh ke Google Drive</td><td>F11</td><td>P3</td></tr>
+          <tr><td>UC14</td><td>Riwayat &amp; batas anggaran</td><td>Pengguna</td><td>Rekap pengeluaran, peringatan batas anggaran, foto hasil masakan</td><td>F12</td><td>P3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Skenario UC04 · Scan bahan dengan foto</h3>
+    <div class="tbl">
+      <table>
+        <tbody>
+          <tr><td><b>Aktor</b></td><td>Pengguna (utama), Penyedia AI (pendukung)</td></tr>
+          <tr><td><b>Prasyarat</b></td><td>Izin kamera diberikan. Model YOLO tersedia di aplikasi.</td></tr>
+          <tr><td><b>Alur utama</b></td><td>1. Pengguna menekan tombol + lalu "Foto bahan".<br>2. Sistem membuka kamera; pengguna memotret satu atau beberapa bahan.<br>3. Sistem mengompres foto (sisi terpanjang 1024 px, JPEG 70).<br>4. Sistem menjalankan YOLO dan menampilkan kotak bernomor beserta jumlah per bahan (≤ 1 detik).<br>5. Sistem mengirim foto bernomor ke Penyedia AI dan menerima nama bahan per nomor kotak.<br>6. Sistem mencocokkan nama ke katalog dan mengisi tanggal kedaluwarsa saran.<br>7. Pengguna mengoreksi jumlah, nama, atau tanggal bila perlu, lalu menekan "Simpan".<br>8. Sistem menyimpan bahan ke SQLite dan menjadwalkan pengingat H-2.</td></tr>
+          <tr><td><b>Alur alternatif</b></td><td>5a. Tidak ada internet, API key belum dipasang, atau kuota habis → sistem memakai label kasar YOLO dan memberi tahu pengguna.<br>5b. Model utama gagal atau melebihi 12 detik → sistem mencoba model cadangan.<br>6a. Nama tidak cocok dengan katalog → baris ditandai "Tidak dikenal", pengguna memilih dari katalog atau mengabaikan.<br>2a. Pengguna memilih "Pilih dari galeri" atau "Ketik manual" (UC01).</td></tr>
+          <tr><td><b>Pascakondisi</b></td><td>Bahan baru tercatat di inventaris dengan tanggal kedaluwarsa dan pengingat terjadwal. Foto tidak disimpan.</td></tr>
+          <tr><td><b>Uji terkait</b></td><td>Skenario 1, 1b, 1c, 5 (Bagian 10)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Skenario UC03 · Terima pengingat H-2</h3>
+    <div class="tbl">
+      <table>
+        <tbody>
+          <tr><td><b>Aktor</b></td><td>Penjadwal notifikasi (pemicu), Pengguna</td></tr>
+          <tr><td><b>Prasyarat</b></td><td>Izin notifikasi diberikan. Ada bahan aktif yang kedaluwarsa ≥ 2 hari lagi saat disimpan.</td></tr>
+          <tr><td><b>Alur utama</b></td><td>1. Saat bahan disimpan, sistem menjadwalkan notifikasi pada H-2 jam pengingat (bawaan 07.00).<br>2. Pada waktunya, Android menampilkan notifikasi "&lt;bahan&gt; kedaluwarsa 2 hari lagi".<br>3. Pengguna mengetuk notifikasi.<br>4. Sistem membuka tab Resep dengan resep yang memakai bahan tersebut di urutan atas.</td></tr>
+          <tr><td><b>Alur alternatif</b></td><td>1a. Kedaluwarsa kurang dari 2 hari → tidak dijadwalkan; bahan tetap tampil merah di tab Dapur.<br>1b. Bahan ditandai dipakai atau dihapus sebelum H-2 → notifikasi dibatalkan.<br>2a. HP dinyalakan ulang → sistem menjadwalkan ulang semua pengingat saat aplikasi dibuka.</td></tr>
+          <tr><td><b>Pascakondisi</b></td><td>Pengguna mengetahui bahan yang perlu segera dimasak.</td></tr>
+          <tr><td><b>Uji terkait</b></td><td>Skenario 2 (Bagian 10)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Skenario UC08 · Masak resep</h3>
+    <div class="tbl">
+      <table>
+        <tbody>
+          <tr><td><b>Aktor</b></td><td>Pengguna</td></tr>
+          <tr><td><b>Prasyarat</b></td><td>Pengguna membuka detail resep (UC07). Semua bahan wajib tersedia di inventaris.</td></tr>
+          <tr><td><b>Alur utama</b></td><td>1. Pengguna menekan "Masak sekarang" dan memilih jumlah porsi.<br>2. Sistem menampilkan daftar bahan yang akan dikurangi beserta jumlahnya.<br>3. Pengguna mengonfirmasi.<br>4. Sistem mengurangi stok (bahan habis ditandai "dipakai", pengingatnya dibatalkan) dan mencatat riwayat masak.<br>5. Sistem menawarkan foto hasil masakan (opsional, disimpan lokal).</td></tr>
+          <tr><td><b>Alur alternatif</b></td><td>Pra-a. Ada bahan wajib yang kurang → tombol berubah menjadi "Tambah kekurangan ke belanja" (UC09).<br>3a. Pengguna membatalkan → stok tidak berubah.</td></tr>
+          <tr><td><b>Pascakondisi</b></td><td>Stok inventaris berkurang sesuai resep; riwayat masak bertambah satu.</td></tr>
+          <tr><td><b>Uji terkait</b></td><td>Unit test pengurangan stok; demo Fase 2</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Skenario UC09–UC10 · Tambah kekurangan ke belanja &amp; lihat estimasi</h3>
+    <div class="tbl">
+      <table>
+        <tbody>
+          <tr><td><b>Aktor</b></td><td>Pengguna</td></tr>
+          <tr><td><b>Prasyarat</b></td><td>Resep yang dipilih memiliki bahan wajib yang kurang. Harga acuan tersedia di aset aplikasi.</td></tr>
+          <tr><td><b>Alur utama</b></td><td>1. Pengguna menekan "Tambah kekurangan ke belanja" di detail resep.<br>2. Sistem menghitung kekurangan = kebutuhan resep − stok untuk setiap bahan.<br>3. Sistem membulatkan jumlah beli ke satuan pasar terkecil (mis. 0,25 kg, 1 ikat).<br>4. Sistem menghitung subtotal = jumlah beli × harga per satuan (dibulatkan ke Rp100), lalu total.<br>5. Sistem menampilkan daftar belanja dengan total estimasi, sumber, dan tanggal harga.</td></tr>
+          <tr><td><b>Alur alternatif</b></td><td>4a. Harga suatu item belum ada → ditampilkan "isi harga saya", tidak dihitung nol.<br>4b. Pengguna mengetuk harga dan mengisi harga sendiri → disimpan sebagai harga saya, total dihitung ulang.<br>5a. Bahan yang sama sudah ada di daftar → jumlahnya digabung.</td></tr>
+          <tr><td><b>Pascakondisi</b></td><td>Daftar belanja berisi item dan total estimasi yang sama dengan hitungan manual.</td></tr>
+          <tr><td><b>Uji terkait</b></td><td>Skenario 3 (Bagian 10), unit test <code>money.dart</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 1 -->
+<section id="keputusan">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 1</span>
+    <h2>Keputusan teknis kunci</h2>
+    <p class="muted prose">Prinsip utama: <b>semua data tinggal di HP pengguna</b>. Internet hanya dipakai untuk (1) memanggil LLM dengan API key milik pengguna sendiri dan (2) mengunduh data yang tidak mungkin dibundel di APK, yaitu harga terbaru dan daftar model. Tidak ada server, tidak ada Firebase, dan kode dipublikasikan di repo publik sehingga siapa pun bisa memakai atau membangunnya sendiri.</p>
+  </div>
+  <div class="grid2">
+    <div class="card decision"><span class="k">K1</span><div><h4>Penyimpanan: SQLite lokal (paket <code>drift</code>)</h4><p class="muted">Inventaris, daftar belanja, riwayat masak, harga pribadi, cache scan, semuanya di database SQLite di HP. Tidak perlu daftar akun untuk memakai aplikasi. Data tidak pernah meninggalkan HP kecuali pengguna sendiri membuat cadangan.</p></div></div>
+    <div class="card decision"><span class="k">K2</span><div><h4>Katalog, resep, harga, embedding = aset JSON di APK</h4><p class="muted">Data referensi bersifat baca-saja, dibangun sekali oleh skrip Python, lalu dibundel di <code>assets/data/</code>. Aplikasi tidak perlu internet untuk melihat resep atau menghitung belanja. Harga bisa diperbarui lewat tombol "Perbarui harga" (unduh JSON dari repo GitHub), dan bisa diubah sendiri oleh pengguna.</p></div></div>
+    <div class="card decision"><span class="k">K3</span><div><h4>Vector search di HP: peringkat resep &amp; Resep serupa</h4><p class="muted">Embedding bahan dan resep dihitung sekali oleh developer lalu dibundel di APK. Di HP, cosine similarity dipakai untuk peringkat resep dan fitur <b>Resep serupa</b> (exact k-NN), jadi <b>tidak memakan kuota API</b> dan jalan tanpa internet. Pemetaan label hasil scan lewat embedding hanya pelengkap opsional.</p></div></div>
+    <div class="card decision"><span class="k">K4</span><div><h4>Pengingat H-2 = notifikasi lokal terjadwal</h4><p class="muted">Pakai <code>flutter_local_notifications</code>, dijadwalkan saat bahan disimpan. Berjalan tanpa internet dan tanpa server, sehingga FCM dari proposal tidak diperlukan.</p></div></div>
+    <div class="card decision"><span class="k">K5</span><div><h4>Kamera via <code>image_picker</code></h4><p class="muted">Memakai kamera bawaan sistem dengan <code>maxWidth: 1024</code> dan <code>imageQuality: 70</code>, sehingga foto sudah terkompres (~100–200 KB) tanpa layar kamera kustom. Lebih stabil di banyak merek HP.</p></div></div>
+    <div class="card decision"><span class="k">K6</span><div><h4>API key pengguna di <code>flutter_secure_storage</code></h4><p class="muted">Disimpan terenkripsi (Android Keystore), dikirim langsung dari HP ke penyedia AI lewat HTTPS. Tidak pernah ditulis ke database, log, atau file cadangan. Setiap pengguna (dan setiap developer) memakai key masing-masing, jadi repo publik tidak menyimpan rahasia apa pun.</p></div></div>
+    <div class="card decision"><span class="k">K7</span><div><h4>ID model AI tidak di-hardcode</h4><p class="muted">Daftar model gratis berubah-ubah. Nilai bawaan ada di aset <code>models.json</code>; tombol "Perbarui daftar model" mengunduh versi terbaru dari repo GitHub (file JSON statis, gratis). Pengguna juga bisa mengetik ID model sendiri di Pengaturan.</p></div></div>
+    <div class="card decision"><span class="k">K8</span><div><h4>State: Riverpod · Routing: go_router · Arsitektur per fitur</h4><p class="muted">Satu pola untuk semua anggota: <code>presentation / application / data</code> per fitur. Mudah dibagi kerja dan mudah di-review.</p></div></div>
+    <div class="card decision"><span class="k">K9</span><div><h4>Dua pilihan penyedia AI, satu kode klien</h4><p class="muted">OpenRouter (bawaan, sesuai proposal) atau Google Gemini (key gratis dari Google AI Studio). Keduanya punya endpoint yang kompatibel dengan format OpenAI, jadi cukup satu <code>AiClient</code> dengan <code>baseUrl</code> berbeda. Gemini dikenal kuat untuk mengeluarkan koordinat kotak bahan.</p></div></div>
+    <div class="card decision"><span class="k">K10</span><div><h4>Cadangan data: ekspor file, Google Drive opsional</h4><p class="muted">Fase 4 "Akun &amp; Sinkronisasi" diganti menjadi <b>Cadangan &amp; Pulihkan</b>: ekspor/impor satu file JSON (tanpa internet), plus opsi "Masuk dengan Google" untuk menyimpan cadangan di folder tersembunyi Google Drive milik pengguna sendiri (<code>appDataFolder</code>). Tidak ada server milik tim.</p></div></div>
+    <div class="card decision"><span class="k">K11</span><div><h4>Scan hibrida: YOLO menentukan "di mana", LLM menentukan "apa"</h4><p class="muted">Model YOLO berjalan di HP (TFLite): memberi kotak untuk setiap bahan, label kasar, dan jumlah (1 kotak = 1 buah). Foto diberi nomor pada tiap kotak lalu LLM cukup menyebutkan isi kotak 1..n (<i>set-of-mark prompting</i>). Tanpa internet atau API key, label kasar YOLO tetap tampil untuk dikoreksi.</p></div></div>
+  </div>
+  <div class="callout">
+    <strong>Judul "Object Detection" dipenuhi oleh YOLO</strong>
+    <p>Kotak di layar konfirmasi berasal dari model deteksi objek YOLO di perangkat, bukan dari perkiraan LLM. Tahap A memakai YOLO open-vocabulary (YOLO-World/YOLOE) tanpa training; tahap B (target tambahan) fine-tune YOLO11n dengan foto sendiri. Ekspor ke TFLite diuji di minggu 3–4 (langkah 06). Jika gagal, cadangannya adalah kotak dari LLM.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="arsitektur">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 2</span>
+    <h2>Arsitektur sistem</h2>
+    <p class="muted prose">Semua logika dan data ada di dalam aplikasi. Di luar HP hanya ada penyedia AI (dipanggil dengan key pengguna), file JSON statis di repo GitHub (harga terbaru dan daftar model), serta Google Drive pengguna sendiri jika ia memilih membuat cadangan.</p>
+  </div>
+  <figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  subgraph HP["HP Android - Aplikasi Flutter (semua data di sini)"]
+    UI["UI: Dapur, Scan, Resep, Belanja, Atur"]
+    ST["State Riverpod + Repository"]
+    DB[("SQLite lokal: inventaris, belanja, riwayat, harga pribadi")]
+    IMG["Kompres foto on-device"]
+    YOLO["YOLO TFLite: kotak, label kasar, jumlah"]
+    MAP["Mapper label ke katalog"]
+    VEC["Mesin vektor lokal (cosine)"]
+    AS[("Aset JSON: katalog, resep, harga, embedding, model")]
+    KS[("Secure Storage: API key")]
+    NOTIF["Notifikasi lokal H-2"]
+  end
+  AI["Penyedia AI: OpenRouter atau Gemini"]
+  GH["Repo GitHub publik: prices.json, models.json"]
+  GD[("Google Drive pengguna - opsional")]
+  PY["Skrip Python build_index.py"]
+  UI --> ST
+  ST --- DB
+  ST --> IMG --> YOLO --> AI
+  AI --> MAP --> AS
+  ST --> VEC --> AS
+  KS -.-> AI
+  GH -.-> AS
+  ST -.-> GD
+  PY --> AS
+  PY --> GH
+  ST --> NOTIF
+</pre>
+    <figcaption>Garis putus-putus = memakai internet. API key hanya dikirim sebagai header Authorization ke penyedia AI. Unduhan dari GitHub hanya file JSON publik (tanpa data pengguna). Cadangan ke Google Drive hanya terjadi jika pengguna masuk dengan Google dan menekan tombol cadangkan.</figcaption>
+  </figure>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Komponen</th><th>Teknologi</th><th>Tanggung jawab</th><th>PIC</th></tr></thead>
+      <tbody>
+        <tr><td>Aplikasi mobile</td><td>Flutter 3.x (Dart), Riverpod, go_router</td><td>UI, logika inventaris, skor resep, hitung belanja, notifikasi</td><td>MKM</td></tr>
+        <tr><td>Klien AI</td><td>dio → endpoint format OpenAI: OpenRouter atau Gemini (<code>chat/completions</code>, <code>embeddings</code>)</td><td>Kirim foto bernomor (set-of-mark), parsing JSON, fallback model, cache, hitung kuota harian</td><td>MB</td></tr>
+        <tr><td>Deteksi objek</td><td>YOLO (Ultralytics) → TFLite, plugin <code>ultralytics_yolo</code></td><td>Kotak per bahan, label kasar, hitung jumlah, berjalan tanpa internet</td><td>MB (integrasi), IAY (training &amp; ekspor)</td></tr>
+        <tr><td>Data pengguna</td><td>SQLite lokal via <code>drift</code></td><td>Inventaris, daftar belanja, riwayat masak, harga pribadi, cache scan, migrasi skema</td><td>ZS</td></tr>
+        <tr><td>Cadangan (Fase 4)</td><td>Ekspor/impor JSON; <code>google_sign_in</code> + Drive API <code>appDataFolder</code> (opsional)</td><td>Pindah HP / pulihkan data tanpa server tim</td><td>ZS</td></tr>
+        <tr><td>Data referensi</td><td>Python 3.11, CSV/YAML → JSON</td><td>Katalog bahan, resep, harga acuan Jakarta, embedding, daftar model</td><td>MB (vektor), ZS (isi data &amp; harga)</td></tr>
+        <tr><td>Infra &amp; rilis</td><td>GitHub (repo publik), GitHub Actions, GitHub Releases</td><td>Branch protection, CI analyze/test, build APK rilis bertanda tangan, hosting <code>prices.json</code> &amp; <code>models.json</code></td><td>IAY</td></tr>
+        <tr><td>Desain &amp; QA</td><td>Figma, checklist uji</td><td>Desain layar, komponen, eksekusi skenario uji, dokumentasi</td><td>ADY</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="alur">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 3</span>
+    <h2>Alur kerja aplikasi</h2>
+    <p class="muted prose">Lima alur yang harus jalan untuk demo UAS. Alur A (pertama kali buka) hanya sekali; alur B–E adalah siklus harian pengguna.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>A. Pertama kali membuka aplikasi</h3>
+      <ol>
+        <li>Splash → database lokal dibuat otomatis. Tidak ada login, tidak ada formulir.</li>
+        <li>Onboarding 3 layar: catat bahan, pengingat, resep &amp; belanja. Satu kalimat privasi: "Semua data tersimpan di HP ini."</li>
+        <li>Minta izin notifikasi (Android 13+).</li>
+        <li>Tawarkan pasang API key: pilih <b>OpenRouter</b> atau <b>Gemini</b>, lalu <b>Pasang sekarang</b> / <b>Nanti</b>. Jika nanti, scan menampilkan ajakan memasang key; input manual tetap jalan.</li>
+        <li>Harga acuan bawaan: DKI Jakarta (bisa diubah per item kapan saja).</li>
+        <li>Masuk ke tab Dapur (kosong) dengan ajakan "Tambah bahan pertama".</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Peta navigasi</h3>
+      <ul>
+        <li><b>Dapur</b> (inventaris) → Detail bahan → Edit / Tandai dipakai / Buang</li>
+        <li><b>Resep</b> → Detail resep → Masak (kurangi stok) / Tambah kekurangan ke belanja</li>
+        <li><b>Tombol + tengah</b> → Foto · Galeri · Manual → Konfirmasi hasil → Dapur</li>
+        <li><b>Belanja</b> → centang item → isi harga yang benar-benar dibayar (opsional) → Selesai belanja → item masuk Dapur</li>
+        <li><b>Atur</b> → API key &amp; penyedia AI, model, notifikasi, preferensi makanan, harga (perbarui / harga saya), cadangan &amp; pulihkan, bantuan</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="diagram">
+    <h3>B. Scan foto bahan (Fase 2)</h3>
+<pre class="mermaid">
+sequenceDiagram
+  actor U as Pengguna
+  participant A as Aplikasi
+  participant Y as YOLO di HP
+  participant O as Penyedia AI
+  participant M as Mapper lokal
+  U->>A: Ambil foto (boleh beberapa bahan)
+  A->>A: Kompres: sisi terpanjang 1024px, JPEG 70
+  A->>Y: Deteksi objek
+  Y-->>A: Kotak per bahan + label kasar + skor
+  A->>A: Gambar kotak bernomor di foto (set-of-mark)
+  alt Ada API key dan internet
+    A->>O: Foto bernomor + daftar katalog: isi kotak 1..n apa?
+    O-->>A: JSON label per nomor kotak
+  else Offline, tanpa key, atau kuota habis
+    A->>A: Pakai label kasar YOLO
+  end
+  A->>M: Petakan label ke katalog
+  M-->>A: catalog_id + skor
+  A-->>U: Konfirmasi: foto berkotak, jumlah = banyak kotak, tanggal saran
+  U->>A: Koreksi bila perlu lalu Simpan
+  A->>A: Simpan ke SQLite + jadwalkan notifikasi H-2
+</pre>
+    <figcaption>Target ≤ 10 detik dari tombol foto ditekan sampai layar konfirmasi tampil. Anggaran waktu: kompres ≤ 0,5 dtk, YOLO ≤ 1 dtk (kotak langsung tampil), unggah ≤ 1 dtk, LLM 3–7 dtk, pemetaan &lt; 0,1 dtk. Tanpa internet, hasil YOLO tampil dalam ±1,5 dtk.</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <figure class="diagram">
+      <h3>C. Siklus hidup bahan &amp; pengingat (Fase 1)</h3>
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Aman: disimpan
+  Aman --> Segera: sisa 2-3 hari
+  Segera --> Kritis: sisa 0-1 hari
+  Kritis --> Lewat: lewat tanggal
+  Aman --> Dipakai
+  Segera --> Dipakai
+  Kritis --> Dipakai
+  Lewat --> Dibuang
+  Dipakai --> [*]
+  Dibuang --> [*]
+</pre>
+      <figcaption>Status dihitung dari selisih hari tanggal kedaluwarsa dengan hari ini (zona waktu HP). Notifikasi dijadwalkan pada H-2 jam pengingat (bawaan 07.00). Jika tanggal diubah atau bahan dipakai, notifikasi lama dibatalkan dan dijadwal ulang.</figcaption>
+    </figure>
+    <figure class="diagram">
+      <h3>D–E. Resep → daftar belanja (Fase 2–3)</h3>
+<pre class="mermaid">
+flowchart TD
+  A["Inventaris aktif"] --> B["Vektor dapur: rata-rata berbobot urgensi"]
+  B --> C["Skor setiap resep"]
+  C --> D["Daftar resep terurut"]
+  D --> S["Resep serupa: k-NN vektor resep"]
+  D --> E{"Bahan lengkap?"}
+  E -- Ya --> F["Masak: stok berkurang"]
+  E -- Tidak --> G["Kekurangan masuk daftar belanja"]
+  G --> H["Konversi ke satuan pasar"]
+  H --> I["Harga acuan x jumlah beli"]
+  I --> J["Total estimasi"]
+  J --> K["Selesai belanja: item masuk Dapur"]
+</pre>
+      <figcaption>Rumus skor dan aturan pembulatan harga ada di Bagian 6, supaya hasil aplikasi bisa dicocokkan dengan hitungan manual (selisih 0%).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="desain">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 4</span>
+    <h2>Rancangan tampilan</h2>
+    <p class="muted prose">Arah visual: dapur dan pasar tradisional. Hijau daun sebagai warna utama, kunyit untuk "segera", cabai untuk "kritis". Status kedaluwarsa selalu ditulis dengan teks (mis. "2 hari"), tidak hanya warna, agar tetap terbaca oleh pengguna buta warna. Mockup di bawah adalah acuan untuk Figma, angka harga di dalamnya contoh.</p>
+  </div>
+
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:var(--a-pri)"></div><div class="lbl"><b>Daun</b><span class="mono muted">#1E6B47 · primer, status Aman</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--a-warn)"></div><div class="lbl"><b>Kunyit</b><span class="mono muted">#B57F0A · Segera (2–3 hari)</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--a-dang)"></div><div class="lbl"><b>Cabai</b><span class="mono muted">#C2392A · Kritis / lewat</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--a-bg)"></div><div class="lbl"><b>Santan</b><span class="mono muted">#F7F8F4 · latar aplikasi</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--a-ink)"></div><div class="lbl"><b>Arang</b><span class="mono muted">#18221C · teks utama</span></div></div>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><h4>Tipografi</h4><p class="muted">Plus Jakarta Sans (huruf rancangan Indonesia, gratis di Google Fonts). Skala: 24 judul layar · 16 subjudul · 14 isi · 12 keterangan. Angka harga memakai <i>tabular figures</i>.</p></div>
+    <div class="card"><h4>Komponen</h4><p class="muted">Kartu radius 14, chip/pill radius penuh, tombol utama tinggi 48 dp, jarak kelipatan 4 dp. Target sentuh minimal 48×48 dp.</p></div>
+    <div class="card"><h4>Mode gelap</h4><p class="muted">Pakai <code>ColorScheme.fromSeed(seedColor: Daun)</code> Material 3 untuk terang dan gelap, lalu timpa 3 warna status agar konsisten.</p></div>
+  </div>
+
+  <div class="screens">
+    <!-- Screen 1 -->
+    <figure class="screen">
+      <div class="phone" role="img" aria-label="Mockup layar Dapur">
+        <div class="sb"><span>07.12</span><span>4G · 82%</span></div>
+        <div class="ap">
+          <div><div class="hi">Selamat pagi</div><div class="row"><div class="ttl">Dapurku</div><span class="sp"></span><span class="pill p-dang">2 kritis</span></div></div>
+          <div class="search">Cari bahan…</div>
+          <div class="chips"><span class="ch on">Semua 12</span><span class="ch">Segera</span><span class="ch">Sayur</span><span class="ch">Protein</span></div>
+          <div class="item"><div class="ava">Ba</div><div><div class="nm">Bayam</div><div class="sub">1 ikat · Kulkas</div></div><span class="sp"></span><span class="pill p-dang">Besok</span></div>
+          <div class="item"><div class="ava">Ta</div><div><div class="nm">Tahu putih</div><div class="sub">5 potong · Kulkas</div></div><span class="sp"></span><span class="pill p-dang">Hari ini</span></div>
+          <div class="item"><div class="ava">To</div><div><div class="nm">Tomat</div><div class="sub">4 buah · Suhu ruang</div></div><span class="sp"></span><span class="pill p-warn">2 hari</span></div>
+          <div class="item"><div class="ava">Wo</div><div><div class="nm">Wortel</div><div class="sub">300 g · Kulkas</div></div><span class="sp"></span><span class="pill p-ok">6 hari</span></div>
+          <div class="item"><div class="ava">Te</div><div><div class="nm">Telur ayam</div><div class="sub">8 butir · Suhu ruang</div></div><span class="sp"></span><span class="pill p-ok">14 hari</span></div>
+        </div>
+        <nav class="tabbar">
+          <span class="t on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10l8-6 8 6v10H4z"/></svg>Dapur</span>
+          <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6"/></svg>Resep</span>
+          <span class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>
+          <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h3l2 11h11l2-8H7"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>Belanja</span>
+          <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Atur</span>
+        </nav>
+      </div>
+      <figcaption><b>1. Dapur (inventaris)</b><span>Diurutkan dari yang paling dekat kedaluwarsa. Geser kiri = tandai dipakai, geser kanan = edit. Filter chip dan pencarian di atas daftar.</span></figcaption>
+    </figure>
+
+    <!-- Screen 2 -->
+    <figure class="screen">
+      <div class="phone" role="img" aria-label="Mockup layar Tambah bahan">
+        <div class="sb"><span>07.14</span><span>4G · 82%</span></div>
+        <div class="ap">
+          <div class="ttl">Tambah bahan</div>
+          <div class="opt main"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 7l1.5-3h3L15 7"/></svg></div><div><div class="nm">Foto bahan</div><div class="sub">Bisa beberapa bahan sekaligus</div></div></div>
+          <div class="opt"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg></div><div><div class="nm">Pilih dari galeri</div><div class="sub">Foto belanjaan yang sudah ada</div></div></div>
+          <div class="opt"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></div><div><div class="nm">Ketik manual</div><div class="sub">Tanpa internet atau API key</div></div></div>
+          <div class="tip">Tips foto: cahaya terang, latar polos, bahan tidak saling menumpuk, maksimal ±6 jenis per foto.</div>
+          <span class="sp"></span>
+          <div class="quota"><span>Scan hari ini</span><span>13 / 50</span></div>
+          <div class="bar"><i style="width:26%"></i></div>
+          <div class="quota"><span>Model: utama</span><span>Key terverifikasi</span></div>
+        </div>
+      </div>
+      <figcaption><b>2. Tambah bahan (bottom sheet tombol +)</b><span>Tiga jalur masuk. Penghitung scan harian lokal memberi peringatan di 45/50 agar pengguna tidak kaget saat kuota gratis habis.</span></figcaption>
+    </figure>
+
+    <!-- Screen 3 -->
+    <figure class="screen">
+      <div class="phone" role="img" aria-label="Mockup layar Konfirmasi hasil scan">
+        <div class="sb"><span>07.15</span><span>4G · 81%</span></div>
+        <div class="ap">
+          <div><div class="ttl">Hasil scan</div><div class="hi">3 bahan dikenali · 4,2 detik</div></div>
+          <div class="thumb" style="height:96px">
+            <div class="bx" style="left:8%;top:14%;width:34%;height:56%"><b>1</b></div>
+            <div class="bx" style="left:50%;top:22%;width:22%;height:40%"><b>2</b></div>
+            <div class="bx q" style="left:76%;top:10%;width:18%;height:34%"><b>?</b></div>
+            <span>foto 168 KB · 3 objek</span>
+          </div>
+          <div class="res">
+            <div class="row"><span class="no">1</span><span class="nm">Tomat</span><span class="pill p-ok">92%</span><span class="sp"></span><span class="step"><b>−</b><span>4 buah</span><b>+</b></span></div>
+            <div class="kv"><span>Kedaluwarsa</span><b>23 Nov · saran 5 hari</b></div>
+          </div>
+          <div class="res">
+            <div class="row"><span class="no">2</span><span class="nm">Cabai rawit</span><span class="pill p-warn">78%</span><span class="sp"></span><span class="step"><b>−</b><span>15 bh</span><b>+</b></span></div>
+            <div class="kv"><span>Bukan ini? <b style="color:var(--a-pri)">Ganti</b></span><b>25 Nov · 7 hari</b></div>
+          </div>
+          <div class="unk"><b>Tidak dikenal:</b> "daun salam". Pilih dari katalog atau abaikan.</div>
+          <div class="hi" style="color:var(--a-pri);font-weight:700">+ Tambah bahan lain secara manual</div>
+          <span class="sp"></span>
+          <div class="btn">Simpan 2 bahan ke Dapur</div>
+        </div>
+      </div>
+      <figcaption><b>3. Konfirmasi hasil scan</b><span>Satu foto, beberapa bahan. Kotak dari YOLO bernomor sesuai nomor baris, jumlah awal = banyaknya kotak (kotak putus-putus = tidak dikenal). Ketuk kotak untuk menyorot barisnya. Tanggal kedaluwarsa diisi dari umur simpan katalog, persentase = skor keyakinan pemetaan.</span></figcaption>
+    </figure>
+
+    <!-- Screen 4 -->
+    <figure class="screen">
+      <div class="phone" role="img" aria-label="Mockup layar Resep">
+        <div class="sb"><span>11.30</span><span>4G · 74%</span></div>
+        <div class="ap">
+          <div class="ttl">Masak apa hari ini?</div>
+          <div class="banner dang">Bayam habis besok dan tahu hari ini. 4 resep memakainya.</div>
+          <div class="chips"><span class="ch on">Hampir basi dulu</span><span class="ch">Bahan lengkap</span><span class="ch">≤ 20 mnt</span></div>
+          <div class="rc"><div class="row"><span class="nm">Sayur Bening Bayam</span><span class="sp"></span><span class="pill p-ok">4/4</span></div><div class="sub">20 mnt · menyelamatkan bayam, tomat</div><div class="meter"><i style="width:92%"></i></div></div>
+          <div class="rc"><div class="row"><span class="nm">Tahu Telur Tomat</span><span class="sp"></span><span class="pill p-ok">3/3</span></div><div class="sub">15 mnt · menyelamatkan tahu, tomat</div><div class="meter"><i style="width:86%"></i></div></div>
+          <div class="rc"><div class="row"><span class="nm">Sayur Sop</span><span class="sp"></span><span class="pill p-warn">3/5</span></div><div class="sub">35 mnt · kurang kentang, daun bawang</div><div class="meter w"><i style="width:58%"></i></div></div>
+        </div>
+        <nav class="tabbar">
+          <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10l8-6 8 6v10H4z"/></svg>Dapur</span>
+          <span class="t on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6"/></svg>Resep</span>
+          <span class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>
+          <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h3l2 11h11l2-8H7"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>Belanja</span>
+          <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Atur</span>
+        </nav>
+      </div>
+      <figcaption><b>4. Saran resep</b><span>Bilah = skor rekomendasi. "4/4" = bahan wajib yang tersedia. Bumbu dasar (garam, gula, minyak) tidak dihitung. Ketuk kartu untuk langkah memasak, tombol "Masak sekarang", dan 3 <b>Resep serupa</b> hasil pencarian vektor.</span></figcaption>
+    </figure>
+
+    <!-- Screen 5 -->
+    <figure class="screen">
+      <div class="phone" role="img" aria-label="Mockup layar Belanja">
+        <div class="sb"><span>16.05</span><span>4G · 60%</span></div>
+        <div class="ap">
+          <div><div class="ttl">Daftar belanja</div><div class="hi">Untuk: Sayur Sop · 3 porsi</div></div>
+          <div class="item"><span class="cbx"></span><div><div class="nm">Kentang</div><div class="sub">butuh 300 g → beli 0,5 kg × Rp18.000</div></div><span class="sp"></span><span class="price">Rp9.000</span></div>
+          <div class="item"><span class="cbx on"></span><div><div class="nm">Wortel</div><div class="sub">butuh 200 g → beli 0,25 kg × Rp14.000</div></div><span class="sp"></span><span class="price">Rp3.500</span></div>
+          <div class="item"><span class="cbx"></span><div><div class="nm">Daun bawang</div><div class="sub">butuh 2 batang → beli 1 ikat</div></div><span class="sp"></span><span class="price">Rp2.000</span></div>
+          <div class="hi" style="color:var(--a-pri);font-weight:700">+ Tambah item</div>
+          <span class="sp"></span>
+          <div class="total"><span class="sub">Estimasi total (3 item)</span><span class="big">Rp14.500</span><span class="sub">Harga acuan pasar DKI Jakarta (Info Pangan Jakarta) · per tanggal data · ketuk harga untuk memakai harga saya</span></div>
+          <div class="btn">Selesai belanja → masuk Dapur</div>
+        </div>
+      </div>
+      <figcaption><b>5. Daftar belanja &amp; estimasi</b><span>Jumlah beli dibulatkan ke satuan pasar terkecil (mis. 0,25 kg). Saat menyelesaikan belanja, pengguna boleh mengisi harga yang benar-benar dibayar; angka itu menjadi "harga saya" untuk estimasi berikutnya. Angka di mockup ini contoh.</span></figcaption>
+    </figure>
+
+    <!-- Screen 6 -->
+    <figure class="screen">
+      <div class="phone" role="img" aria-label="Mockup layar Pengaturan">
+        <div class="sb"><span>20.40</span><span>Wi-Fi · 45%</span></div>
+        <div class="ap">
+          <div class="ttl">Pengaturan</div>
+          <div class="set">
+            <h5>Kunci API · penyedia AI</h5>
+            <div class="chips"><span class="ch on">OpenRouter</span><span class="ch">Gemini</span></div>
+            <div class="field">sk-or-v1-••••••••••8f2a</div>
+            <div class="row"><span class="ok-t">Terverifikasi · terenkripsi di HP ini</span></div>
+            <div class="row" style="gap:6px"><span class="btn ghost" style="flex:1;padding:6px">Ganti</span><span class="btn ghost" style="flex:1;padding:6px;color:var(--a-dang)">Hapus</span></div>
+          </div>
+          <div class="set">
+            <h5>Model AI</h5>
+            <div class="kv"><span>Utama</span><b>vision gratis #1 ▾</b></div>
+            <div class="kv"><span>Cadangan</span><b>vision gratis #2 ▾</b></div>
+          </div>
+          <div class="set">
+            <h5>Pengingat</h5>
+            <div class="row"><span>Ingatkan H-2 · 07.00</span><span class="sp"></span><span class="tg"></span></div>
+          </div>
+          <div class="set">
+            <h5>Harga &amp; cadangan</h5>
+            <div class="kv"><span>Harga acuan</span><b>Jakarta · Perbarui ›</b></div>
+            <div class="kv"><span>Cadangan</span><b>Ekspor file · Google Drive ›</b></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>6. Atur (Fase 4, API key sejak Fase 2)</b><span>Key diverifikasi ke penyedia AI saat disimpan dan bisa dihapus kapan saja. Ada tautan panduan membuat key gratis. Cadangan ke Google Drive meminta login Google hanya saat tombolnya ditekan.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h4>Layar lain yang perlu dibuat di Figma (tanpa mockup di sini)</h4>
+    <ul>
+      <li>Splash + 3 layar onboarding + pilih wilayah harga</li>
+      <li>Form tambah/edit bahan manual (nama dengan autocomplete katalog, jumlah, satuan, lokasi simpan, tanggal)</li>
+      <li>Detail bahan (riwayat, tombol Pakai sebagian / Habis / Buang)</li>
+      <li>Detail resep (bahan dengan tanda ada/kurang, langkah bernomor, tombol Masak sekarang + dialog konfirmasi pengurangan stok, bagian Resep serupa)</li>
+      <li>Panduan membuat API key OpenRouter dan Gemini (langkah bergambar)</li>
+      <li>Status kosong, status offline, status kuota habis, status error model</li>
+      <li>Harga: daftar harga acuan + "harga saya", tombol perbarui, sumber &amp; tanggal data</li>
+      <li>Cadangan &amp; pulihkan (ekspor/impor file, masuk Google untuk cadangan Drive)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="data">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 5</span>
+    <h2>Model data</h2>
+    <p class="muted prose">Dua jenis data, keduanya di HP: <b>data pengguna</b> di SQLite lokal (bisa berubah, hanya milik pemilik HP) dan <b>data referensi</b> di aset JSON (sama untuk semua pengguna, dibangun skrip Python). Preferensi kecil (jam notifikasi, penyedia AI, penghitung kuota) disimpan di <code>shared_preferences</code>; API key di secure storage.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Lokasi</th><th>Field utama</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td>SQLite <code>pantry_items</code></td><td>id, catalogId, name, qty, unit, storage (kulkas|ruang|beku), expiryDate, addedAt, source (scan|manual|belanja), status (active|used|discarded), notifId</td><td>Inventaris. Foto <b>tidak</b> disimpan</td></tr>
+        <tr><td>SQLite <code>shopping_items</code></td><td>id, catalogId, needQty, buyQty, marketUnit, unitPrice, subtotal, recipeId, checked, paidPrice, priceSource (acuan|saya)</td><td>Daftar belanja</td></tr>
+        <tr><td>SQLite <code>cook_logs</code></td><td>id, recipeId, cookedAt, portions, usedJson, photoPath (opsional)</td><td>Bukti "stok berkurang setelah resep dimasak"</td></tr>
+        <tr><td>SQLite <code>price_overrides</code></td><td>catalogId, unitPrice, updatedAt, from (edit|struk)</td><td>Harga saya: diketik manual atau dari harga yang dibayar</td></tr>
+        <tr><td>SQLite <code>scan_cache</code></td><td>imageHash, resultJson, model, createdAt</td><td>Cache hasil scan 24 jam, hemat kuota</td></tr>
+        <tr><td><code>assets/data/models.json</code></td><td>provider, visionPrimary, visionFallback[], embedModel, dailyLimit</td><td>Bawaan di APK, bisa diperbarui dari repo GitHub</td></tr>
+        <tr><td><code>assets/models/bahan_yolo.tflite</code> + <code>labels.json</code></td><td>Model YOLO, daftar kelas → catalogId</td><td>±10–30 MB, hasil ekspor dari Colab</td></tr>
+        <tr><td><code>assets/data/catalog.json</code></td><td>id, name, synonyms[], category, detectable, shelfDays {ruang, kulkas}, defaultUnit, marketUnit, minBuy, gramsPerUnit, staple, emb[]</td><td>±60 bahan (20 dapat dideteksi kamera + bahan resep lainnya)</td></tr>
+        <tr><td><code>assets/data/recipes.json</code></td><td>id, title, portions, minutes, ingredients[{catalogId, qty, unit, optional}], steps[], source, image {file, credit, license, url}, emb[]</td><td>40–60 resep rumahan, ditulis ulang + referensi</td></tr>
+        <tr><td><code>assets/data/prices.json</code></td><td>region, date, items {catalogId: {unit, price, source}}</td><td>Harga acuan DKI Jakarta. Versi terbaru bisa diunduh dari repo</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Sumber harga acuan DKI Jakarta</h3>
+    <p class="muted">Tidak ada satu sumber resmi yang mencakup semua bahan, jadi harga digabung dari beberapa sumber dengan urutan prioritas di bawah. Setiap item di <code>prices.json</code> menyimpan sumber dan tanggalnya sendiri, dan aplikasi menampilkannya.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Prioritas</th><th>Sumber</th><th>Cakupan</th><th>Dipakai untuk</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><a href="https://infopangan.jakarta.go.id" target="_blank" rel="noopener">Info Pangan Jakarta</a> (Pemprov DKI)</td><td>Harga harian di pasar-pasar Jakarta, termasuk sayuran seperti kentang dan tomat</td><td>Sebagian besar sayur, bumbu, protein</td></tr>
+          <tr><td>2</td><td><a href="https://www.bi.go.id/hargapangan" target="_blank" rel="noopener">PIHPS Nasional (Bank Indonesia)</a></td><td>Komoditas strategis di pasar tradisional per provinsi/kota</td><td>Cabai, bawang, telur, daging ayam</td></tr>
+          <tr><td>3</td><td>Panel Harga Pangan Bapanas / SP2KP Kemendag</td><td>±16–21 komoditas pokok tingkat provinsi</td><td>Pembanding dan cadangan</td></tr>
+          <tr><td>4</td><td>Survei sendiri ke 1 pasar + harga yang diisi pengguna</td><td>Bahan yang tidak ada di sumber resmi (seledri, daun bawang, ikat-ikatan)</td><td>Pelengkap</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Cara memperbarui: ZS menyalin harga ke <code>prices.csv</code> (mis. 2 minggu sekali), <code>build_index.py</code> menghasilkan <code>prices.json</code>, lalu file itu di-commit ke repo. Aplikasi menyertakan versi terakhir di APK dan tombol "Perbarui harga" mengunduh versi terbaru dari <code>raw.githubusercontent.com</code>. Otomatisasi pengambilan data dengan GitHub Actions boleh dicoba setelah MVP, dengan syarat mematuhi ketentuan situs sumber.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Privasi tanpa server</h4>
+      <ul>
+        <li>Tidak ada database di luar HP, jadi tidak ada Security Rules yang perlu dijaga.</li>
+        <li>Yang keluar dari HP hanya: foto terkompres ke penyedia AI saat scan, dan (jika dipilih) file cadangan ke Google Drive pengguna sendiri.</li>
+        <li>File cadangan tidak berisi API key.</li>
+        <li>Catatan di aplikasi: model gratis di OpenRouter/Gemini dapat mencatat input untuk peningkatan layanan. Sarankan tidak memotret wajah atau dokumen.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Usulan 20 bahan yang dapat dideteksi</h4>
+      <p class="muted">Tomat, cabai merah, cabai rawit, bawang merah, bawang putih, bawang bombay, kentang, wortel, kubis, sawi hijau, kangkung, bayam, terong, mentimun, buncis, telur ayam, tahu, tempe, daging ayam, jeruk nipis.</p>
+      <p class="muted">Tiap bahan butuh: sinonim (cabe, lombok, brambang, kol…), umur simpan suhu ruang dan kulkas, satuan pasar (kg, ikat, butir, papan), dan berat per satuan untuk konversi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="ai">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 6</span>
+    <h2>Pipeline AI, rekomendasi, dan hitung belanja</h2>
+    <p class="muted prose">Bagian paling teknis (MB + IAY). Prinsipnya: YOLO di HP menemukan bahan, LLM hanya dipanggil untuk menamai isi kotak, sedangkan pemetaan, skor resep, Resep serupa, dan hitung harga dilakukan secara deterministik di HP agar bisa diuji dan diulang.</p>
+  </div>
+
+  <div class="card">
+    <h3>6.0 Deteksi objek dengan YOLO</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Cara</th><th>Butuh training?</th><th>Cocok untuk bahan kita?</th><th>Keputusan</th></tr></thead>
+        <tbody>
+          <tr><td>YOLO bawaan (COCO, 80 kelas)</td><td>Tidak</td><td>Hampir tidak (hanya wortel &amp; brokoli)</td><td>Tidak dipakai</td></tr>
+          <tr><td>YOLO open-vocabulary (YOLO-World / YOLOE)</td><td>Tidak, kelas ditulis sebagai teks</td><td>Kotak kemungkinan bagus, label kasar untuk bahan lokal</td><td><b>Tahap A (MVP)</b></td></tr>
+          <tr><td>Fine-tune YOLO11n dengan foto sendiri</td><td>Ya, ±50–100 foto berlabel per kelas</td><td>Paling akurat, sepenuhnya offline</td><td>Tahap B (target tambahan)</td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="code"># tools/yolo/export_yolo.py (dijalankan di Google Colab)
+from ultralytics import YOLO
+model = YOLO("yolov8s-worldv2.pt")          # versi v2 bisa diekspor
+model.set_classes(["tomato", "red chili", "bird's eye chili", "shallot",
+                   "garlic", "onion", "potato", "carrot", "cabbage",
+                   "mustard greens", "water spinach", "spinach", "eggplant",
+                   "cucumber", "green beans", "egg", "tofu", "tempeh",
+                   "raw chicken", "lime"])
+model.save("bahan_world.pt")
+model.export(format="tflite")              # diuji di langkah 06</pre>
+    <p class="muted">Indeks kelas dipetakan ke <code>catalogId</code> lewat <code>labels.json</code>. Kotak dengan label sama digabung dan jumlahnya = banyaknya kotak. Ekspor TFLite setelah <code>set_classes</code> belum terdokumentasi resmi, jadi wajib dibuktikan di uji coba minggu 3–4. Ultralytics dan plugin Flutter-nya berlisensi AGPL-3.0, sehingga repo aplikasi juga AGPL-3.0.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>6.1 Permintaan ke penyedia AI</h3>
+<pre class="code"># baseUrl OpenRouter: https://openrouter.ai/api/v1
+# baseUrl Gemini    : https://generativelanguage.googleapis.com/v1beta/openai
+POST {baseUrl}/chat/completions
+Authorization: Bearer &lt;key pengguna&gt;
+X-Title: SmartPantry
+
+{
+  "model": "&lt;visionPrimary&gt;",
+  "models": ["&lt;visionPrimary&gt;", "&lt;fallback-1&gt;"],
+  "temperature": 0,
+  "response_format": { "type": "json_object" },
+  "messages": [
+    { "role": "system", "content": "&lt;prompt sistem&gt;" },
+    { "role": "user", "content": [
+      { "type": "text", "text": "Sebutkan isi kotak 1 sampai 4." },
+      { "type": "image_url",
+        "image_url": { "url": "data:image/jpeg;base64,..." } }
+    ]}
+  ]
+}</pre>
+      <p class="muted">Parameter <code>models</code> (khusus OpenRouter) membuat OpenRouter otomatis mencoba model berikutnya bila model pertama gagal; untuk Gemini, fallback dilakukan aplikasi. Tetap pasang timeout 12 detik dan percobaan ulang manual di sisi aplikasi. Tidak semua model gratis mendukung <code>response_format</code>; parser harus tetap bisa mengambil JSON dari teks biasa.</p>
+    </div>
+    <div class="card">
+      <h3>6.2 Prompt set-of-mark &amp; format jawaban</h3>
+<pre class="code">Kamu pengenal bahan makanan mentah.
+Foto berisi kotak bernomor 1..n hasil deteksi.
+Untuk SETIAP nomor kotak, sebutkan bahannya.
+Pilih catalog_id HANYA dari daftar:
+tomat, cabai_merah, cabai_rawit, bawang_merah,
+bawang_putih, ... (20 id)
+Jika bukan bahan di daftar, isi catalog_id
+null dan tulis namanya di label.
+Bahan yang TIDAK berkotak masukkan ke "extra"
+dengan box [ymin,xmin,ymax,xmax] skala 0-1000.
+Jawab HANYA JSON:
+
+{"marks":[
+  {"id":1,"catalog_id":"tomat","label":"tomat",
+   "confidence":0.92},
+  {"id":3,"catalog_id":null,"label":"daun salam",
+   "confidence":0.6}],
+ "extra":[]}</pre>
+      <p class="muted">LLM tidak perlu mencari letak bahan, cukup menamai isi tiap nomor, sehingga jawabannya lebih stabil. Nomor yang tidak disebut LLM memakai label kasar YOLO. Simpan prompt di file aset bernomor versi (<code>prompt_v3.txt</code>) agar hasil uji akurasi bisa dikaitkan ke versi prompt.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>6.3 Pemetaan label ke katalog (4 lapis, berhenti di lapis pertama yang cocok)</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Lapis</th><th>Cara</th><th>Diterima jika</th><th>Butuh API?</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>catalog_id</code> dari model valid di katalog</td><td>id ada di daftar</td><td>Tidak</td></tr>
+          <tr><td>2</td><td>Normalisasi label (huruf kecil, buang "segar", "merah tua") lalu cocokkan ke nama + sinonim</td><td>sama persis</td><td>Tidak</td></tr>
+          <tr><td>3</td><td>Fuzzy match Jaro-Winkler ke nama + sinonim</td><td>skor ≥ 0,90</td><td>Tidak</td></tr>
+          <tr><td>4</td><td>Embedding label → cosine ke <code>emb</code> katalog</td><td>skor ≥ 0,80 (kalibrasi dengan data uji)</td><td>Ya, 1 panggilan</td></tr>
+          <tr><td>Offline</td><td>Label kasar YOLO (indeks kelas → <code>labels.json</code>)</td><td>skor YOLO ≥ 0,5</td><td>Tidak</td></tr>
+          <tr><td>–</td><td>Tidak cocok</td><td colspan="2">Tampil sebagai "Tidak dikenal", pengguna memilih manual</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Embedding label (lapis 4) <b>wajib memakai model yang sama</b> dengan yang dipakai skrip Python untuk membangun <code>emb</code> katalog. Catat nama model dan dimensi vektor di <code>catalog.json</code>.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>6.4 Skor resep &amp; Resep serupa (vector search)</h3>
+<pre class="code">skor = 0,5·cakupan + 0,3·urgensi + 0,2·kemiripan
+
+cakupan   = bahan wajib tersedia / bahan wajib
+            (bumbu dasar staple=true tidak dihitung)
+urgensi   = Σ u(d) bahan resep yang tersedia
+            / jumlah bahan wajib
+  u(d): d ≤ 1 → 1,0 · d 2–3 → 0,7
+        d 4–6 → 0,3 · d ≥ 7 → 0,1
+kemiripan = cos(vektor_dapur, emb_resep)
+vektor_dapur = Σ u(d)·emb_bahan / Σ u(d)</pre>
+      <p class="muted">Semua vektor sudah ada di aset, jadi skor dihitung di HP dalam milidetik tanpa API. Bahan yang sudah lewat tanggal tidak ikut dihitung dan diberi peringatan "cek kondisi". Resep dengan cakupan &lt; 0,4 disembunyikan dari tab "Bahan lengkap".</p>
+      <p class="muted"><b>Resep serupa:</b> di detail resep, ambil 3 resep dengan cos(emb_resep, emb_lain) tertinggi (exact k-NN atas ±100 vektor). Dihitung di HP, tanpa API. Di laporan disebut "pencarian vektor exact k-NN dengan cosine similarity".</p>
+    </div>
+    <div class="card">
+      <h3>6.5 Aturan hitung belanja (harus sama dengan hitung manual)</h3>
+<pre class="code">kurang   = kebutuhan_resep − stok   (dalam gram/butir)
+beli     = ceil(kurang / minBuy) × minBuy
+           (minBuy mis. 0,25 kg; 1 ikat; 1 butir)
+subtotal = beli × harga_per_satuan_pasar
+           (bilangan bulat Rupiah, dibulatkan ke
+            Rp100 terdekat)
+total    = Σ subtotal</pre>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Contoh</th><th class="num">Butuh</th><th class="num">Beli</th><th class="num">Harga contoh</th><th class="num">Subtotal</th></tr></thead>
+          <tbody>
+            <tr><td>Kentang</td><td class="num">300 g</td><td class="num">0,50 kg</td><td class="num">Rp18.000/kg</td><td class="num">Rp9.000</td></tr>
+            <tr><td>Wortel</td><td class="num">200 g</td><td class="num">0,25 kg</td><td class="num">Rp14.000/kg</td><td class="num">Rp3.500</td></tr>
+            <tr><td>Daun bawang</td><td class="num">2 batang</td><td class="num">1 ikat</td><td class="num">Rp2.000/ikat</td><td class="num">Rp2.000</td></tr>
+            <tr><td colspan="4"><b>Total</b></td><td class="num"><b>Rp14.500</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Simpan uang sebagai <code>int</code> Rupiah, jangan <code>double</code>. Tulis aturan ini di laporan agar penguji bisa mengulang hitungannya.</p>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><h4>Cache &amp; kuota</h4><p class="muted">Hash SHA-1 dari foto terkompres → simpan hasil 24 jam (foto sama tidak dikirim ulang). Penghitung scan per hari di HP, reset pukul 00.00. Batas gratis OpenRouter ±50 permintaan/hari untuk akun tanpa saldo; tampilkan sisa kuota.</p></div>
+    <div class="card"><h4>Validasi key</h4><p class="muted">Saat key disimpan, lakukan satu panggilan ringan: OpenRouter <code>GET /api/v1/key</code>, Gemini <code>GET {baseUrl}/models</code>. 200 = simpan dan tandai terverifikasi, 401/403 = tampilkan "Kunci tidak valid, salin ulang dari halaman key penyedia".</p></div>
+    <div class="card"><h4>Keamanan</h4><p class="muted">Interceptor dio menyamarkan header Authorization di semua log. Key tidak masuk SQLite, file cadangan, maupun laporan error. Tombol "Hapus key" menghapus dari secure storage. Repo publik: aktifkan secret scanning + push protection GitHub.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>6.6 Skrip Python <code>tools/catalog/build_index.py</code></h3>
+    <ol>
+      <li>Baca <code>catalog.csv</code>, <code>recipes.yaml</code>, <code>prices.csv</code> dan validasi (id unik, satuan valid, setiap bahan resep ada di katalog, setiap bahan punya harga).</li>
+      <li>Buat teks untuk embedding: bahan = "nama + sinonim + kategori"; resep = "judul + daftar bahan + kata kunci".</li>
+      <li>Panggil API embedding (key milik developer yang menjalankan skrip, disimpan di <code>.env</code>, tidak di-commit), normalisasi vektor (panjang 1), bulatkan 4 desimal. Hasilnya di-commit, jadi developer lain tidak perlu menjalankan ulang.</li>
+      <li>Tulis <code>catalog.json</code>, <code>recipes.json</code>, <code>prices.json</code> ke <code>app/assets/data/</code> beserta metadata (model, dimensi, tanggal build).</li>
+      <li>Skrip pendamping <code>eval_scan.py</code>: kirim folder foto uji ke model, bandingkan dengan label benar, keluarkan tabel akurasi + waktu (CSV) untuk laporan.</li>
+    </ol>
+    <p class="muted">Jika dimensi embedding besar (mis. 4096), ukuran ±80 vektor masih sekitar 1–2 MB JSON. Bila model mendukung pemotongan dimensi, pakai 512–1024 agar aset lebih kecil. Alternatif tanpa API: model lokal <code>paraphrase-multilingual-MiniLM-L12-v2</code> (Apache-2.0, mendukung bahasa Indonesia) dijalankan di Colab.</p>
+  </div>
+
+  <div class="card">
+    <h3>6.7 Sumber gambar untuk YOLO</h3>
+    <p class="muted">Gambar dibutuhkan untuk tiga hal: (1) data uji akurasi, (2) uji coba YOLO-World di minggu 3–4, (3) data latih bila tahap B (fine-tune) dikerjakan. Data uji tidak boleh dipakai untuk melatih.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Sumber</th><th>Isi</th><th>Dipakai untuk</th><th>Catatan lisensi</th></tr></thead>
+        <tbody>
+          <tr><td><b>Foto sendiri</b> (dapur, pasar, warung)</td><td>Semua 20 bahan, kondisi nyata: kantong plastik, tumpukan, cahaya dapur</td><td>Uji (wajib) + latih</td><td>Milik tim, paling aman</td></tr>
+          <tr><td><a href="https://universe.roboflow.com/ingredients-ynskc/ingredients-classfication/dataset/" target="_blank" rel="noopener">Roboflow Universe</a>, mis. Ingredients Classification (tahu, telur, tempe, tomat), <a href="https://universe.roboflow.com/objectdetection-ggra1/food_indonesia-wupjt" target="_blank" rel="noopener">food_indonesia</a>, dataset sayuran umum</td><td>Sebagian bahan, beberapa sudah berkotak</td><td>Latih (tambahan)</td><td>Cek lisensi tiap dataset (umumnya CC BY 4.0 / publik)</td></tr>
+          <tr><td><a href="https://docs.ultralytics.com/datasets/detect/open-images-v7" target="_blank" rel="noopener">Open Images V7</a> (601 kelas berkotak)</td><td>Bahan umum berlabel Inggris (mis. Carrot); cek kelas lain lewat <code>fiftyone</code> <code>get_classes()</code></td><td>Latih (tambahan)</td><td>Cantumkan atribusi</td></tr>
+          <tr><td>Koreksi pengguna di aplikasi (opsional, setelah MVP)</td><td>Foto + kotak yang sudah dikoreksi</td><td>Latih versi berikutnya</td><td>Hanya dengan persetujuan eksplisit; default mati</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Target:</b> data uji 20 foto 1 bahan + 5 foto campuran (sesuai Bagian 10). Data latih tahap B: ±50–100 foto per bahan, banyak foto berisi beberapa bahan sekaligus.</li>
+      <li><b>Cara cepat:</b> tiap anggota memotret 4 bahan × 25 foto (variasi cahaya, latar, jarak), lalu diberi label awal otomatis oleh YOLO-World dan cukup dikoreksi di Label Studio (lokal, gratis) atau Roboflow.</li>
+      <li><b>Hindari:</b> mengambil gambar massal dari Google Images atau marketplace (hak cipta dan ketentuan layanan).</li>
+      <li>Simpan dataset di Google Drive tim, bukan di repo GitHub; repo hanya menyimpan skrip, <code>labels.json</code>, dan model hasil ekspor.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>6.8 Gambar resep &amp; foto hasil masakan</h3>
+    <p class="muted">Setiap resep diberi satu foto masakan jadi untuk kartu dan halaman detail. Dataset Kaggle tidak berisi gambar, dan foto di Cookpad adalah milik penggunanya, jadi <b>jangan diambil</b>.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Prioritas</th><th>Sumber</th><th>Lisensi / syarat</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>Foto sendiri</b> saat anggota mengecek resep dengan memasaknya (target ±20–30 resep inti)</td><td>Milik tim; sekaligus bukti resep sudah diuji</td></tr>
+          <tr><td>2</td><td><a href="https://commons.wikimedia.org/wiki/Category:Food_of_Indonesia" target="_blank" rel="noopener">Wikimedia Commons</a> (banyak masakan Indonesia)</td><td>Umumnya CC BY / CC BY-SA: wajib cantumkan nama pembuat + lisensi</td></tr>
+          <tr><td>3</td><td><a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>, <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a></td><td>Gratis dipakai; tetap catat sumber</td></tr>
+          <tr><td>4</td><td>Ilustrasi buatan AI atau ikon per kategori (sayur, tahu/tempe, telur, ayam)</td><td>Beri label "ilustrasi" agar tidak menyesatkan</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Format:</b> WebP, sisi terpanjang 480 px, ±40–60 KB. 100 gambar ≈ 5 MB, cukup dibundel di APK (<code>assets/recipes/&lt;id&gt;.webp</code>), jadi tetap jalan offline.</li>
+      <li><b>Kredit:</b> field <code>image.credit</code> + <code>image.license</code> ditampilkan kecil di bawah foto; <code>build_index.py</code> menolak gambar tanpa kredit.</li>
+      <li><b>Foto hasil masakan pengguna (opsional):</b> setelah "Masak sekarang", pengguna boleh memotret hasilnya. Foto disimpan hanya di HP (<code>cook_logs.photoPath</code>) sebagai riwayat masak, tidak dikirim ke mana pun dan tidak ikut ke AI.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="kode">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 7</span>
+    <h2>Struktur repositori &amp; paket</h2>
+  </div>
+  <div class="grid2">
+    <div class="card">
+<pre class="code">smartpantry/
+├─ app/                        # proyek Flutter
+│  ├─ lib/
+│  │  ├─ main.dart
+│  │  ├─ app/        router.dart, theme.dart
+│  │  ├─ core/       date_utils, money, result, errors
+│  │  ├─ data/       db/ (drift: tables, dao, migrasi)
+│  │  │              asset_repo, ai_client,
+│  │  │              remote_json (harga &amp; model)
+│  │  ├─ services/   notification_service,
+│  │  │              key_store, vector_engine,
+│  │  │              label_mapper, object_detector,
+│  │              set_of_mark, quota_counter
+│  │  └─ features/
+│  │     ├─ onboarding/
+│  │     ├─ pantry/    presentation/ application/ data/
+│  │     ├─ scan/
+│  │     ├─ recipes/
+│  │     ├─ shopping/
+│  │     ├─ settings/
+│  │     └─ backup/
+│  ├─ assets/data/ catalog.json recipes.json
+│  │               prices.json models.json
+│  │               prompt_v1.txt
+│  ├─ assets/models/ bahan_yolo.tflite labels.json
+│  └─ test/        unit + widget test
+├─ data/           prices.json models.json
+│                  (diunduh app via tombol Perbarui)
+├─ tools/catalog/  build_index.py eval_scan.py
+│                  filter_recipes.py data/*.csv data/*.json
+├─ tools/yolo/     export_yolo.py README.md
+├─ docs/           laporan uji, tangkapan layar
+├─ LICENSE  README.md  CONTRIBUTING.md
+└─ .github/workflows/ ci.yml release.yml</pre>
+    </div>
+    <div class="card">
+      <h4>Paket Flutter</h4>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Kebutuhan</th><th>Paket</th></tr></thead>
+          <tbody>
+            <tr><td>State &amp; routing</td><td><code>flutter_riverpod</code>, <code>go_router</code></td></tr>
+            <tr><td>Database lokal</td><td><code>drift</code>, <code>sqlite3_flutter_libs</code>, <code>path_provider</code> (+ <code>drift_dev</code>, <code>build_runner</code>)</td></tr>
+            <tr><td>Cadangan</td><td><code>file_picker</code>, <code>share_plus</code>; opsional <code>google_sign_in</code> + <code>googleapis</code> (Drive)</td></tr>
+            <tr><td>Tautan sumber harga</td><td><code>url_launcher</code></td></tr>
+            <tr><td>Foto</td><td><code>image_picker</code> (+ <code>flutter_image_compress</code> bila perlu)</td></tr>
+            <tr><td>Deteksi objek</td><td><code>ultralytics_yolo</code> (AGPL-3.0); <code>image</code> untuk menggambar kotak bernomor</td></tr>
+            <tr><td>HTTP</td><td><code>dio</code></td></tr>
+            <tr><td>Key</td><td><code>flutter_secure_storage</code></td></tr>
+            <tr><td>Notifikasi</td><td><code>flutter_local_notifications</code>, <code>timezone</code>, <code>flutter_timezone</code></td></tr>
+            <tr><td>Format</td><td><code>intl</code> (tanggal &amp; Rupiah, locale id_ID)</td></tr>
+            <tr><td>Hash &amp; cache</td><td><code>crypto</code>, <code>shared_preferences</code></td></tr>
+            <tr><td>Uji</td><td><code>flutter_test</code>, <code>mocktail</code>, drift in-memory database</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Aturan Git (IAY)</h4>
+      <ul>
+        <li>Branch <code>main</code> terlindungi, kerja di <code>feat/&lt;fitur&gt;</code>, merge lewat PR + 1 review.</li>
+        <li>CI tiap PR: <code>flutter analyze</code>, <code>dart format --set-exit-if-changed</code>, <code>flutter test</code>.</li>
+        <li>Tag <code>v0.x</code> → workflow build APK rilis bertanda tangan (keystore di GitHub Secrets) → lampirkan ke GitHub Release.</li>
+        <li>Repo publik dengan lisensi AGPL-3.0 (wajib karena Ultralytics YOLO berlisensi AGPL-3.0). <code>.env</code> dan keystore masuk <code>.gitignore</code>; secret scanning + push protection aktif.</li>
+        <li>README berisi cara instal APK, cara membuat API key gratis, dan cara build sendiri.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="langkah">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 8</span>
+    <h2>Langkah pembuatan, urut</h2>
+    <p class="muted prose">Setiap langkah punya penanggung jawab dan bukti selesai yang bisa diperiksa. Langkah dalam satu tahap boleh dikerjakan paralel oleh orang berbeda.</p>
+  </div>
+
+  <div class="phase-h"><h3>Tahap 0 · Persiapan</h3><span class="w">Minggu 2–4</span></div>
+  <ol class="steps">
+    <li><div><h4>Siapkan repositori, CI, dan proyek Flutter</h4><div class="who">IAY · dibantu MKM</div>
+      <ul>
+        <li>Buat repo GitHub publik + LICENSE (MIT), branch protection, secret scanning, template PR, label isu, papan GitHub Projects.</li>
+        <li><code>flutter create --org id.ac.ppptik --platforms android app</code>, set <code>minSdk 26</code> (Android 8.0).</li>
+        <li>Tambahkan <code>ci.yml</code> (analyze, format, test).</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> PR kosong pertama lulus CI dan APK debug bisa dipasang di HP uji.</p></div></li>
+    <li><div><h4>Siapkan database lokal</h4><div class="who">ZS</div>
+      <ul>
+        <li>Definisikan tabel drift dari Bagian 5, jalankan <code>dart run build_runner build</code>.</li>
+        <li>Buat DAO + repository (<code>PantryRepository</code>, <code>ShoppingRepository</code>, dst.) dan skema versi 1 dengan strategi migrasi.</li>
+        <li>Unit test repository memakai database in-memory.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> data uji tersimpan, tetap ada setelah aplikasi ditutup, dan test repository lulus di CI.</p></div></li>
+    <li><div><h4>Desain Figma</h4><div class="who">ADY</div>
+      <ul>
+        <li>Wireframe semua layar (Bagian 4), lalu hi-fi memakai warna dan tipografi yang sama.</li>
+        <li>Buat komponen: kartu bahan, pill status, kartu resep, baris belanja, bottom sheet, tombol.</li>
+        <li>Prototipe klik untuk alur B (scan) dan D–E (resep → belanja), dipakai untuk uji coba ke 3 calon pengguna.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> link Figma hi-fi disetujui tim, semua status (kosong, error, offline) ada.</p></div></li>
+    <li><div><h4>Susun data referensi</h4><div class="who">ZS (isi data) · MB (format &amp; validasi)</div>
+      <ul>
+        <li><code>catalog.csv</code>: ±60 bahan, 20 di antaranya <code>detectable=true</code>, lengkap sinonim, umur simpan, satuan.</li>
+        <li><code>recipes.json</code>: target 100 resep (40 untuk MVP). Ambil kandidat dari dataset Kaggle "Indonesian Food Recipes" (ayam, tahu, tempe, telur) dengan <code>filter_recipes.py</code>, pilih yang seimbang, ubah ke format JSON dengan bantuan LLM, tulis ulang langkah dengan kalimat sendiri, cantumkan URL sumber. Resep sayur dilengkapi dengan bantuan LLM lalu dicek. Dibagi 5 orang × 20 resep.</li>
+        <li>Gambar resep sesuai Bagian 6.8 (foto sendiri dulu, lalu Wikimedia Commons/Openverse), WebP 480 px, kredit dicatat.</li>
+        <li><code>prices.csv</code>: harga acuan DKI Jakarta dari sumber di Bagian 5 (Info Pangan Jakarta dulu), catat tanggal dan sumber per item.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> validator di <code>build_index.py</code> lulus tanpa error.</p></div></li>
+    <li><div><h4>Pilih model &amp; bangun vector index</h4><div class="who">MB</div>
+      <ul>
+        <li>Saring model gratis yang menerima input gambar (OpenRouter) + model Gemini tier gratis; uji 3–4 kandidat dengan 20 foto 1 bahan dan 5 foto berisi 3–5 bahan memakai <code>eval_scan.py</code>.</li>
+        <li>Nilai tiga hal: akurasi nama, waktu respons, dan kualitas kotak (apakah kotak menutupi bahan yang benar). Pilih 1 model utama + 1–2 cadangan.</li>
+        <li>Jalankan <code>build_index.py</code> untuk menghasilkan aset JSON dengan embedding.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> tabel perbandingan model ada di <code>docs/</code> dan aset JSON ter-commit.</p></div></li>
+    <li><div><h4>Uji coba YOLO &amp; kumpulkan foto</h4><div class="who">IAY (Colab, ekspor) · MB (integrasi) · semua (foto)</div>
+      <ul>
+        <li>Di Colab: <code>set_classes</code> 20 bahan pada YOLO-World v2 / YOLOE, ekspor TFLite, jalankan di HP lewat aplikasi contoh <code>ultralytics_yolo</code>.</li>
+        <li>Semua anggota memotret foto uji (20 foto 1 bahan + 5 foto campuran) dan foto latih awal (Bagian 6.7).</li>
+        <li>Ukur: apakah kotak menutupi bahan, label kasar benar berapa persen, waktu per foto, ukuran model.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> keputusan tertulis di <code>docs/</code>: lanjut YOLO-World, pindah ke fine-tune, atau cadangan kotak dari LLM.</p></div></li>
+  </ol>
+
+  <div class="phase-h"><h3>Tahap 1 · Fase 1: Inventaris &amp; pengingat</h3><span class="w">Minggu 5–8 · UTS</span></div>
+  <ol class="steps" style="counter-reset:s 6">
+    <li><div><h4>Kerangka aplikasi</h4><div class="who">MKM</div>
+      <ul><li>Tema (warna, font), go_router dengan 4 tab + tombol tengah, provider Riverpod dasar, pemuat aset JSON.</li></ul>
+      <p class="done"><b>Selesai jika:</b> navigasi antar tab berjalan dan daftar katalog bisa ditampilkan dari aset.</p></div></li>
+    <li><div><h4>CRUD inventaris</h4><div class="who">MKM (UI) · ZS (repository SQLite)</div>
+      <ul>
+        <li>Form tambah/edit dengan autocomplete katalog, tanggal kedaluwarsa otomatis dari <code>shelfDays</code> (bisa diubah).</li>
+        <li>Daftar terurut berdasarkan tanggal, pencarian, filter chip, pill status berwarna + teks.</li>
+        <li>Aksi geser: tandai dipakai (sebagian/habis), buang, edit, hapus.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> semua aksi berjalan dalam mode pesawat dan data tetap ada setelah HP dinyalakan ulang.</p></div></li>
+    <li><div><h4>Notifikasi H-2</h4><div class="who">MKM</div>
+      <ul>
+        <li>Jadwalkan notifikasi saat simpan/edit, batalkan saat dipakai/dihapus. Gunakan mode inexact (<code>inexactAllowWhileIdle</code>) agar tidak perlu izin exact alarm.</li>
+        <li>Jadwal ulang semua notifikasi saat aplikasi dibuka (antisipasi HP restart / data hasil pulihkan cadangan).</li>
+        <li>Ketuk notifikasi → membuka tab Resep dengan filter bahan tersebut.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> skenario uji 2 (bahan kedaluwarsa 2 hari lagi) memunculkan notifikasi di HP uji.</p></div></li>
+    <li><div><h4>BYOK + scan versi awal</h4><div class="who">MB</div>
+      <ul>
+        <li>Layar pilih penyedia (OpenRouter/Gemini) + input API key, validasi, simpan di secure storage.</li>
+        <li><code>AiClient</code> (satu kelas, <code>baseUrl</code> per penyedia): kirim foto terkompres, parsing JSON, timeout, error 401/429/5xx dengan pesan yang jelas.</li>
+        <li>Tampilkan hasil mentah dulu (belum ada pemetaan dan konfirmasi lengkap).</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> 1 foto tomat dari HP menghasilkan "tomat" di layar dalam ≤ 10 detik.</p></div></li>
+    <li><div><h4>Demo &amp; uji UTS</h4><div class="who">Semua · ADY memimpin uji</div>
+      <ul><li>Rilis <code>v0.1</code> APK, jalankan uji skenario 2, rekam layar, kumpulkan bug ke GitHub Issues.</li></ul>
+      <p class="done"><b>Selesai jika:</b> APK v0.1 di GitHub Release + video demo Fase 1.</p></div></li>
+  </ol>
+
+  <div class="phase-h"><h3>Tahap 2 · Fase 2–3: Scan lengkap, resep, belanja</h3><span class="w">Minggu 9–12 · Tugas 2</span></div>
+  <ol class="steps" style="counter-reset:s 11">
+    <li><div><h4>Integrasi YOLO, set-of-mark &amp; layar konfirmasi</h4><div class="who">MB (logika) · MKM (UI)</div>
+      <ul>
+        <li>Pasang model YOLO (<code>ultralytics_yolo</code>), petakan indeks kelas ke katalog, hitung jumlah per label.</li>
+        <li>Gambar kotak bernomor di foto (<code>SetOfMark</code>) lalu kirim ke LLM; tanpa key/internet pakai label kasar YOLO.</li>
+        <li><code>LabelMapper</code> (Bagian 6.3) + unit test untuk tiap lapis.</li>
+        <li>Layar konfirmasi: foto dengan kotak bernomor (<code>CustomPainter</code>), ubah jumlah, ganti bahan, tanggal saran, "Tidak dikenal", tambah manual.</li>
+        <li>Fallback model, cache hash foto, penghitung kuota harian.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> uji 20 bahan ≥ 16 benar, rata-rata ≤ 10 detik (skenario 1), dan uji 1b/1c lulus.</p></div></li>
+    <li><div><h4>Mesin rekomendasi resep</h4><div class="who">MB (VectorEngine + skor) · MKM (UI)</div>
+      <ul>
+        <li>Implementasi rumus 6.4, unit test dengan inventaris tiruan.</li>
+        <li>Bagian "Resep serupa" di detail resep: 3 tetangga terdekat dari vektor resep.</li>
+        <li>Tab Resep (filter), detail resep (bahan ada/kurang, langkah), tombol "Masak sekarang" yang mengurangi stok dan menulis <code>cookLog</code>.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> bahan yang hampir basi muncul di 3 resep teratas, stok berkurang setelah masak.</p></div></li>
+    <li><div><h4>Daftar belanja &amp; estimasi biaya</h4><div class="who">ZS (logika harga) · MKM (UI)</div>
+      <ul>
+        <li>Implementasi aturan 6.5 di <code>core/money.dart</code> dengan unit test angka-angka contoh.</li>
+        <li>Tombol "Tambah kekurangan ke belanja" dari detail resep, edit harga (tersimpan di <code>price_overrides</code>), centang item, isi harga yang dibayar (opsional), "Selesai belanja" → masuk Dapur.</li>
+        <li>Layar Harga: daftar harga acuan + harga saya, sumber &amp; tanggal per item, tombol "Perbarui harga" (unduh <code>prices.json</code> dari repo) dan "Lihat di Info Pangan Jakarta" (buka browser).</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> skenario uji 3 cocok 100% dengan hitungan manual di spreadsheet.</p></div></li>
+    <li><div><h4>Cadangan &amp; pulihkan</h4><div class="who">ZS</div>
+      <ul>
+        <li>Ekspor semua tabel ke satu file JSON (bagikan/simpan lewat <code>share_plus</code>), impor dari file (<code>file_picker</code>) dengan konfirmasi "timpa data".</li>
+        <li>Opsional: "Masuk dengan Google" → unggah/unduh file yang sama ke <code>appDataFolder</code> Google Drive pengguna. Perlu proyek Google Cloud gratis, OAuth consent screen, dan SHA-1 keystore Android.</li>
+      </ul>
+      <p class="done"><b>Selesai jika:</b> data dari HP A dipulihkan utuh di HP B (lewat file, dan lewat Drive bila dikerjakan).</p></div></li>
+    <li><div><h4>Uji 3 skenario &amp; laporan Tugas 2</h4><div class="who">ADY · semua</div>
+      <ul><li>Jalankan Bagian 10, isi tabel hasil, tangkapan layar, rilis <code>v0.2</code>.</li></ul>
+      <p class="done"><b>Selesai jika:</b> laporan Tugas 2 + APK v0.2 terkumpul.</p></div></li>
+  </ol>
+
+  <div class="phase-h"><h3>Tahap 3 · Fase 4, polesan, UAS</h3><span class="w">Minggu 13–16</span></div>
+  <ol class="steps" style="counter-reset:s 16">
+    <li><div><h4>Pengaturan lengkap</h4><div class="who">MKM · MB</div>
+      <ul><li>Jam pengingat, pilihan penyedia &amp; model, "Perbarui daftar model", preferensi makanan (sembunyikan resep berisi bahan tertentu), halaman bantuan.</li></ul>
+      <p class="done"><b>Selesai jika:</b> setiap pengaturan berdampak nyata dan tersimpan.</p></div></li>
+    <li><div><h4>Fine-tune YOLO11n (target tambahan)</h4><div class="who">IAY · semua (pelabelan)</div>
+      <ul><li>Label awal otomatis dari YOLO-World, koreksi di Label Studio/Roboflow, latih YOLO11n di Colab/Kaggle, ekspor TFLite, bandingkan dengan tahap A memakai data uji yang sama.</li></ul>
+      <p class="done"><b>Selesai jika:</b> model baru lebih akurat pada data uji, atau hasil perbandingan didokumentasikan bila tidak.</p></div></li>
+    <li><div><h4>Bug bash &amp; performa</h4><div class="who">ADY memimpin · semua memperbaiki</div>
+      <ul><li>Uji di minimal 2 HP berbeda (satu kelas bawah), cek mode gelap, ukuran font besar, mode pesawat, kuota habis, key salah.</li></ul>
+      <p class="done"><b>Selesai jika:</b> tidak ada isu berlabel <code>critical</code> yang terbuka.</p></div></li>
+    <li><div><h4>Rilis final, poster, video</h4><div class="who">IAY (APK) · ADY (poster, video)</div>
+      <ul><li>Tag <code>v1.0</code>, APK rilis bertanda tangan, README instalasi + cara membuat key, video demo 3–5 menit, poster.</li></ul>
+      <p class="done"><b>Selesai jika:</b> APK v1.0 terpasang bersih di HP yang belum pernah memasang aplikasi.</p></div></li>
+  </ol>
+</section>
+
+<!-- 9 -->
+<section id="jadwal">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 9</span>
+    <h2>Jadwal per minggu</h2>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--muted)"></i>Persiapan</span>
+    <span><i style="background:var(--accent)"></i>Fitur aplikasi</span>
+    <span><i style="background:var(--warn)"></i>AI / data</span>
+    <span><i style="background:var(--danger)"></i>Tenggat penilaian</span>
+  </div>
+  <div class="tl-wrap">
+    <div class="tl">
+      <div class="hd l">Pekerjaan</div>
+      <div class="hd">M2</div><div class="hd">M3</div><div class="hd">M4</div><div class="hd">M5</div><div class="hd">M6</div><div class="hd">M7</div><div class="hd ms">M8</div><div class="hd">M9</div><div class="hd">M10</div><div class="hd">M11</div><div class="hd ms">M12</div><div class="hd">M13</div><div class="hd">M14</div><div class="hd">M15</div><div class="hd ms">M16</div>
+
+      <div class="lb" style="grid-row:2">Repo, CI, database lokal<small>IAY, ZS</small></div><div class="cell" style="grid-row:2;grid-column:2/17"></div><div class="bar prep" style="grid-row:2;grid-column:2/4"></div>
+      <div class="lb" style="grid-row:3">Desain Figma<small>ADY</small></div><div class="cell" style="grid-row:3;grid-column:2/17"></div><div class="bar prep" style="grid-row:3;grid-column:2/5"></div>
+      <div class="lb" style="grid-row:4">Data referensi + 100 resep<small>ZS, MB</small></div><div class="cell" style="grid-row:4;grid-column:2/17"></div><div class="bar ai" style="grid-row:4;grid-column:2/5"></div>
+      <div class="lb" style="grid-row:5">Uji coba YOLO + foto dataset<small>IAY, MB, semua</small></div><div class="cell" style="grid-row:5;grid-column:2/17"></div><div class="bar ai" style="grid-row:5;grid-column:3/5"></div>
+      <div class="lb" style="grid-row:6">Inventaris &amp; pengingat<small>MKM, ZS</small></div><div class="cell" style="grid-row:6;grid-column:2/17"></div><div class="bar" style="grid-row:6;grid-column:5/8"></div>
+      <div class="lb" style="grid-row:7">BYOK + scan awal<small>MB</small></div><div class="cell" style="grid-row:7;grid-column:2/17"></div><div class="bar ai" style="grid-row:7;grid-column:6/9"></div>
+      <div class="lb" style="grid-row:8">Demo UTS<small>Semua</small></div><div class="cell" style="grid-row:8;grid-column:2/17"></div><div class="bar ms" style="grid-row:8;grid-column:8/9"></div>
+      <div class="lb" style="grid-row:9">YOLO + set-of-mark + konfirmasi<small>MB, MKM</small></div><div class="cell" style="grid-row:9;grid-column:2/17"></div><div class="bar ai" style="grid-row:9;grid-column:9/11"></div>
+      <div class="lb" style="grid-row:10">Fine-tune YOLO (opsional)<small>IAY</small></div><div class="cell" style="grid-row:10;grid-column:2/17"></div><div class="bar ai" style="grid-row:10;grid-column:9/14"></div>
+      <div class="lb" style="grid-row:11">Saran resep + Resep serupa<small>MB, MKM</small></div><div class="cell" style="grid-row:11;grid-column:2/17"></div><div class="bar" style="grid-row:11;grid-column:10/12"></div>
+      <div class="lb" style="grid-row:12">Estimasi belanja<small>ZS, MKM</small></div><div class="cell" style="grid-row:12;grid-column:2/17"></div><div class="bar" style="grid-row:12;grid-column:11/13"></div>
+      <div class="lb" style="grid-row:13">Cadangan &amp; pulihkan<small>ZS</small></div><div class="cell" style="grid-row:13;grid-column:2/17"></div><div class="bar" style="grid-row:13;grid-column:12/14"></div>
+      <div class="lb" style="grid-row:14">Uji 3 skenario (Tugas 2)<small>ADY</small></div><div class="cell" style="grid-row:14;grid-column:2/17"></div><div class="bar ms" style="grid-row:14;grid-column:12/13"></div>
+      <div class="lb" style="grid-row:15">Pengaturan + bug bash<small>Semua</small></div><div class="cell" style="grid-row:15;grid-column:2/17"></div><div class="bar" style="grid-row:15;grid-column:13/15"></div>
+      <div class="lb" style="grid-row:16">APK final, poster, video<small>IAY, ADY</small></div><div class="cell" style="grid-row:16;grid-column:2/17"></div><div class="bar prep" style="grid-row:16;grid-column:14/16"></div>
+      <div class="lb" style="grid-row:17">UAS &amp; pameran<small>Semua</small></div><div class="cell" style="grid-row:17;grid-column:2/17"></div><div class="bar ms" style="grid-row:17;grid-column:16/17"></div>
+    </div>
+  </div>
+  <p class="muted">Ritme tim yang disarankan: rapat singkat online 2× seminggu (15 menit), satu demo internal tiap akhir minggu, dan isu GitHub sebagai satu-satunya daftar tugas.</p>
+</section>
+
+<!-- 10 -->
+<section id="uji">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 10</span>
+    <h2>Rencana pengujian</h2>
+    <p class="muted prose">Tiga skenario wajib dari proposal, ditambah dua skenario ketahanan yang menunjukkan aplikasi tetap berguna saat AI tidak tersedia.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>No.</th><th>Skenario</th><th>Target</th><th>Cara mengukur</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Foto 20 bahan berbeda, 1 bahan per foto, cahaya siang dalam ruangan</td><td>≥ 16/20 benar; waktu ≤ 10 dtk per scan</td><td>Aplikasi mencatat waktu tekan foto → layar konfirmasi (log debug). Tabel: bahan, label model, hasil pemetaan, lapis pemetaan, benar/salah, detik. Ulangi dengan <code>eval_scan.py</code> sebagai pembanding.</td></tr>
+        <tr><td>1b</td><td>5 foto, masing-masing berisi 3–5 bahan campuran</td><td>≥ 80% bahan per foto dikenali; kotak menutupi bahan yang benar</td><td>Tabel per foto: jumlah bahan sebenarnya, terdeteksi benar, salah, terlewat, kotak tepat (IoU ≥ 0,5), jumlah buah terhitung benar. Laporkan precision &amp; recall kotak YOLO terpisah dari akurasi nama.</td></tr>
+        <tr><td>1c</td><td>Mode pesawat, foto 5 bahan</td><td>Kotak + label kasar YOLO tetap tampil ≤ 2 dtk, bisa dikoreksi lalu disimpan</td><td>Rekaman layar mode pesawat.</td></tr>
+        <tr><td>2</td><td>Bahan dengan kedaluwarsa 2 hari lagi</td><td>Notifikasi muncul H-2 di jam pengingat; bahan di urutan atas; resep yang memakainya di 3 besar</td><td>Rekaman layar. Untuk mempercepat uji, sediakan tombol debug "Kirim notifikasi uji sekarang" (hanya di build debug).</td></tr>
+        <tr><td>3</td><td>Pilih resep dengan bahan yang kurang</td><td>Kekurangan masuk daftar belanja; total sama persis dengan hitung manual</td><td>Spreadsheet hitung manual memakai aturan 6.5 untuk 5 resep, bandingkan dengan tangkapan layar aplikasi.</td></tr>
+        <tr><td>4</td><td>Tanpa internet / tanpa API key</td><td>Input manual, inventaris, resep, belanja tetap berfungsi</td><td>Mode pesawat dan key dihapus, jalankan alur C–E.</td></tr>
+        <tr><td>5</td><td>Kuota habis atau model utama error</td><td>Model cadangan dipakai, atau pesan jelas + ajakan input manual</td><td>Ketik ID model utama yang tidak valid di Pengaturan, lalu scan.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>Unit test wajib</h4><ul><li>Status &amp; urgensi dari tanggal (termasuk pergantian hari dan zona waktu)</li><li>Hitung belanja (pembulatan, konversi satuan, harga pribadi)</li><li>Skor resep (urutan untuk inventaris tiruan)</li><li>LabelMapper (tiap lapis, label kosong, JSON rusak)</li><li>Parsing jawaban set-of-mark &amp; Resep serupa (tetangga terdekat)</li></ul></div>
+    <div class="card"><h4>Uji pengguna (opsional, menambah nilai)</h4><p class="muted">Minta 3–5 orang dari target pengguna (ibu rumah tangga, anak kos) mencoba alur scan → resep → belanja dengan prototipe Figma di M4 dan APK di M12. Catat waktu penyelesaian dan kesulitan.</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section id="risiko">
+  <div class="sec-head">
+    <span class="eyebrow">Bagian 11</span>
+    <h2>Risiko &amp; mitigasi tambahan</h2>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Risiko</th><th>Dampak</th><th>Mitigasi</th></tr></thead>
+      <tbody>
+        <tr><td>Model gratis yang dipilih dihapus atau berganti nama di tengah semester</td><td>Scan berhenti total</td><td><code>models.json</code> di repo bisa diperbarui tanpa rilis APK, pengguna bisa mengetik ID model sendiri, ada 2 penyedia (OpenRouter &amp; Gemini), uji ulang <code>eval_scan.py</code> tiap 2 minggu.</td></tr>
+        <tr><td>YOLO-World/YOLOE gagal diekspor ke TFLite atau label kasarnya buruk</td><td>Kotak tidak bisa di HP</td><td>Diketahui di minggu 4 (langkah 06). Cadangan: fine-tune YOLO11n biasa (ekspor TFLite terdokumentasi) atau kotak dari LLM.</td></tr>
+        <tr><td>Foto latih kurang untuk fine-tune</td><td>Tahap B tidak selesai</td><td>Tahap B memang target tambahan; MVP cukup tahap A + LLM.</td></tr>
+        <tr><td>Sumber harga resmi tidak mencakup semua bahan atau formatnya berubah</td><td>Sebagian item tanpa harga</td><td>Gabungkan beberapa sumber, survei pasar untuk sisanya, tampilkan "harga belum ada, isi harga saya" alih-alih angka nol.</td></tr>
+        <tr><td>Data hilang karena HP rusak/di-reset (tidak ada server)</td><td>Pengguna kehilangan inventaris</td><td>Fitur Cadangan &amp; Pulihkan, pengingat "belum mencadangkan 30 hari".</td></tr>
+        <tr><td>Model gratis lambat saat jam sibuk (&gt; 10 dtk)</td><td>Target waktu gagal</td><td>Ukur di jam berbeda, kirim foto lebih kecil (768 px), pilih model tercepat yang akurasinya ≥ 80%.</td></tr>
+        <tr><td>Pengguna awam kesulitan membuat API key</td><td>Fitur scan tidak dipakai</td><td>Panduan bergambar di aplikasi + video singkat; input manual tetap jadi jalur utama cadangan.</td></tr>
+        <tr><td>Embedding tidak tersedia gratis</td><td>Lapis 4 pemetaan tidak jalan</td><td>Lapis 1–3 sudah menangani mayoritas kasus; embedding katalog/resep dibangun sekali oleh tim (biaya sangat kecil atau model embedding lokal di Python).</td></tr>
+        <tr><td>Notifikasi tidak muncul di HP tertentu (penghemat baterai agresif)</td><td>Skenario 2 gagal</td><td>Uji di HP merek berbeda, tampilkan panduan "izinkan aplikasi berjalan di latar", tetap tampilkan banner di tab Dapur.</td></tr>
+        <tr><td>Beban kerja menumpuk di MKM (semua UI)</td><td>Jadwal mundur</td><td>ADY membantu membangun widget komponen sejak M5; ZS dan MB mengerjakan UI layar fitur mereka sendiri setelah komponen tersedia.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">SmartPantry (Dapur Hemat) · Kelompok 11 IF701 · Inisial: MKM = Muhammad Kharis Maula, MB = Mahbub Baihaqi, ZS = Zulham Syafrawi, ADY = Agus Dwi Yanto, IAY = Indra Ainul Yakin. Harga di halaman ini adalah contoh, bukan data acuan.</div>
+</footer>
+
+<script>
+(function () {
+  var nav = document.querySelector('nav.toc');
+  if (!nav) return;
+  var strip = nav.querySelector('.wrap');
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var current = -1, lockUntil = 0;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setActive(i) {
+    if (i === current) return;
+    current = i;
+    links.forEach(function (a, j) {
+      a.classList.toggle('active', j === i);
+      if (j === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+    var a = links[i];
+    if (a && strip) {
+      var r = a.getBoundingClientRect(), s = strip.getBoundingClientRect();
+      strip.scrollBy({ left: r.left - s.left - (s.width - r.width) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }
+
+  links.forEach(function (a, i) {
+    a.addEventListener('click', function (e) {
+      var t = secs[i];
+      if (!t) return;
+      e.preventDefault();
+      var y = t.getBoundingClientRect().top + window.pageYOffset - nav.offsetHeight - 12;
+      lockUntil = Date.now() + 900;
+      window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
+      setActive(i);
+    });
+  });
+
+  function spy() {
+    if (Date.now() < lockUntil) return;
+    var line = nav.offsetHeight + 40, idx = 0;
+    secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) idx = i; });
+    if ((window.innerHeight + window.pageYOffset) >= document.documentElement.scrollHeight - 4) idx = secs.length - 1;
+    setActive(idx);
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; spy(); }); }
+  }, { passive: true });
+  window.addEventListener('scroll', function () { clearTimeout(spy._t); spy._t = setTimeout(function () { lockUntil = 0; spy(); }, 150); }, { passive: true });
+  spy();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default'});</script>
+</body>
+</html>

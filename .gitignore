@@ -1,0 +1,39 @@
+# Rahasia - jangan pernah di-commit
+.env
+*.jks
+*.keystore
+key.properties
+
+# Flutter / Dart
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+app/pubspec_overrides.yaml
+app/android/local.properties
+app/android/.gradle/
+app/android/app/debug/
+app/android/app/release/
+app/android/captures/
+*.iml
+.idea/
+
+# File hasil generate drift (dibuat ulang di CI)
+app/lib/**/*.g.dart
+
+# Data mentah lokal (unduh sendiri, tidak di-commit)
+tools/catalog/kaggle/
+tools/catalog/kandidat_resep.csv
+tools/yolo/runs/
+tools/yolo/*.pt
+tools/yolo/*.tflite
+datasets/
+
+# Python
+__pycache__/
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
