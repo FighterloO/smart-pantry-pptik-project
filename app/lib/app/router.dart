@@ -6,6 +6,7 @@ import '../features/pantry/presentation/pantry_page.dart';
 import '../features/recipes/presentation/recipe_detail_page.dart';
 import '../features/recipes/presentation/recipes_page.dart';
 import '../features/scan/presentation/add_sheet.dart';
+import '../features/scan/presentation/scan_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/shopping/presentation/shopping_page.dart';
 
@@ -23,6 +24,10 @@ final appRouter = GoRouter(
               GoRoute(
                 path: 'tambah',
                 builder: (_, __) => const AddItemPage(),
+              ),
+              GoRoute(
+                path: 'scan',
+                builder: (_, state) => ScanConfirmPage(photo: state.extra),
               ),
             ],
           ),
