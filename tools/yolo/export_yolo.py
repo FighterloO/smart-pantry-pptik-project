@@ -1,5 +1,8 @@
 """Uji coba YOLO open-vocabulary untuk SmartPantry (langkah 06 planning).
 
+Versi lengkap (penilaian kotak, cek ekspor, foto set-of-mark, tahap B): SmartPantry_YOLO.ipynb.
+CLASSES di bawah harus sama dengan CLASSES di notebook.
+
 Jalankan di Google Colab (GPU tidak wajib untuk ekspor):
     !pip install -U ultralytics
     !python export_yolo.py --model yolov8s-worldv2.pt
