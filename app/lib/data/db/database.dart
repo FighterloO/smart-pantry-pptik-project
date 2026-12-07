@@ -17,11 +17,14 @@ class PantryItems extends Table {
   TextColumn get name => text()();
   RealColumn get qty => real()();
   TextColumn get unit => text()();
-  TextColumn get storage => text().withDefault(const Constant('ruang'))(); // ruang|kulkas|beku
+  TextColumn get storage =>
+      text().withDefault(const Constant('ruang'))(); // ruang|kulkas|beku
   DateTimeColumn get expiryDate => dateTime()();
   DateTimeColumn get addedAt => dateTime().withDefault(currentDateAndTime)();
-  TextColumn get source => text().withDefault(const Constant('manual'))(); // scan|manual|belanja
-  TextColumn get status => text().withDefault(const Constant('active'))(); // active|used|discarded
+  TextColumn get source =>
+      text().withDefault(const Constant('manual'))(); // scan|manual|belanja
+  TextColumn get status =>
+      text().withDefault(const Constant('active'))(); // active|used|discarded
   IntColumn get notifId => integer().nullable()();
 }
 
@@ -37,7 +40,8 @@ class ShoppingItems extends Table {
   TextColumn get recipeId => text().nullable()();
   BoolColumn get checked => boolean().withDefault(const Constant(false))();
   IntColumn get paidPrice => integer().nullable()();
-  TextColumn get priceSource => text().withDefault(const Constant('acuan'))(); // acuan|saya
+  TextColumn get priceSource =>
+      text().withDefault(const Constant('acuan'))(); // acuan|saya
 }
 
 class CookLogs extends Table {
@@ -53,7 +57,8 @@ class PriceOverrides extends Table {
   TextColumn get catalogId => text()();
   IntColumn get unitPrice => integer()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
-  TextColumn get origin => text().withDefault(const Constant('edit'))(); // edit|struk
+  TextColumn get origin =>
+      text().withDefault(const Constant('edit'))(); // edit|struk
 
   @override
   Set<Column> get primaryKey => {catalogId};
@@ -70,7 +75,8 @@ class ScanCache extends Table {
   Set<Column> get primaryKey => {imageHash};
 }
 
-@DriftDatabase(tables: [PantryItems, ShoppingItems, CookLogs, PriceOverrides, ScanCache])
+@DriftDatabase(
+    tables: [PantryItems, ShoppingItems, CookLogs, PriceOverrides, ScanCache])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
@@ -83,7 +89,8 @@ class AppDatabase extends _$AppDatabase {
         ..orderBy([(t) => OrderingTerm.asc(t.expiryDate)]))
       .watch();
 
-  Future<int> addPantryItem(PantryItemsCompanion item) => into(pantryItems).insert(item);
+  Future<int> addPantryItem(PantryItemsCompanion item) =>
+      into(pantryItems).insert(item);
 
   Future<void> setPantryStatus(int id, String status) =>
       (update(pantryItems)..where((t) => t.id.equals(id)))
@@ -91,7 +98,8 @@ class AppDatabase extends _$AppDatabase {
 
   // ---- Belanja ----
   Stream<List<ShoppingItem>> watchShopping() =>
-      (select(shoppingItems)..orderBy([(t) => OrderingTerm.asc(t.checked)])).watch();
+      (select(shoppingItems)..orderBy([(t) => OrderingTerm.asc(t.checked)]))
+          .watch();
 }
 
 QueryExecutor _openConnection() {

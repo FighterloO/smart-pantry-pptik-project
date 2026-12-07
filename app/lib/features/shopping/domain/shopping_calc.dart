@@ -15,7 +15,11 @@ class MyPrice {
 
 /// Harga per 1 satuan pasar beserta asal-usulnya.
 class PriceQuote {
-  const PriceQuote({required this.unitPrice, required this.source, this.reference, this.updatedAt});
+  const PriceQuote(
+      {required this.unitPrice,
+      required this.source,
+      this.reference,
+      this.updatedAt});
 
   final int unitPrice;
 
@@ -33,17 +37,21 @@ class PriceQuote {
 
 /// Urutan: harga saya → prices.json. `null` bila harga tidak ada (jangan dihitung nol).
 /// Harga acuan dengan satuan lain dikonversi ke satuan pasar bila bisa.
-PriceQuote? quotePrice(CatalogItem item, Map<String, MyPrice> mine, Map<String, PriceEntry> prices) {
+PriceQuote? quotePrice(CatalogItem item, Map<String, MyPrice> mine,
+    Map<String, PriceEntry> prices) {
   final m = mine[item.id];
   if (m != null && m.unitPrice > 0) {
-    return PriceQuote(unitPrice: m.unitPrice, source: 'saya', updatedAt: m.updatedAt);
+    return PriceQuote(
+        unitPrice: m.unitPrice, source: 'saya', updatedAt: m.updatedAt);
   }
   final p = prices[item.id];
   if (p == null || p.price <= 0) return null;
   // berapa satuan harga acuan di dalam 1 satuan pasar
-  final factor = convertQty(1, item.marketUnit, p.unit, profileOf(item, item.defaultUnit));
+  final factor =
+      convertQty(1, item.marketUnit, p.unit, profileOf(item, item.defaultUnit));
   if (factor == null) return null;
-  return PriceQuote(unitPrice: (p.price * factor).round(), source: 'acuan', reference: p);
+  return PriceQuote(
+      unitPrice: (p.price * factor).round(), source: 'acuan', reference: p);
 }
 
 /// Satu baris daftar belanja (sebelum disimpan ke `shopping_items`).
@@ -98,7 +106,11 @@ ShoppingLine lineFor({
   String? recipeId,
   String? note,
 }) {
-  final buy = computeBuy(need: needMarket, stock: 0, minBuy: item.minBuy, pricePerUnit: price?.unitPrice ?? 0);
+  final buy = computeBuy(
+      need: needMarket,
+      stock: 0,
+      minBuy: item.minBuy,
+      pricePerUnit: price?.unitPrice ?? 0);
   return ShoppingLine(
     catalogId: item.id,
     name: item.name,
@@ -180,7 +192,8 @@ List<ShoppingLine> mergeLines(
 }
 
 /// Total estimasi: hanya baris yang punya harga. [missing] = banyak baris tanpa harga.
-({int total, int missing}) estimateTotal(Iterable<({int? unitPrice, int subtotal})> rows) {
+({int total, int missing}) estimateTotal(
+    Iterable<({int? unitPrice, int subtotal})> rows) {
   var total = 0, missing = 0;
   for (final r in rows) {
     if (r.unitPrice == null) {
@@ -194,7 +207,8 @@ List<ShoppingLine> mergeLines(
 
 /// Estimasi biaya kekurangan untuk filter "Paling hemat".
 class RecipeCost {
-  const RecipeCost({required this.total, required this.missingPrices, required this.items});
+  const RecipeCost(
+      {required this.total, required this.missingPrices, required this.items});
 
   final int total;
   final int missingPrices;

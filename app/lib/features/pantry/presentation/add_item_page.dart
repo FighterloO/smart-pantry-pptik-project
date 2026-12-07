@@ -74,7 +74,8 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   @override
   Widget build(BuildContext context) {
     final ref0 = ref.watch(referenceDataProvider);
-    final catalog = ref0.valueOrNull?.catalog.values.toList() ?? const <CatalogItem>[];
+    final catalog =
+        ref0.valueOrNull?.catalog.values.toList() ?? const <CatalogItem>[];
     final fmt = DateFormat('EEEE, d MMM yyyy', 'id_ID');
 
     return Scaffold(
@@ -90,7 +91,8 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
                 final q = v.text.trim().toLowerCase();
                 if (q.isEmpty) return const Iterable<CatalogItem>.empty();
                 return catalog.where((c) =>
-                    c.name.toLowerCase().contains(q) || c.synonyms.any((s) => s.toLowerCase().contains(q)));
+                    c.name.toLowerCase().contains(q) ||
+                    c.synonyms.any((s) => s.toLowerCase().contains(q)));
               },
               onSelected: (c) {
                 _name.text = c.name;
@@ -102,7 +104,8 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
                   focusNode: focus,
                   decoration: const InputDecoration(labelText: 'Nama bahan'),
                   onChanged: (v) => _name.text = v,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Isi nama bahan' : null,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? 'Isi nama bahan' : null,
                 );
               },
             ),
@@ -111,7 +114,8 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
               Expanded(
                 child: TextFormField(
                   controller: _qty,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(labelText: 'Jumlah'),
                   validator: (v) {
                     final n = double.tryParse((v ?? '').replaceAll(',', '.'));
@@ -145,7 +149,8 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.event),
               title: const Text('Kedaluwarsa'),
-              subtitle: Text(fmt.format(_expiry) + (_picked != null ? ' · saran dari katalog' : '')),
+              subtitle: Text(fmt.format(_expiry) +
+                  (_picked != null ? ' · saran dari katalog' : '')),
               trailing: const Icon(Icons.edit_calendar),
               onTap: () async {
                 final d = await showDatePicker(

@@ -3,7 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Penghitung permintaan AI per hari di HP (Bagian 6.5 "Cache & kuota").
 /// Disimpan di shared_preferences, otomatis kembali ke 0 setelah pukul 00.00.
 class QuotaCounter {
-  QuotaCounter(this._prefs, {this.limit = 50, int? warnAt, DateTime Function()? clock})
+  QuotaCounter(this._prefs,
+      {this.limit = 50, int? warnAt, DateTime Function()? clock})
       : warnAt = warnAt ?? (limit * 0.9).floor(),
         _clock = clock ?? DateTime.now;
 
@@ -25,7 +26,8 @@ class QuotaCounter {
   }
 
   /// Jumlah permintaan hari ini. Data hari lain dianggap 0 (reset tengah malam).
-  int get used => _prefs.getString(dayKey) == _today() ? (_prefs.getInt(countKey) ?? 0) : 0;
+  int get used =>
+      _prefs.getString(dayKey) == _today() ? (_prefs.getInt(countKey) ?? 0) : 0;
 
   int get remaining => used >= limit ? 0 : limit - used;
 

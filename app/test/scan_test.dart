@@ -28,7 +28,13 @@ class FakeDetector implements ObjectDetector {
   Future<List<Detection>> detect(Uint8List jpeg) async => dets;
 }
 
-typedef AiCall = ({String model, String system, String user, Uint8List jpeg, List<String> fallback});
+typedef AiCall = ({
+  String model,
+  String system,
+  String user,
+  Uint8List jpeg,
+  List<String> fallback
+});
 
 class FakeAi implements AiClient {
   FakeAi(this.respond);
@@ -47,7 +53,13 @@ class FakeAi implements AiClient {
     required String model,
     List<String> fallbackModels = const [],
   }) {
-    calls.add((model: model, system: systemPrompt, user: userText, jpeg: jpeg, fallback: fallbackModels));
+    calls.add((
+      model: model,
+      system: systemPrompt,
+      user: userText,
+      jpeg: jpeg,
+      fallback: fallbackModels
+    ));
     return respond(model);
   }
 
@@ -61,7 +73,8 @@ class FakeAi implements AiClient {
       throw UnimplementedError();
 }
 
-CatalogItem cat(String id, String name, {List<String> syn = const [], int room = 5, String unit = 'buah'}) =>
+CatalogItem cat(String id, String name,
+        {List<String> syn = const [], int room = 5, String unit = 'buah'}) =>
     CatalogItem.fromJson({
       'id': id,
       'name': name,
@@ -89,11 +102,19 @@ Uint8List photo({int width = 200, int height = 150, int shade = 120}) {
 
 /// 3 kotak tomat + 1 kotak daun di satu baris, urut dari kiri.
 const dets = [
-  Detection(classIndex: 5, label: 'leaf', score: 0.6, box: [100, 700, 300, 900]),
-  Detection(classIndex: 0, label: 'tomato', score: 0.9, box: [100, 50, 300, 200]),
-  Detection(classIndex: 0, label: 'tomato', score: 0.85, box: [100, 250, 300, 400]),
-  Detection(classIndex: 0, label: 'tomato', score: 0.8, box: [120, 450, 300, 600]),
-  Detection(classIndex: 0, label: 'tomato', score: 0.1, box: [600, 450, 700, 600]), // skor rendah, dibuang
+  Detection(
+      classIndex: 5, label: 'leaf', score: 0.6, box: [100, 700, 300, 900]),
+  Detection(
+      classIndex: 0, label: 'tomato', score: 0.9, box: [100, 50, 300, 200]),
+  Detection(
+      classIndex: 0, label: 'tomato', score: 0.85, box: [100, 250, 300, 400]),
+  Detection(
+      classIndex: 0, label: 'tomato', score: 0.8, box: [120, 450, 300, 600]),
+  Detection(
+      classIndex: 0,
+      label: 'tomato',
+      score: 0.1,
+      box: [600, 450, 700, 600]), // skor rendah, dibuang
 ];
 
 const marksJson = '{"marks":['
@@ -121,7 +142,8 @@ void main() {
 
   tearDown(() => db.close());
 
-  FakeAi noAi() => FakeAi((_) async => throw StateError('AI tidak boleh dipanggil'));
+  FakeAi noAi() =>
+      FakeAi((_) async => throw StateError('AI tidak boleh dipanggil'));
 
   ScanPipeline pipeline({
     ObjectDetector detector = const UnavailableDetector(),
@@ -145,7 +167,9 @@ void main() {
   }
 
   group('ScanPipeline (controller scan)', () {
-    test('YOLO + set-of-mark: jumlah = banyak kotak, sinonim & extra dipetakan, tidak dikenal di akhir', () async {
+    test(
+        'YOLO + set-of-mark: jumlah = banyak kotak, sinonim & extra dipetakan, tidak dikenal di akhir',
+        () async {
       final ai = FakeAi((_) async => marksJson);
       final foto = photo();
       final r = await pipeline(detector: FakeDetector(dets), ai: ai).run(foto);
@@ -153,7 +177,8 @@ void main() {
       expect(r.source, ScanSource.ai);
       expect(r.model, 'm-utama');
       expect(r.notice, isNull);
-      expect(r.lines.map((l) => l.key), ['c:tomat', 'c:cabai_rawit', 'c:telur_ayam', 'u:daun salam']);
+      expect(r.lines.map((l) => l.key),
+          ['c:tomat', 'c:cabai_rawit', 'c:telur_ayam', 'u:daun salam']);
 
       final tomat = r.lines.first;
       expect(tomat.qty, 2);
@@ -173,31 +198,43 @@ void main() {
       expect(call.fallback, ['m-cadangan']);
       expect(call.user, 'Sebutkan isi kotak 1 sampai 4.');
       expect(call.system, contains('tomat, cabai_rawit, telur_ayam'));
-      expect(call.jpeg, isNot(equals(foto)), reason: 'foto dikirim sudah bergambar kotak bernomor');
+      expect(call.jpeg, isNot(equals(foto)),
+          reason: 'foto dikirim sudah bergambar kotak bernomor');
       expect(QuotaCounter(prefs, clock: clock).used, 1);
     });
 
-    test('foto sama dalam 24 jam memakai cache, tanpa memanggil AI dan tanpa kuota', () async {
+    test(
+        'foto sama dalam 24 jam memakai cache, tanpa memanggil AI dan tanpa kuota',
+        () async {
       final foto = photo();
       final ai = FakeAi((_) async => marksJson);
       await pipeline(detector: FakeDetector(dets), ai: ai).run(foto);
 
+      // 23 jam kemudian sudah hari berikutnya: kuota harian sudah reset ke 0,
+      // jadi yang diuji adalah bahwa scan dari cache tidak menambah kuota.
       now = now.add(const Duration(hours: 23));
-      final r = await pipeline(detector: FakeDetector(dets), ai: noAi()).run(foto);
+      final usedBefore = QuotaCounter(prefs, clock: clock).used;
+      final r =
+          await pipeline(detector: FakeDetector(dets), ai: noAi()).run(foto);
       expect(r.source, ScanSource.cache);
       expect(r.model, 'm-utama');
       expect(r.lines.first.qty, 2);
-      expect(QuotaCounter(prefs, clock: clock).used, 1);
+      expect(QuotaCounter(prefs, clock: clock).used, usedBefore);
 
       now = now.add(const Duration(hours: 2)); // > 24 jam: kirim ulang
       final ai2 = FakeAi((_) async => marksJson);
-      final r2 = await pipeline(detector: FakeDetector(dets), ai: ai2).run(foto);
+      final r2 =
+          await pipeline(detector: FakeDetector(dets), ai: ai2).run(foto);
       expect(r2.source, ScanSource.ai);
       expect(ai2.calls, hasLength(1));
     });
 
-    test('tanpa API key: label kasar YOLO lewat labels.json + pesan jelas', () async {
-      final r = await pipeline(detector: FakeDetector(dets), creds: null, labels: {0: 'tomat'}).run(photo());
+    test('tanpa API key: label kasar YOLO lewat labels.json + pesan jelas',
+        () async {
+      final r = await pipeline(
+          detector: FakeDetector(dets),
+          creds: null,
+          labels: {0: 'tomat'}).run(photo());
       expect(r.source, ScanSource.yolo);
       expect(r.needsSettings, isTrue);
       expect(r.notice, contains('API key'));
@@ -208,7 +245,8 @@ void main() {
       expect(r.lines.last.name, 'leaf');
     });
 
-    test('mode tanpa YOLO: AI mencari sendiri bahan, jumlah dari count', () async {
+    test('mode tanpa YOLO: AI mencari sendiri bahan, jumlah dari count',
+        () async {
       final ai = FakeAi((_) async => '```json\n{"items":['
           '{"catalog_id":"tomat","label":"tomat","count":4,"unit":"buah","confidence":0.92,"box":[140,80,700,420]},'
           '{"catalog_id":null,"label":"cengek","count":10,"confidence":0.8}]}\n```');
@@ -226,7 +264,8 @@ void main() {
       expect(ai.calls.single.jpeg, equals(foto));
     });
 
-    test('tanpa YOLO dan tanpa key: daftar kosong + ajakan isi manual', () async {
+    test('tanpa YOLO dan tanpa key: daftar kosong + ajakan isi manual',
+        () async {
       final r = await pipeline(creds: null).run(photo());
       expect(r.lines, isEmpty);
       expect(r.source, ScanSource.none);
@@ -236,10 +275,13 @@ void main() {
 
     test('model utama gagal (timeout) -> model cadangan', () async {
       final ai = FakeAi((model) async {
-        if (model == 'm-utama') throw AiException('Model terlalu lama merespons.', retryable: true);
+        if (model == 'm-utama') {
+          throw AiException('Model terlalu lama merespons.', retryable: true);
+        }
         return marksJson;
       });
-      final r = await pipeline(detector: FakeDetector(dets), ai: ai).run(photo());
+      final r =
+          await pipeline(detector: FakeDetector(dets), ai: ai).run(photo());
       expect(r.model, 'm-cadangan');
       expect(ai.calls.map((c) => c.model), ['m-utama', 'm-cadangan']);
       expect(ai.calls.last.fallback, isEmpty);
@@ -247,15 +289,23 @@ void main() {
     });
 
     test('jawaban bukan JSON -> coba model cadangan', () async {
-      final ai = FakeAi((model) async => model == 'm-utama' ? 'maaf, saya tidak bisa' : marksJson);
-      final r = await pipeline(detector: FakeDetector(dets), ai: ai).run(photo());
+      final ai = FakeAi((model) async =>
+          model == 'm-utama' ? 'maaf, saya tidak bisa' : marksJson);
+      final r =
+          await pipeline(detector: FakeDetector(dets), ai: ai).run(photo());
       expect(r.model, 'm-cadangan');
       expect(r.lines.first.key, 'c:tomat');
     });
 
-    test('offline (tidak bisa diulang): tidak mencoba cadangan, pakai label kasar', () async {
-      final ai = FakeAi((_) async => throw AiException('Tidak ada koneksi internet. Bahan tetap bisa ditambah manual.'));
-      final r = await pipeline(detector: FakeDetector(dets), ai: ai, labels: {0: 'tomat'}).run(photo());
+    test(
+        'offline (tidak bisa diulang): tidak mencoba cadangan, pakai label kasar',
+        () async {
+      final ai = FakeAi((_) async => throw AiException(
+          'Tidak ada koneksi internet. Bahan tetap bisa ditambah manual.'));
+      final r = await pipeline(
+          detector: FakeDetector(dets),
+          ai: ai,
+          labels: {0: 'tomat'}).run(photo());
       expect(ai.calls, hasLength(1));
       expect(r.source, ScanSource.yolo);
       expect(r.notice, contains('internet'));
@@ -263,15 +313,21 @@ void main() {
     });
 
     test('429 di semua model -> label kasar dengan pesan kuota', () async {
-      final ai = FakeAi((_) async => throw AiException('Kuota gratis hari ini habis.', retryable: true));
-      final r = await pipeline(detector: FakeDetector(dets), ai: ai, labels: {0: 'tomat'}).run(photo());
+      final ai = FakeAi((_) async =>
+          throw AiException('Kuota gratis hari ini habis.', retryable: true));
+      final r = await pipeline(
+          detector: FakeDetector(dets),
+          ai: ai,
+          labels: {0: 'tomat'}).run(photo());
       expect(ai.calls, hasLength(2));
       expect(r.source, ScanSource.yolo);
       expect(r.notice, contains('Kuota'));
     });
 
     test('model belum diisi: minta isi di Atur, AI tidak dipanggil', () async {
-      final r = await pipeline(detector: FakeDetector(dets), models: const ModelChoice('')).run(photo());
+      final r = await pipeline(
+              detector: FakeDetector(dets), models: const ModelChoice(''))
+          .run(photo());
       expect(r.notice, contains('Model AI'));
       expect(r.needsSettings, isTrue);
     });
@@ -279,7 +335,9 @@ void main() {
     test('kuota lokal habis: AI tidak dipanggil', () async {
       await prefs.setString(QuotaCounter.dayKey, '2026-12-07');
       await prefs.setInt(QuotaCounter.countKey, 50);
-      final r = await pipeline(detector: FakeDetector(dets), labels: {0: 'tomat'}).run(photo());
+      final r =
+          await pipeline(detector: FakeDetector(dets), labels: {0: 'tomat'})
+              .run(photo());
       expect(r.notice, contains('Kuota scan AI hari ini habis'));
       expect(r.needsSettings, isFalse);
       expect(r.source, ScanSource.yolo);
@@ -288,7 +346,9 @@ void main() {
     test('peringatan kuota muncul setelah 45 permintaan', () async {
       await prefs.setString(QuotaCounter.dayKey, '2026-12-07');
       await prefs.setInt(QuotaCounter.countKey, 44);
-      final r = await pipeline(detector: FakeDetector(dets), ai: FakeAi((_) async => marksJson)).run(photo());
+      final r = await pipeline(
+          detector: FakeDetector(dets),
+          ai: FakeAi((_) async => marksJson)).run(photo());
       expect(r.quotaWarning, contains('Sisa 5'));
     });
   });
@@ -299,10 +359,14 @@ void main() {
       final container = ProviderContainer(overrides: [
         databaseProvider.overrideWithValue(db),
         scanPipelineBuilderProvider.overrideWithValue(
-          () async => pipeline(detector: FakeDetector(dets), ai: FakeAi((_) async => marksJson)),
+          () async => pipeline(
+              detector: FakeDetector(dets), ai: FakeAi((_) async => marksJson)),
         ),
         expirySchedulerProvider.overrideWithValue(
-          ({required int id, required String itemName, required DateTime expiry}) async {
+          (
+              {required int id,
+              required String itemName,
+              required DateTime expiry}) async {
             scheduled.add(itemName);
             return true;
           },
@@ -340,7 +404,8 @@ void main() {
       final n = await ctrl.save();
       expect(n, 3);
       final rows = await db.select(db.pantryItems).get();
-      expect(rows.map((r) => r.catalogId), ['tomat', 'cabai_rawit', 'telur_ayam']);
+      expect(
+          rows.map((r) => r.catalogId), ['tomat', 'cabai_rawit', 'telur_ayam']);
       expect(rows.first.qty, 4);
       expect(rows.first.source, 'scan');
       expect(rows.first.expiryDate, DateTime(2026, 12, 12));
@@ -351,7 +416,8 @@ void main() {
     test('pipeline gagal -> pesan error, bukan crash', () async {
       final container = ProviderContainer(overrides: [
         databaseProvider.overrideWithValue(db),
-        scanPipelineBuilderProvider.overrideWithValue(() async => throw StateError('rusak')),
+        scanPipelineBuilderProvider
+            .overrideWithValue(() async => throw StateError('rusak')),
       ]);
       addTearDown(container.dispose);
       container.listen(scanControllerProvider, (_, __) {});
@@ -403,7 +469,8 @@ void main() {
 
   group('ScanCacheStore', () {
     test('hash SHA-1', () {
-      expect(ScanCacheStore.hashOf('abc'.codeUnits), 'a9993e364706816aba3e25717850c26c9cd0d89d');
+      expect(ScanCacheStore.hashOf('abc'.codeUnits),
+          'a9993e364706816aba3e25717850c26c9cd0d89d');
     });
 
     test('simpan, baca, timpa, dan kedaluwarsa setelah 24 jam', () async {
@@ -426,7 +493,8 @@ void main() {
       now = now.add(const Duration(hours: 30));
       await cache.put('baru', '{}', 'm');
       expect(await cache.purgeExpired(), 1);
-      expect((await db.select(db.scanCache).get()).map((e) => e.imageHash), ['baru']);
+      expect((await db.select(db.scanCache).get()).map((e) => e.imageHash),
+          ['baru']);
     });
   });
 
@@ -443,9 +511,11 @@ void main() {
         },
       });
       expect(cfg.choiceFor(AiProvider.openRouter).chain, ['a', 'b']);
-      expect(cfg.choiceFor(AiProvider.openRouter, override: 'x').chain, ['x', 'b', 'a']);
+      expect(cfg.choiceFor(AiProvider.openRouter, override: 'x').chain,
+          ['x', 'b', 'a']);
       expect(cfg.choiceFor(AiProvider.gemini).isEmpty, isTrue);
-      expect(cfg.dailyLimitFor(AiProvider.gemini), ModelsConfig.defaultDailyLimit);
+      expect(
+          cfg.dailyLimitFor(AiProvider.gemini), ModelsConfig.defaultDailyLimit);
     });
   });
 }

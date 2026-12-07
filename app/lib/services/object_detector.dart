@@ -4,7 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Hasil deteksi objek YOLO untuk satu buah bahan.
 class Detection {
-  const Detection({required this.classIndex, required this.label, required this.score, required this.box});
+  const Detection(
+      {required this.classIndex,
+      required this.label,
+      required this.score,
+      required this.box});
 
   final int classIndex;
 
@@ -38,7 +42,8 @@ class UnavailableDetector implements ObjectDetector {
 }
 
 /// Buang deteksi dengan skor rendah lalu urutkan dari kiri-atas agar nomor kotak mudah dibaca.
-List<Detection> prepareDetections(List<Detection> raw, {double minScore = 0.25, int maxBoxes = 12}) {
+List<Detection> prepareDetections(List<Detection> raw,
+    {double minScore = 0.25, int maxBoxes = 12}) {
   final kept = raw.where((d) => d.score >= minScore).toList()
     ..sort((a, b) {
       final row = (a.box[0] ~/ 250).compareTo(b.box[0] ~/ 250);
@@ -57,4 +62,5 @@ Map<String, int> countByCatalog(Iterable<String?> catalogIdPerBox) {
   return out;
 }
 
-final objectDetectorProvider = Provider<ObjectDetector>((ref) => const UnavailableDetector());
+final objectDetectorProvider =
+    Provider<ObjectDetector>((ref) => const UnavailableDetector());

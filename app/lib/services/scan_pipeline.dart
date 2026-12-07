@@ -16,10 +16,12 @@ import 'set_of_mark.dart';
 /// Tanpa kotak YOLO, LLM mencari sendiri bahannya (`identifyPrompt`).
 /// Tanpa key / offline / kuota habis: label kasar YOLO atau daftar kosong dengan pesan jelas.
 
-typedef MarkDrawer = Future<Uint8List> Function(Uint8List jpeg, List<List<double>> boxes);
+typedef MarkDrawer = Future<Uint8List> Function(
+    Uint8List jpeg, List<List<double>> boxes);
 
 /// Menggambar kotak bernomor di isolate lain agar UI tidak tersendat.
-Future<Uint8List> drawMarksInBackground(Uint8List jpeg, List<List<double>> boxes) =>
+Future<Uint8List> drawMarksInBackground(
+        Uint8List jpeg, List<List<double>> boxes) =>
     Isolate.run(() => drawMarks(jpeg, boxes));
 
 /// Asal nama bahan di hasil scan.
@@ -85,7 +87,7 @@ class ScanLine {
         rawLabel: rawLabel,
       );
 
-  /// Unik per layar: "c:<catalogId>" untuk bahan dikenal, "u:<label>" untuk yang tidak dikenal.
+  /// Unik per layar: `c:<catalogId>` untuk bahan dikenal, `u:<label>` untuk yang tidak dikenal.
   final String key;
   final String? catalogId;
   final String name;
@@ -107,7 +109,8 @@ class ScanLine {
 
   bool get known => catalogId != null;
 
-  ScanLine copyWith({double? qty, DateTime? expiry, List<int>? marks}) => ScanLine(
+  ScanLine copyWith({double? qty, DateTime? expiry, List<int>? marks}) =>
+      ScanLine(
         key: key,
         catalogId: catalogId,
         name: name,
@@ -187,7 +190,8 @@ class ScanPipeline {
   })  : _drawMarks = markDrawer ?? drawMarksInBackground,
         _clock = clock ?? DateTime.now,
         _mapper = LabelMapper([
-          for (final c in catalog.values) CatalogEntry(c.id, [c.name, ...c.synonyms]),
+          for (final c in catalog.values)
+            CatalogEntry(c.id, [c.name, ...c.synonyms]),
         ]);
 
   final ObjectDetector detector;
@@ -244,14 +248,20 @@ class ScanPipeline {
         needsSettings = credentials == null || models.isEmpty;
       } else {
         try {
-          final (content, parsed, usedModel) = await _askWithFallback(jpeg, dets);
+          final (content, parsed, usedModel) =
+              await _askWithFallback(jpeg, dets);
           answer = parsed;
           source = ScanSource.ai;
           model = usedModel;
           try {
             await cache?.put(
               hash,
-              jsonEncode({'v': 1, 'mode': mode, 'boxes': dets.length, 'content': content}),
+              jsonEncode({
+                'v': 1,
+                'mode': mode,
+                'boxes': dets.length,
+                'content': content
+              }),
               usedModel,
             );
           } catch (_) {
@@ -263,7 +273,9 @@ class ScanPipeline {
       }
     }
     if (answer == null && notice != null) {
-      notice = dets.isNotEmpty ? '$notice Memakai label kasar dari deteksi di HP.' : '$notice Tambah bahan secara manual.';
+      notice = dets.isNotEmpty
+          ? '$notice Memakai label kasar dari deteksi di HP.'
+          : '$notice Tambah bahan secara manual.';
     }
 
     // 3. Gabungkan kotak YOLO + jawaban AI menjadi baris per bahan.
@@ -271,8 +283,11 @@ class ScanPipeline {
     final accs = <String, _Acc>{};
     final boxes = <ScanBox>[];
 
-    void add(String? catalogId, String label, double qty, double confidence, int? mark) {
-      final key = catalogId != null ? 'c:$catalogId' : 'u:${label.trim().toLowerCase()}';
+    void add(String? catalogId, String label, double qty, double confidence,
+        int? mark) {
+      final key = catalogId != null
+          ? 'c:$catalogId'
+          : 'u:${label.trim().toLowerCase()}';
       final a = accs.putIfAbsent(key, () => _Acc(catalogId, label.trim()));
       a.qty += qty;
       a.confSum += confidence;
@@ -288,7 +303,8 @@ class ScanPipeline {
       final m = marks?.marks[n];
       if (m != null) {
         final r = _mapper.map(catalogId: m.catalogId, label: m.label);
-        add(r.catalogId, m.label.isEmpty ? d.label : m.label, 1, m.confidence * (r.matched ? r.score : 1), n);
+        add(r.catalogId, m.label.isEmpty ? d.label : m.label, 1,
+            m.confidence * (r.matched ? r.score : 1), n);
       } else {
         // Nomor yang tidak disebut LLM (atau tanpa AI) memakai label kasar YOLO.
         add(_coarse(d), d.label, 1, d.score, n);
@@ -304,16 +320,23 @@ class ScanPipeline {
         boxes.add(ScanBox(number: n, box: [for (final v in b) v.toDouble()]));
       }
       final r = _mapper.map(catalogId: e.catalogId, label: e.label);
-      add(r.catalogId, e.label, e.count > 0 ? e.count : 1, e.confidence * (r.matched ? r.score : 1), n);
+      add(r.catalogId, e.label, e.count > 0 ? e.count : 1,
+          e.confidence * (r.matched ? r.score : 1), n);
     }
 
     final lines = <ScanLine>[];
     for (final e in accs.entries) {
       final a = e.value;
-      final conf = a.confN == 0 ? 0.0 : (a.confSum / a.confN).clamp(0.0, 1.0).toDouble();
+      final conf =
+          a.confN == 0 ? 0.0 : (a.confSum / a.confN).clamp(0.0, 1.0).toDouble();
       final c = a.catalogId == null ? null : catalog[a.catalogId];
       if (c != null) {
-        lines.add(ScanLine.fromCatalog(c, qty: a.qty, confidence: conf, now: now, marks: a.marks, rawLabel: a.label));
+        lines.add(ScanLine.fromCatalog(c,
+            qty: a.qty,
+            confidence: conf,
+            now: now,
+            marks: a.marks,
+            rawLabel: a.label));
       } else {
         lines.add(ScanLine(
           key: e.key,
@@ -327,11 +350,15 @@ class ScanPipeline {
         ));
       }
     }
-    final ordered = [...lines.where((l) => l.known), ...lines.where((l) => !l.known)];
+    final ordered = [
+      ...lines.where((l) => l.known),
+      ...lines.where((l) => !l.known)
+    ];
 
     if (source == ScanSource.none && dets.isNotEmpty) source = ScanSource.yolo;
     if (ordered.isEmpty && notice == null) {
-      notice = 'Tidak ada bahan yang dikenali. Coba foto ulang dengan cahaya terang, atau tambah manual.';
+      notice =
+          'Tidak ada bahan yang dikenali. Coba foto ulang dengan cahaya terang, atau tambah manual.';
     }
 
     return ScanResult(
@@ -358,9 +385,15 @@ class ScanPipeline {
 
   String? _blocker() {
     final c = credentials;
-    if (c == null) return 'Belum ada API key, jadi bahan tidak dinamai otomatis. Pasang key di Atur.';
-    if (models.isEmpty) return 'Model AI ${c.provider.label} belum diatur. Isi ID model di Atur.';
-    if (quota.exhausted) return 'Kuota scan AI hari ini habis (${quota.used}/${quota.limit}).';
+    if (c == null) {
+      return 'Belum ada API key, jadi bahan tidak dinamai otomatis. Pasang key di Atur.';
+    }
+    if (models.isEmpty) {
+      return 'Model AI ${c.provider.label} belum diatur. Isi ID model di Atur.';
+    }
+    if (quota.exhausted) {
+      return 'Kuota scan AI hari ini habis (${quota.used}/${quota.limit}).';
+    }
     return null;
   }
 
@@ -372,18 +405,25 @@ class ScanPipeline {
   }
 
   Iterable<String> get _promptIds {
-    final detectable = catalog.values.where((c) => c.detectable).map((c) => c.id).toList();
+    final detectable =
+        catalog.values.where((c) => c.detectable).map((c) => c.id).toList();
     return detectable.isNotEmpty ? detectable : catalog.keys;
   }
 
   /// Coba model utama lalu cadangan. Error yang tidak bisa diulang (key salah, offline) langsung berhenti.
-  Future<(String, _Answer, String)> _askWithFallback(Uint8List jpeg, List<Detection> dets) async {
+  Future<(String, _Answer, String)> _askWithFallback(
+      Uint8List jpeg, List<Detection> dets) async {
     final creds = credentials!;
     final ai = aiFactory(creds.provider, creds.apiKey);
     final chain = models.chain;
-    final image = dets.isEmpty ? jpeg : await _drawMarks(jpeg, [for (final d in dets) d.box]);
-    final system = dets.isEmpty ? identifyPrompt(_promptIds) : setOfMarkPrompt(_promptIds);
-    final user = dets.isEmpty ? 'Kenali semua bahan di foto.' : 'Sebutkan isi kotak 1 sampai ${dets.length}.';
+    final image = dets.isEmpty
+        ? jpeg
+        : await _drawMarks(jpeg, [for (final d in dets) d.box]);
+    final system =
+        dets.isEmpty ? identifyPrompt(_promptIds) : setOfMarkPrompt(_promptIds);
+    final user = dets.isEmpty
+        ? 'Kenali semua bahan di foto.'
+        : 'Sebutkan isi kotak 1 sampai ${dets.length}.';
 
     AiException? last;
     for (var i = 0; i < chain.length; i++) {
@@ -403,7 +443,9 @@ class ScanPipeline {
         if (!e.retryable) rethrow;
       }
     }
-    throw last ?? AiException('Kuota scan AI hari ini habis (${quota.used}/${quota.limit}).');
+    throw last ??
+        AiException(
+            'Kuota scan AI hari ini habis (${quota.used}/${quota.limit}).');
   }
 
   static _Answer _parse(String content, int boxCount) {
@@ -414,11 +456,13 @@ class ScanPipeline {
     } on AiException {
       rethrow;
     } catch (_) {
-      throw AiException('Format jawaban model tidak dikenali.', retryable: true);
+      throw AiException('Format jawaban model tidak dikenali.',
+          retryable: true);
     }
   }
 
-  static _Answer? _fromCache(String json, {required String mode, required int boxCount}) {
+  static _Answer? _fromCache(String json,
+      {required String mode, required int boxCount}) {
     try {
       final j = jsonDecode(json);
       if (j is! Map<String, dynamic>) return null;

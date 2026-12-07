@@ -27,12 +27,15 @@ class BackupService {
       _db.allTables.where((t) => !skippedTables.contains(t.actualTableName));
 
   /// Bangun isi cadangan. [settings] = `AppSettings.toJson()` (opsional).
-  Future<Map<String, Object?>> export({Map<String, Object?>? settings, DateTime? now}) async {
+  Future<Map<String, Object?>> export(
+      {Map<String, Object?>? settings, DateTime? now}) async {
     final tables = <String, Object?>{};
     for (final t in _tables) {
-      final rows = await _db.customSelect('SELECT * FROM "${t.actualTableName}"').get();
+      final rows =
+          await _db.customSelect('SELECT * FROM "${t.actualTableName}"').get();
       tables[t.actualTableName] = [
-        for (final r in rows) {for (final e in r.data.entries) e.key: _encode(e.value)},
+        for (final r in rows)
+          {for (final e in r.data.entries) e.key: _encode(e.value)},
       ];
     }
     return {
@@ -45,8 +48,10 @@ class BackupService {
     };
   }
 
-  Future<String> exportString({Map<String, Object?>? settings, DateTime? now}) async =>
-      const JsonEncoder.withIndent(' ').convert(await export(settings: settings, now: now));
+  Future<String> exportString(
+          {Map<String, Object?>? settings, DateTime? now}) async =>
+      const JsonEncoder.withIndent(' ')
+          .convert(await export(settings: settings, now: now));
 
   /// Baca dan periksa file cadangan TANPA mengubah database (untuk dialog konfirmasi).
   BackupContents parse(String raw) {
@@ -54,34 +59,45 @@ class BackupService {
     try {
       json = jsonDecode(raw);
     } on FormatException {
-      throw const BackupException('File ini bukan file cadangan SmartPantry (JSON rusak).');
+      throw const BackupException(
+          'File ini bukan file cadangan SmartPantry (JSON rusak).');
     }
     if (json is! Map<String, dynamic> || json['app'] != appTag) {
       throw const BackupException('File ini bukan file cadangan SmartPantry.');
     }
     final format = json['format'];
     if (format is! int || format > formatVersion) {
-      throw const BackupException('Format cadangan lebih baru dari aplikasi ini. Perbarui aplikasi dulu.');
+      throw const BackupException(
+          'Format cadangan lebih baru dari aplikasi ini. Perbarui aplikasi dulu.');
     }
     final schema = json['schemaVersion'];
     if (schema is! int || schema < 1) {
-      throw const BackupException('Versi database di file cadangan tidak valid.');
+      throw const BackupException(
+          'Versi database di file cadangan tidak valid.');
     }
     if (schema > _db.schemaVersion) {
-      throw const BackupException('Cadangan dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi dulu.');
+      throw const BackupException(
+          'Cadangan dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi dulu.');
     }
     final tables = json['tables'];
-    if (tables is! Map<String, dynamic>) throw const BackupException('Isi tabel tidak ditemukan.');
+    if (tables is! Map<String, dynamic>) {
+      throw const BackupException('Isi tabel tidak ditemukan.');
+    }
 
     final known = {for (final t in _tables) t.actualTableName: t};
     final parsed = <String, List<Map<String, Object?>>>{};
     for (final e in tables.entries) {
-      if (!known.containsKey(e.key)) continue; // tabel lama/tak dikenal diabaikan
+      if (!known.containsKey(e.key)) {
+        continue; // tabel lama/tak dikenal diabaikan
+      }
       final rows = e.value;
       if (rows is! List || rows.any((r) => r is! Map<String, dynamic>)) {
         throw BackupException('Isi tabel ${e.key} rusak.');
       }
-      parsed[e.key] = [for (final r in rows) Map<String, Object?>.from(r as Map<String, dynamic>)];
+      parsed[e.key] = [
+        for (final r in rows)
+          Map<String, Object?>.from(r as Map<String, dynamic>)
+      ];
     }
     final settings = json['settings'];
     return BackupContents(
@@ -109,7 +125,8 @@ class BackupService {
           final sql = 'INSERT INTO "${t.actualTableName}" '
               '(${names.map((n) => '"$n"').join(', ')}) '
               'VALUES (${List.filled(names.length, '?').join(', ')})';
-          await _db.customStatement(sql, [for (final n in names) _decode(row[n])]);
+          await _db
+              .customStatement(sql, [for (final n in names) _decode(row[n])]);
         }
       }
     });
@@ -117,10 +134,13 @@ class BackupService {
     _db.notifyUpdates({for (final t in tables) TableUpdate.onTable(t)});
   }
 
-  static Object? _encode(Object? v) => v is List<int> ? {r'$b64': base64Encode(v)} : v;
+  static Object? _encode(Object? v) =>
+      v is List<int> ? {r'$b64': base64Encode(v)} : v;
 
   static Object? _decode(Object? v) {
-    if (v is Map && v[r'$b64'] is String) return base64Decode(v[r'$b64'] as String);
+    if (v is Map && v[r'$b64'] is String) {
+      return base64Decode(v[r'$b64'] as String);
+    }
     if (v is bool) return v ? 1 : 0;
     if (v is int || v is double || v is String || v == null) return v;
     throw const BackupException('Nilai di file cadangan tidak dikenal.');
@@ -134,7 +154,11 @@ class BackupService {
 }
 
 class BackupContents {
-  const BackupContents({required this.schemaVersion, required this.exportedAt, required this.tables, this.settings});
+  const BackupContents(
+      {required this.schemaVersion,
+      required this.exportedAt,
+      required this.tables,
+      this.settings});
 
   final int schemaVersion;
   final DateTime? exportedAt;
@@ -159,7 +183,11 @@ class BackupException implements Exception {
 Future<int> rescheduleReminders(
   AppDatabase db, {
   required int hour,
-  required Future<bool> Function({required int id, required String itemName, required DateTime expiry, int hour})
+  required Future<bool> Function(
+          {required int id,
+          required String itemName,
+          required DateTime expiry,
+          int hour})
       schedule,
   required Future<void> Function(int id) cancel,
   Iterable<int> cancelFirst = const [],
@@ -167,11 +195,14 @@ Future<int> rescheduleReminders(
   for (final id in cancelFirst) {
     await cancel(id);
   }
-  final items = await (db.select(db.pantryItems)..where((t) => t.status.equals('active'))).get();
+  final items = await (db.select(db.pantryItems)
+        ..where((t) => t.status.equals('active')))
+      .get();
   var scheduled = 0;
   for (final item in items) {
     if (item.notifId != null) await cancel(item.notifId!);
-    final ok = await schedule(id: item.id, itemName: item.name, expiry: item.expiryDate, hour: hour);
+    final ok = await schedule(
+        id: item.id, itemName: item.name, expiry: item.expiryDate, hour: hour);
     await (db.update(db.pantryItems)..where((t) => t.id.equals(item.id)))
         .write(PantryItemsCompanion(notifId: Value(ok ? item.id : null)));
     if (ok) scheduled++;

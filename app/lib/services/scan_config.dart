@@ -29,11 +29,15 @@ class ModelChoice {
   bool get isEmpty => primary.isEmpty;
 
   /// Tanpa duplikat dan tanpa id kosong.
-  List<String> get chain => {primary, ...fallback}.where((m) => m.trim().isNotEmpty).toList();
+  List<String> get chain =>
+      {primary, ...fallback}.where((m) => m.trim().isNotEmpty).toList();
 }
 
 class ProviderModels {
-  const ProviderModels({this.visionPrimary = '', this.visionFallback = const [], this.dailyLimit});
+  const ProviderModels(
+      {this.visionPrimary = '',
+      this.visionFallback = const [],
+      this.dailyLimit});
 
   final String visionPrimary;
   final List<String> visionFallback;
@@ -41,7 +45,9 @@ class ProviderModels {
 
   factory ProviderModels.fromJson(Map<String, dynamic> j) => ProviderModels(
         visionPrimary: (j['visionPrimary'] as String? ?? '').trim(),
-        visionFallback: (j['visionFallback'] as List? ?? const []).whereType<String>().toList(),
+        visionFallback: (j['visionFallback'] as List? ?? const [])
+            .whereType<String>()
+            .toList(),
         dailyLimit: (j['dailyLimit'] as num?)?.toInt(),
       );
 }
@@ -73,7 +79,8 @@ class ModelsConfig {
     return ModelChoice(o.isNotEmpty ? o : m.visionPrimary, m.visionFallback);
   }
 
-  int dailyLimitFor(AiProvider p) => providers[p]?.dailyLimit ?? defaultDailyLimit;
+  int dailyLimitFor(AiProvider p) =>
+      providers[p]?.dailyLimit ?? defaultDailyLimit;
 }
 
 class AiCredentials {
@@ -85,11 +92,13 @@ class AiCredentials {
 
 AiProvider preferredProvider(SharedPreferences prefs) {
   final name = prefs.getString(ScanPrefs.provider);
-  return AiProvider.values.firstWhere((p) => p.name == name, orElse: () => AiProvider.openRouter);
+  return AiProvider.values
+      .firstWhere((p) => p.name == name, orElse: () => AiProvider.openRouter);
 }
 
 /// Penyedia pilihan bila key-nya ada; kalau tidak, penyedia lain yang punya key.
-Future<AiCredentials?> loadCredentials(KeyStore keys, SharedPreferences prefs) async {
+Future<AiCredentials?> loadCredentials(
+    KeyStore keys, SharedPreferences prefs) async {
   final first = preferredProvider(prefs);
   for (final p in [first, ...AiProvider.values.where((p) => p != first)]) {
     try {
@@ -102,7 +111,8 @@ Future<AiCredentials?> loadCredentials(KeyStore keys, SharedPreferences prefs) a
   return null;
 }
 
-final scanPrefsProvider = FutureProvider<SharedPreferences>((ref) => SharedPreferences.getInstance());
+final scanPrefsProvider =
+    FutureProvider<SharedPreferences>((ref) => SharedPreferences.getInstance());
 
 final modelsConfigProvider = FutureProvider<ModelsConfig>((ref) async {
   try {
@@ -116,11 +126,13 @@ final modelsConfigProvider = FutureProvider<ModelsConfig>((ref) async {
 /// `assets/models/labels.json` hasil ekspor YOLO: indeks kelas -> catalogId. Kosong bila belum ada.
 final yoloLabelsProvider = FutureProvider<Map<int, String>>((ref) async {
   try {
-    final raw = jsonDecode(await rootBundle.loadString('assets/models/labels.json'));
+    final raw =
+        jsonDecode(await rootBundle.loadString('assets/models/labels.json'));
     if (raw is! Map<String, dynamic>) return const {};
     return {
       for (final e in raw.entries)
-        if (int.tryParse(e.key) != null && e.value is String) int.parse(e.key): e.value as String,
+        if (int.tryParse(e.key) != null && e.value is String)
+          int.parse(e.key): e.value as String,
     };
   } catch (_) {
     return const {};
@@ -128,8 +140,10 @@ final yoloLabelsProvider = FutureProvider<Map<int, String>>((ref) async {
 });
 
 /// Dibaca ulang setiap scan agar key yang baru dipasang langsung terpakai.
-final aiCredentialsLoaderProvider = Provider<Future<AiCredentials?> Function()>((ref) {
-  return () async => loadCredentials(ref.read(keyStoreProvider), await ref.read(scanPrefsProvider.future));
+final aiCredentialsLoaderProvider =
+    Provider<Future<AiCredentials?> Function()>((ref) {
+  return () async => loadCredentials(
+      ref.read(keyStoreProvider), await ref.read(scanPrefsProvider.future));
 });
 
 typedef AiClientFactory = AiClient Function(AiProvider provider, String apiKey);
@@ -139,8 +153,10 @@ final aiClientFactoryProvider = Provider<AiClientFactory>(
 );
 
 /// Penghitung kuota untuk tampilan (bottom sheet "Tambah bahan").
-final quotaCounterProvider = FutureProvider.autoDispose<QuotaCounter>((ref) async {
+final quotaCounterProvider =
+    FutureProvider.autoDispose<QuotaCounter>((ref) async {
   final prefs = await ref.watch(scanPrefsProvider.future);
   final cfg = await ref.watch(modelsConfigProvider.future);
-  return QuotaCounter(prefs, limit: cfg.dailyLimitFor(preferredProvider(prefs)));
+  return QuotaCounter(prefs,
+      limit: cfg.dailyLimitFor(preferredProvider(prefs)));
 });

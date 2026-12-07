@@ -27,7 +27,7 @@ class MarksPainter extends CustomPainter {
       );
 
   /// Kotak terkecil yang memuat titik [p] (untuk ketuk kotak -> sorot baris).
-  static int? hitTest(List<ScanBox> boxes, Size size, Offset p) {
+  static int? boxAt(List<ScanBox> boxes, Size size, Offset p) {
     ScanBox? best;
     var bestArea = double.infinity;
     for (final b in boxes) {
@@ -80,7 +80,9 @@ class MarksPainter extends CustomPainter {
       )..layout();
       final tag = Rect.fromLTWH(r.left, r.top, tp.width + 12, tp.height + 4);
       canvas.drawRRect(
-        RRect.fromRectAndCorners(tag, topLeft: const Radius.circular(6), bottomRight: const Radius.circular(6)),
+        RRect.fromRectAndCorners(tag,
+            topLeft: const Radius.circular(6),
+            bottomRight: const Radius.circular(6)),
         Paint()..color = color,
       );
       tp.paint(canvas, Offset(tag.left + 6, tag.top + 2));

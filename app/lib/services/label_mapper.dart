@@ -37,7 +37,17 @@ class LabelMapper {
   final Map<String, String> _byName;
   final double fuzzyThreshold;
 
-  static const _noise = {'segar', 'mentah', 'tua', 'muda', 'besar', 'kecil', 'potong', 'buah', 'biji'};
+  static const _noise = {
+    'segar',
+    'mentah',
+    'tua',
+    'muda',
+    'besar',
+    'kecil',
+    'potong',
+    'buah',
+    'biji'
+  };
 
   static String normalize(String s) => s
       .toLowerCase()

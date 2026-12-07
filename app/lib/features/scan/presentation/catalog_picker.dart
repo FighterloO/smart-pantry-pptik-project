@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import '../../../data/reference_data.dart';
 
 /// Pilih bahan dari katalog (untuk "Bukan ini? Ganti", baris "Tidak dikenal", dan tambah manual).
-Future<CatalogItem?> showCatalogPicker(BuildContext context, Iterable<CatalogItem> items, {String? initialQuery}) {
-  final sorted = items.toList()..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+Future<CatalogItem?> showCatalogPicker(
+    BuildContext context, Iterable<CatalogItem> items,
+    {String? initialQuery}) {
+  final sorted = items.toList()
+    ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   return showModalBottomSheet<CatalogItem>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _CatalogPickerSheet(items: sorted, initialQuery: initialQuery ?? ''),
+    builder: (_) =>
+        _CatalogPickerSheet(items: sorted, initialQuery: initialQuery ?? ''),
   );
 }
 
@@ -43,7 +47,9 @@ class _CatalogPickerSheetState extends State<_CatalogPickerSheet> {
     final q = _query.text.trim().toLowerCase();
     var shown = widget.items.where((c) => _matches(c, q)).toList();
     // Label asing dari model (mis. "daun salam") sering tidak cocok: tampilkan semua bila kosong.
-    if (shown.isEmpty && q == widget.initialQuery.trim().toLowerCase()) shown = widget.items;
+    if (shown.isEmpty && q == widget.initialQuery.trim().toLowerCase()) {
+      shown = widget.items;
+    }
     final media = MediaQuery.of(context);
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
@@ -71,7 +77,9 @@ class _CatalogPickerSheetState extends State<_CatalogPickerSheet> {
                       final c = shown[i];
                       return ListTile(
                         title: Text(c.name),
-                        subtitle: Text(c.synonyms.isEmpty ? c.category : c.synonyms.join(', ')),
+                        subtitle: Text(c.synonyms.isEmpty
+                            ? c.category
+                            : c.synonyms.join(', ')),
                         onTap: () => Navigator.pop(context, c),
                       );
                     },

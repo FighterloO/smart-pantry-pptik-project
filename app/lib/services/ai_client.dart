@@ -47,7 +47,9 @@ class DetectedItem {
         label: (j['label'] as String?)?.trim() ?? '',
         count: (j['count'] as num?)?.toDouble() ?? 1,
         unit: j['unit'] as String? ?? 'buah',
-        confidence: ((j['confidence'] as num?)?.toDouble() ?? 0.5).clamp(0, 1).toDouble(),
+        confidence: ((j['confidence'] as num?)?.toDouble() ?? 0.5)
+            .clamp(0, 1)
+            .toDouble(),
         box: _parseBox(j['box']),
       );
 }
@@ -102,7 +104,9 @@ class AiClient {
             {'type': 'text', 'text': userText},
             {
               'type': 'image_url',
-              'image_url': {'url': 'data:image/jpeg;base64,${base64Encode(jpeg)}'},
+              'image_url': {
+                'url': 'data:image/jpeg;base64,${base64Encode(jpeg)}'
+              },
             },
           ],
         },
@@ -110,7 +114,8 @@ class AiClient {
     };
 
     try {
-      final res = await _dio.post<Map<String, dynamic>>('/chat/completions', data: body);
+      final res = await _dio.post<Map<String, dynamic>>('/chat/completions',
+          data: body);
       final choices = res.data?['choices'];
       Object? content;
       if (choices is List && choices.isNotEmpty) {
@@ -119,7 +124,9 @@ class AiClient {
           content = (first['message'] as Map)['content'];
         }
       }
-      if (content is! String) throw AiException('Jawaban model kosong.', retryable: true);
+      if (content is! String) {
+        throw AiException('Jawaban model kosong.', retryable: true);
+      }
       return content;
     } on DioException catch (e) {
       throw _mapError(e);
@@ -146,7 +153,8 @@ class AiClient {
     final start = content.indexOf('{');
     final end = content.lastIndexOf('}');
     if (start < 0 || end <= start) {
-      throw AiException('Format jawaban model tidak dikenali.', retryable: true);
+      throw AiException('Format jawaban model tidak dikenali.',
+          retryable: true);
     }
     final decoded = jsonDecode(content.substring(start, end + 1));
     final items = decoded is Map<String, dynamic> ? decoded['items'] : null;
@@ -161,19 +169,25 @@ class AiClient {
   AiException _mapError(DioException e) {
     final code = e.response?.statusCode;
     if (code == 401 || code == 403) {
-      return AiException('Kunci API tidak valid. Salin ulang dari halaman key ${provider.label}.');
+      return AiException(
+          'Kunci API tidak valid. Salin ulang dari halaman key ${provider.label}.');
     }
     if (code == 429) {
-      return AiException('Kuota gratis hari ini habis atau terlalu banyak permintaan. Coba lagi nanti atau isi manual.',
+      return AiException(
+          'Kuota gratis hari ini habis atau terlalu banyak permintaan. Coba lagi nanti atau isi manual.',
           retryable: true);
     }
-    if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
+    if (e.type == DioExceptionType.receiveTimeout ||
+        e.type == DioExceptionType.connectionTimeout) {
       return AiException('Model terlalu lama merespons.', retryable: true);
     }
     if (e.type == DioExceptionType.connectionError) {
-      return AiException('Tidak ada koneksi internet. Bahan tetap bisa ditambah manual.');
+      return AiException(
+          'Tidak ada koneksi internet. Bahan tetap bisa ditambah manual.');
     }
     // Jangan sertakan header/permintaan di pesan: berisi API key.
-    return AiException('Layanan AI sedang bermasalah (${code ?? 'tanpa kode'}).', retryable: true);
+    return AiException(
+        'Layanan AI sedang bermasalah (${code ?? 'tanpa kode'}).',
+        retryable: true);
   }
 }

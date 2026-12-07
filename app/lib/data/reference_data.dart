@@ -7,8 +7,9 @@ import '../services/remote_data.dart';
 
 /// Data referensi baca-saja yang dibundel di assets/data/ (dibangun oleh tools/catalog/build_index.py).
 
-List<double> _vec(Object? v) =>
-    v == null ? const [] : (v as List).map((e) => (e as num).toDouble()).toList();
+List<double> _vec(Object? v) => v == null
+    ? const []
+    : (v as List).map((e) => (e as num).toDouble()).toList();
 
 class CatalogItem {
   CatalogItem({
@@ -59,7 +60,11 @@ class CatalogItem {
 }
 
 class RecipeIngredient {
-  RecipeIngredient({required this.catalogId, required this.qty, required this.unit, required this.optional});
+  RecipeIngredient(
+      {required this.catalogId,
+      required this.qty,
+      required this.unit,
+      required this.optional});
 
   final String catalogId;
   final double qty;
@@ -76,7 +81,11 @@ class RecipeIngredient {
 
 /// Foto masakan jadi (Bagian 6.8): file di assets/recipes/ + kredit wajib.
 class RecipeImage {
-  RecipeImage({required this.file, required this.credit, required this.license, required this.url});
+  RecipeImage(
+      {required this.file,
+      required this.credit,
+      required this.license,
+      required this.url});
 
   final String file;
   final String credit;
@@ -136,7 +145,11 @@ class Recipe {
 }
 
 class PriceEntry {
-  PriceEntry({required this.unit, required this.price, required this.source, required this.date});
+  PriceEntry(
+      {required this.unit,
+      required this.price,
+      required this.source,
+      required this.date});
 
   final String unit;
   final int price;
@@ -145,18 +158,24 @@ class PriceEntry {
 }
 
 class ReferenceData {
-  ReferenceData({required this.catalog, required this.recipes, required this.prices, required this.priceRegion});
+  ReferenceData(
+      {required this.catalog,
+      required this.recipes,
+      required this.prices,
+      required this.priceRegion});
 
   final Map<String, CatalogItem> catalog;
   final List<Recipe> recipes;
   final Map<String, PriceEntry> prices;
   final String priceRegion;
 
-  Iterable<CatalogItem> get detectable => catalog.values.where((c) => c.detectable);
+  Iterable<CatalogItem> get detectable =>
+      catalog.values.where((c) => c.detectable);
 
   static Future<ReferenceData> load(AssetBundle bundle) async {
     Future<Map<String, dynamic>> read(String name) async =>
-        jsonDecode(await bundle.loadString('assets/data/$name')) as Map<String, dynamic>;
+        jsonDecode(await bundle.loadString('assets/data/$name'))
+            as Map<String, dynamic>;
 
     final cat = await read('catalog.json');
     final rec = await read('recipes.json');
@@ -188,5 +207,6 @@ class ReferenceData {
 
 // Versi unduhan (Atur > Perbarui harga) dipakai bila lebih baru dari aset bawaan.
 final referenceDataProvider = FutureProvider<ReferenceData>(
-  (ref) async => ReferenceData.load(await ref.watch(referenceBundleProvider.future)),
+  (ref) async =>
+      ReferenceData.load(await ref.watch(referenceBundleProvider.future)),
 );

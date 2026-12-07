@@ -39,7 +39,8 @@ final appRouter = GoRouter(
             routes: [
               GoRoute(
                 path: ':id',
-                builder: (_, state) => RecipeDetailPage(recipeId: state.pathParameters['id']!),
+                builder: (_, state) =>
+                    RecipeDetailPage(recipeId: state.pathParameters['id']!),
               ),
             ],
           ),
@@ -64,8 +65,9 @@ class _HomeShell extends StatelessWidget {
 
   static const _addSlot = 2;
 
-  int get _selected =>
-      shell.currentIndex >= _addSlot ? shell.currentIndex + 1 : shell.currentIndex;
+  int get _selected => shell.currentIndex >= _addSlot
+      ? shell.currentIndex + 1
+      : shell.currentIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -82,11 +84,24 @@ class _HomeShell extends StatelessWidget {
           shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
         },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.kitchen_outlined), selectedIcon: Icon(Icons.kitchen), label: 'Dapur'),
-          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Resep'),
-          NavigationDestination(icon: Icon(Icons.add_circle, size: 36), label: 'Tambah'),
-          NavigationDestination(icon: Icon(Icons.shopping_cart_outlined), selectedIcon: Icon(Icons.shopping_cart), label: 'Belanja'),
-          NavigationDestination(icon: Icon(Icons.tune_outlined), selectedIcon: Icon(Icons.tune), label: 'Atur'),
+          NavigationDestination(
+              icon: Icon(Icons.kitchen_outlined),
+              selectedIcon: Icon(Icons.kitchen),
+              label: 'Dapur'),
+          NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
+              selectedIcon: Icon(Icons.menu_book),
+              label: 'Resep'),
+          NavigationDestination(
+              icon: Icon(Icons.add_circle, size: 36), label: 'Tambah'),
+          NavigationDestination(
+              icon: Icon(Icons.shopping_cart_outlined),
+              selectedIcon: Icon(Icons.shopping_cart),
+              label: 'Belanja'),
+          NavigationDestination(
+              icon: Icon(Icons.tune_outlined),
+              selectedIcon: Icon(Icons.tune),
+              label: 'Atur'),
         ],
       ),
     );

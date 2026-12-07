@@ -33,7 +33,8 @@ class NotificationService {
     }
     try {
       await _plugin.initialize(
-        const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+        const InitializationSettings(
+            android: AndroidInitializationSettings('@mipmap/ic_launcher')),
       );
       _ready = true;
     } catch (e) {
@@ -43,7 +44,8 @@ class NotificationService {
 
   /// Android 13+: minta izin POST_NOTIFICATIONS (dipanggil saat onboarding).
   Future<bool> requestPermission() async {
-    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
     return await android?.requestNotificationsPermission() ?? false;
   }
 
@@ -65,7 +67,8 @@ class NotificationService {
       const NotificationDetails(android: _channel),
       // inexact: tidak butuh izin SCHEDULE_EXACT_ALARM
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
       payload: 'resep',
     );
     return true;

@@ -32,31 +32,37 @@ void main() {
     });
 
     test('pengingat H-2 jam 07.00', () {
-      expect(reminderTime(DateTime(2026, 11, 25), now), DateTime(2026, 11, 23, 7));
+      expect(
+          reminderTime(DateTime(2026, 11, 25), now), DateTime(2026, 11, 23, 7));
       expect(reminderTime(DateTime(2026, 11, 19), now), isNull);
     });
   });
 
   group('hitung belanja (contoh Bagian 6.5)', () {
     test('kentang 300 g -> beli 0,5 kg -> Rp9.000', () {
-      final l = computeBuy(need: 0.3, stock: 0, minBuy: 0.25, pricePerUnit: 18000);
+      final l =
+          computeBuy(need: 0.3, stock: 0, minBuy: 0.25, pricePerUnit: 18000);
       expect(l.buyQty, closeTo(0.5, 1e-9));
       expect(l.subtotal, 9000);
     });
 
     test('wortel 200 g -> beli 0,25 kg -> Rp3.500', () {
-      final l = computeBuy(need: 0.2, stock: 0, minBuy: 0.25, pricePerUnit: 14000);
+      final l =
+          computeBuy(need: 0.2, stock: 0, minBuy: 0.25, pricePerUnit: 14000);
       expect(l.buyQty, closeTo(0.25, 1e-9));
       expect(l.subtotal, 3500);
     });
 
     test('pas satu kelipatan tidak dibulatkan naik', () {
-      final l = computeBuy(need: 0.25, stock: 0, minBuy: 0.25, pricePerUnit: 14000);
+      final l =
+          computeBuy(need: 0.25, stock: 0, minBuy: 0.25, pricePerUnit: 14000);
       expect(l.buyQty, closeTo(0.25, 1e-9));
     });
 
     test('stok cukup -> tidak perlu beli', () {
-      expect(computeBuy(need: 1, stock: 2, minBuy: 1, pricePerUnit: 2000).subtotal, 0);
+      expect(
+          computeBuy(need: 1, stock: 2, minBuy: 1, pricePerUnit: 2000).subtotal,
+          0);
     });
 
     test('total contoh = Rp14.500', () {

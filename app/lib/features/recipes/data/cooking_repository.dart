@@ -37,7 +37,8 @@ class CookingRepository {
   }) async {
     await db.transaction(() async {
       for (final d in plan.deductions) {
-        await (db.update(db.pantryItems)..where((t) => t.id.equals(d.pantryId))).write(
+        await (db.update(db.pantryItems)..where((t) => t.id.equals(d.pantryId)))
+            .write(
           PantryItemsCompanion(
             qty: Value(d.usedUp ? 0 : d.remaining),
             status: d.usedUp ? const Value('used') : const Value.absent(),

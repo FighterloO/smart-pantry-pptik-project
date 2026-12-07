@@ -106,14 +106,16 @@ class IngredientNeed {
 }
 
 class RecipeStockPlan {
-  const RecipeStockPlan({required this.portions, required this.needs, required this.deductions});
+  const RecipeStockPlan(
+      {required this.portions, required this.needs, required this.deductions});
 
   final int portions;
   final List<IngredientNeed> needs;
   final List<Deduction> deductions;
 
   /// Bahan wajib yang kurang → tombol "Tambah kekurangan ke belanja".
-  List<IngredientNeed> get missingRequired => needs.where((n) => n.isRequired && n.isShort).toList();
+  List<IngredientNeed> get missingRequired =>
+      needs.where((n) => n.isRequired && n.isShort).toList();
 
   bool get canCook => missingRequired.isEmpty;
 }
@@ -139,7 +141,8 @@ RecipeStockPlan planRecipe({
     final profile = profileOf(item, ing.unit);
     final need = ing.qty * scale;
     final rows = stock
-        .where((s) => s.catalogId == ing.catalogId && daysLeft(s.expiryDate, now) >= 0)
+        .where((s) =>
+            s.catalogId == ing.catalogId && daysLeft(s.expiryDate, now) >= 0)
         .toList()
       ..sort((a, b) => a.expiryDate.compareTo(b.expiryDate));
 
@@ -171,7 +174,8 @@ RecipeStockPlan planRecipe({
         notifId: row.notifId,
       ));
     }
-    final shortage = uncomparable ? 0.0 : (remaining > _eps ? _round(remaining) : 0.0);
+    final shortage =
+        uncomparable ? 0.0 : (remaining > _eps ? _round(remaining) : 0.0);
     needs.add(IngredientNeed(
       catalogId: ing.catalogId,
       name: item?.name ?? ing.catalogId,
@@ -184,7 +188,10 @@ RecipeStockPlan planRecipe({
       uncomparable: uncomparable,
     ));
   }
-  return RecipeStockPlan(portions: portions, needs: needs, deductions: _mergeDeductions(deductions));
+  return RecipeStockPlan(
+      portions: portions,
+      needs: needs,
+      deductions: _mergeDeductions(deductions));
 }
 
 /// Satu baris stok yang dipakai dua bahan resep digabung menjadi satu pengurangan.

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
@@ -38,17 +37,27 @@ enum RemoteFile {
 String? validatePricesJson(Object? json) {
   if (json is! Map<String, dynamic>) return 'Bukan objek JSON.';
   if (json['built'] is! String) return 'Tanggal data ("built") tidak ada.';
-  if (json['region'] != null && json['region'] is! String) return 'Wilayah ("region") tidak valid.';
+  if (json['region'] != null && json['region'] is! String) {
+    return 'Wilayah ("region") tidak valid.';
+  }
   final items = json['items'];
-  if (items is! Map<String, dynamic>) return 'Daftar harga ("items") tidak ada.';
+  if (items is! Map<String, dynamic>) {
+    return 'Daftar harga ("items") tidak ada.';
+  }
   for (final e in items.entries) {
     final v = e.value;
     if (v is! Map<String, dynamic>) return 'Harga "${e.key}" tidak valid.';
-    if (v['unit'] is! String || (v['unit'] as String).isEmpty) return 'Satuan harga "${e.key}" tidak ada.';
+    if (v['unit'] is! String || (v['unit'] as String).isEmpty) {
+      return 'Satuan harga "${e.key}" tidak ada.';
+    }
     final price = v['price'];
     if (price is! num || price < 0) return 'Harga "${e.key}" bukan angka.';
-    if (v['source'] != null && v['source'] is! String) return 'Sumber harga "${e.key}" tidak valid.';
-    if (v['date'] != null && v['date'] is! String) return 'Tanggal harga "${e.key}" tidak valid.';
+    if (v['source'] != null && v['source'] is! String) {
+      return 'Sumber harga "${e.key}" tidak valid.';
+    }
+    if (v['date'] != null && v['date'] is! String) {
+      return 'Tanggal harga "${e.key}" tidak valid.';
+    }
   }
   return null;
 }
@@ -59,7 +68,9 @@ String? validateModelsJson(Object? json) {
   if (json is! Map<String, dynamic>) return 'Bukan objek JSON.';
   if (json['updated'] is! String) return 'Tanggal data ("updated") tidak ada.';
   final providers = json['providers'];
-  if (providers is! Map<String, dynamic>) return 'Daftar penyedia ("providers") tidak ada.';
+  if (providers is! Map<String, dynamic>) {
+    return 'Daftar penyedia ("providers") tidak ada.';
+  }
   if (!AiProvider.values.any((p) => providers.containsKey(p.name))) {
     return 'Tidak ada penyedia yang dikenal.';
   }
@@ -67,21 +78,34 @@ String? validateModelsJson(Object? json) {
     final v = providers[p.name];
     if (v == null) continue;
     if (v is! Map<String, dynamic>) return 'Data model ${p.label} tidak valid.';
-    if (v['visionPrimary'] != null && v['visionPrimary'] is! String) return 'Model utama ${p.label} tidak valid.';
+    if (v['visionPrimary'] != null && v['visionPrimary'] is! String) {
+      return 'Model utama ${p.label} tidak valid.';
+    }
     final fb = v['visionFallback'];
-    if (fb != null && (fb is! List || fb.any((e) => e is! String))) return 'Model cadangan ${p.label} tidak valid.';
-    if (v['embedModel'] != null && v['embedModel'] is! String) return 'Model embedding ${p.label} tidak valid.';
-    if (v['dailyLimit'] != null && v['dailyLimit'] is! num) return 'Batas harian ${p.label} tidak valid.';
+    if (fb != null && (fb is! List || fb.any((e) => e is! String))) {
+      return 'Model cadangan ${p.label} tidak valid.';
+    }
+    if (v['embedModel'] != null && v['embedModel'] is! String) {
+      return 'Model embedding ${p.label} tidak valid.';
+    }
+    if (v['dailyLimit'] != null && v['dailyLimit'] is! num) {
+      return 'Batas harian ${p.label} tidak valid.';
+    }
   }
   return null;
 }
 
 /// Tanggal versi data, atau null bila kosong/tidak terbaca.
-DateTime? dataDate(RemoteFile f, Map<String, dynamic> json) => DateTime.tryParse('${json[f.dateField] ?? ''}');
+DateTime? dataDate(RemoteFile f, Map<String, dynamic> json) =>
+    DateTime.tryParse('${json[f.dateField] ?? ''}');
 
 /// Satu file referensi yang terpilih untuk dipakai.
 class ReferenceSource {
-  const ReferenceSource({required this.file, required this.json, required this.downloaded, required this.date});
+  const ReferenceSource(
+      {required this.file,
+      required this.json,
+      required this.downloaded,
+      required this.date});
 
   final RemoteFile file;
   final Map<String, dynamic> json;
@@ -96,10 +120,12 @@ class ReferenceSource {
 /// Pilih antara aset bawaan dan versi unduhan.
 /// Versi unduhan dipakai bila ada, bentuknya valid, dan tanggalnya tidak lebih lama dari aset.
 /// (Aplikasi versi baru dengan aset yang lebih baru tetap menang atas unduhan lama.)
-ReferenceSource chooseSource(RemoteFile f, {required String bundled, String? downloaded}) {
+ReferenceSource chooseSource(RemoteFile f,
+    {required String bundled, String? downloaded}) {
   final asset = jsonDecode(bundled) as Map<String, dynamic>;
   final assetDate = dataDate(f, asset);
-  final assetSource = ReferenceSource(file: f, json: asset, downloaded: false, date: assetDate);
+  final assetSource =
+      ReferenceSource(file: f, json: asset, downloaded: false, date: assetDate);
   if (downloaded == null) return assetSource;
 
   Object? dl;
@@ -111,7 +137,9 @@ ReferenceSource chooseSource(RemoteFile f, {required String bundled, String? dow
   if (f.validate(dl) != null) return assetSource;
   final dlJson = dl as Map<String, dynamic>;
   final dlDate = dataDate(f, dlJson);
-  if (assetDate != null && (dlDate == null || dlDate.isBefore(assetDate))) return assetSource;
+  if (assetDate != null && (dlDate == null || dlDate.isBefore(assetDate))) {
+    return assetSource;
+  }
   return ReferenceSource(file: f, json: dlJson, downloaded: true, date: dlDate);
 }
 
@@ -140,7 +168,8 @@ class RemoteDataService {
   final Dio _dio;
   final Future<Directory> Function() _baseDir;
 
-  Future<File> _file(RemoteFile f) async => File(p.join((await _baseDir()).path, 'reference', f.fileName));
+  Future<File> _file(RemoteFile f) async =>
+      File(p.join((await _baseDir()).path, 'reference', f.fileName));
 
   /// Isi versi unduhan, atau null bila belum pernah diunduh.
   Future<String?> readDownloaded(RemoteFile f) async {
@@ -165,24 +194,30 @@ class RemoteDataService {
     try {
       final res = await _dio.get<String>(
         f.url,
-        options: Options(responseType: ResponseType.plain, validateStatus: (_) => true),
+        options: Options(
+            responseType: ResponseType.plain, validateStatus: (_) => true),
       );
       if (res.statusCode != 200 || res.data == null) {
-        throw RemoteDataException('Gagal mengunduh ${f.fileName} (kode ${res.statusCode ?? '-'}).');
+        throw RemoteDataException(
+            'Gagal mengunduh ${f.fileName} (kode ${res.statusCode ?? '-'}).');
       }
       body = res.data!;
     } on DioException {
-      throw RemoteDataException('Tidak ada koneksi internet. Data lama tetap dipakai.');
+      throw RemoteDataException(
+          'Tidak ada koneksi internet. Data lama tetap dipakai.');
     }
 
     final Object? json;
     try {
       json = jsonDecode(body);
     } on FormatException {
-      throw RemoteDataException('File ${f.fileName} rusak. Data lama tetap dipakai.');
+      throw RemoteDataException(
+          'File ${f.fileName} rusak. Data lama tetap dipakai.');
     }
     final error = f.validate(json);
-    if (error != null) throw RemoteDataException('File ${f.fileName} tidak valid: $error');
+    if (error != null) {
+      throw RemoteDataException('File ${f.fileName} tidak valid: $error');
+    }
 
     final file = await _file(f);
     await file.parent.create(recursive: true);
@@ -224,7 +259,11 @@ class OverlayAssetBundle extends AssetBundle {
 
 /// Daftar model bawaan satu penyedia dari models.json.
 class ProviderModels {
-  const ProviderModels({this.primary, this.fallback = const [], this.embedModel, this.dailyLimit});
+  const ProviderModels(
+      {this.primary,
+      this.fallback = const [],
+      this.embedModel,
+      this.dailyLimit});
 
   final String? primary;
   final List<String> fallback;
@@ -232,11 +271,13 @@ class ProviderModels {
   final int? dailyLimit;
 
   /// Semua model vision yang disarankan, utama dulu, tanpa duplikat.
-  List<String> get options => {if (primary != null) primary!, ...fallback}.toList();
+  List<String> get options =>
+      {if (primary != null) primary!, ...fallback}.toList();
 
   factory ProviderModels.fromJson(Object? j) {
     if (j is! Map<String, dynamic>) return const ProviderModels();
-    String? s(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
+    String? s(Object? v) =>
+        v is String && v.trim().isNotEmpty ? v.trim() : null;
     final fb = j['visionFallback'];
     return ProviderModels(
       primary: s(j['visionPrimary']),
@@ -248,7 +289,10 @@ class ProviderModels {
 }
 
 class ModelCatalog {
-  const ModelCatalog({required this.providers, required this.updated, required this.downloaded});
+  const ModelCatalog(
+      {required this.providers,
+      required this.updated,
+      required this.downloaded});
 
   final Map<AiProvider, ProviderModels> providers;
   final DateTime? updated;
@@ -261,7 +305,8 @@ class ModelCatalog {
     return ModelCatalog(
       providers: {
         for (final p in AiProvider.values)
-          p: ProviderModels.fromJson(raw is Map<String, dynamic> ? raw[p.name] : null),
+          p: ProviderModels.fromJson(
+              raw is Map<String, dynamic> ? raw[p.name] : null),
       },
       updated: src.date,
       downloaded: src.downloaded,
@@ -271,25 +316,30 @@ class ModelCatalog {
 
 /// Model yang benar-benar dipakai untuk scan: pilihan pengguna, kalau tidak ada pakai bawaan models.json.
 /// `primary` null = belum ada model (pengguna perlu memilih/mengetik ID model di Atur).
-({String? primary, List<String> fallback}) resolveModels(AppSettings s, ModelCatalog c, {AiProvider? provider}) {
+({String? primary, List<String> fallback}) resolveModels(
+    AppSettings s, ModelCatalog c,
+    {AiProvider? provider}) {
   final p = provider ?? s.provider;
   final defaults = c.of(p);
   final primary = s.primaryModel[p] ?? defaults.primary;
   final userFallback = s.fallbackModel[p];
-  final fallback = [if (userFallback != null) userFallback else ...defaults.fallback]
-      .where((m) => m != primary)
-      .toList();
+  final fallback = [
+    if (userFallback != null) userFallback else ...defaults.fallback
+  ].where((m) => m != primary).toList();
   return (primary: primary, fallback: fallback);
 }
 
 // ---- Provider Riverpod ----
 
-final remoteDataServiceProvider = Provider<RemoteDataService>((ref) => RemoteDataService());
+final remoteDataServiceProvider =
+    Provider<RemoteDataService>((ref) => RemoteDataService());
 
 /// Sumber terpilih untuk satu file. Invalidate setelah "Perbarui ..." berhasil.
-final referenceSourceProvider = FutureProvider.family<ReferenceSource, RemoteFile>((ref, f) async {
+final referenceSourceProvider =
+    FutureProvider.family<ReferenceSource, RemoteFile>((ref, f) async {
   final bundled = await rootBundle.loadString(f.assetKey, cache: false);
-  final downloaded = await ref.watch(remoteDataServiceProvider).readDownloaded(f);
+  final downloaded =
+      await ref.watch(remoteDataServiceProvider).readDownloaded(f);
   return chooseSource(f, bundled: bundled, downloaded: downloaded);
 });
 
@@ -300,9 +350,12 @@ final referenceBundleProvider = FutureProvider<AssetBundle>((ref) async {
     final src = await ref.watch(referenceSourceProvider(f).future);
     if (src.downloaded) overrides[f.assetKey] = src.rawJson;
   }
-  return overrides.isEmpty ? rootBundle : OverlayAssetBundle(rootBundle, overrides);
+  return overrides.isEmpty
+      ? rootBundle
+      : OverlayAssetBundle(rootBundle, overrides);
 });
 
 final modelCatalogProvider = FutureProvider<ModelCatalog>(
-  (ref) async => ModelCatalog.fromSource(await ref.watch(referenceSourceProvider(RemoteFile.models).future)),
+  (ref) async => ModelCatalog.fromSource(
+      await ref.watch(referenceSourceProvider(RemoteFile.models).future)),
 );

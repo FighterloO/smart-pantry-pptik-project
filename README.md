@@ -30,20 +30,20 @@ docs/           PRD, use case, planning (HTML & PDF)
 
 ## Menjalankan
 
-Butuh **Flutter 3.27 atau lebih baru** (Dart 3.6+) dan Android SDK.
+Butuh **Flutter stable terbaru** (diuji dengan Flutter 3.50 / Dart 3.14), Android SDK, dan JDK 17.
 
 ```bash
 cd app
-# sekali saja: membuat folder android/ yang belum ada di repo
-flutter create --org id.ac.ppptik --project-name smartpantry --platforms android .
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # membuat file drift *.g.dart
+dart run build_runner build      # membuat file drift *.g.dart (tidak di-commit)
+flutter analyze --no-fatal-infos
 flutter test
-flutter run
+flutter run                      # atau: flutter build apk --debug
 ```
 
-Setelah `flutter create`, set `minSdk = 26` di `android/app/build.gradle(.kts)` dan aktifkan
-`coreLibraryDesugaring` (dibutuhkan `flutter_local_notifications`).
+Folder `android/` sudah disiapkan: `minSdk = 26`, desugaring untuk `flutter_local_notifications`,
+izin internet dan notifikasi. APK debug dari setiap push bisa diunduh di tab **Actions** → run terbaru →
+artefak `smartpantry-debug-apk`.
 
 Membangun ulang data referensi (Python 3.10+, hanya pustaka standar):
 

@@ -40,19 +40,46 @@ CatalogItem cat(
 // Nilai sama dengan app/assets/data/catalog.json
 final catalog = {
   for (final c in [
-    cat('kentang', unit: 'buah', market: 'kg', minBuy: 0.25, grams: 150, room: 21, fridge: 30),
-    cat('wortel', unit: 'buah', market: 'kg', minBuy: 0.25, grams: 100, room: 5, fridge: 14),
-    cat('daun_bawang', unit: 'batang', market: 'ikat', minBuy: 1, grams: 20, room: 2, fridge: 7),
+    cat('kentang',
+        unit: 'buah',
+        market: 'kg',
+        minBuy: 0.25,
+        grams: 150,
+        room: 21,
+        fridge: 30),
+    cat('wortel',
+        unit: 'buah',
+        market: 'kg',
+        minBuy: 0.25,
+        grams: 100,
+        room: 5,
+        fridge: 14),
+    cat('daun_bawang',
+        unit: 'batang',
+        market: 'ikat',
+        minBuy: 1,
+        grams: 20,
+        room: 2,
+        fridge: 7),
     cat('bawang_merah', unit: 'siung', market: 'kg', minBuy: 0.25, grams: 8),
     cat('tomat', unit: 'buah', market: 'kg', minBuy: 0.25, grams: 100),
-    cat('garam', unit: 'sdt', market: 'bungkus', minBuy: 1, grams: 5, staple: true),
-    cat('minyak_goreng', unit: 'sdm', market: 'liter', minBuy: 1, grams: 13, staple: true),
-    cat('bayam', unit: 'ikat', market: 'ikat', minBuy: 1, grams: 250, room: 1, fridge: 3),
+    cat('garam',
+        unit: 'sdt', market: 'bungkus', minBuy: 1, grams: 5, staple: true),
+    cat('minyak_goreng',
+        unit: 'sdm', market: 'liter', minBuy: 1, grams: 13, staple: true),
+    cat('bayam',
+        unit: 'ikat',
+        market: 'ikat',
+        minBuy: 1,
+        grams: 250,
+        room: 1,
+        fridge: 3),
   ])
     c.id: c,
 };
 
-RecipeIngredient ing(String id, double qty, String unit, {bool optional = false}) =>
+RecipeIngredient ing(String id, double qty, String unit,
+        {bool optional = false}) =>
     RecipeIngredient(catalogId: id, qty: qty, unit: unit, optional: optional);
 
 /// Sayur Sop dari mockup layar 5 / Bagian 6.5 (3 porsi).
@@ -73,7 +100,8 @@ final sayurSop = Recipe(
   emb: const [],
 );
 
-PriceEntry price(int p, String unit) => PriceEntry(unit: unit, price: p, source: 'Info Pangan Jakarta', date: '2026-11-18');
+PriceEntry price(int p, String unit) => PriceEntry(
+    unit: unit, price: p, source: 'Info Pangan Jakarta', date: '2026-11-18');
 
 final prices = {
   'kentang': price(18000, 'kg'),
@@ -83,7 +111,9 @@ final prices = {
 
 final now = DateTime(2026, 12, 7, 10);
 
-StockRow row(int id, String catalogId, double qty, String unit, {int days = 5, int? notifId}) => StockRow(
+StockRow row(int id, String catalogId, double qty, String unit,
+        {int days = 5, int? notifId}) =>
+    StockRow(
       id: id,
       catalogId: catalogId,
       name: catalog[catalogId]?.name ?? catalogId,
@@ -99,16 +129,20 @@ void main() {
   group('konversi satuan', () {
     test('satuan hitung → satuan pasar lewat gramsPerUnit', () {
       expect(convertQty(2, 'buah', 'kg', prof('kentang')), closeTo(0.3, 1e-9));
-      expect(convertQty(3, 'siung', 'gram', prof('bawang_merah')), closeTo(24, 1e-9));
-      expect(convertQty(0.5, 'kg', 'buah', prof('kentang')), closeTo(3.3333, 1e-3));
+      expect(convertQty(3, 'siung', 'gram', prof('bawang_merah')),
+          closeTo(24, 1e-9));
+      expect(convertQty(0.5, 'kg', 'buah', prof('kentang')),
+          closeTo(3.3333, 1e-3));
       expect(convertQty(2, 'ikat', 'ikat', prof('bayam')), 2);
     });
 
     test('berat & volume (sendok takar)', () {
       expect(convertQty(250, 'gr', 'kg', prof('kentang')), closeTo(0.25, 1e-9));
       expect(convertQty(1, 'sdm', 'sdt', prof('garam')), closeTo(3, 1e-9));
-      expect(convertQty(2, 'sdm', 'liter', prof('minyak_goreng')), closeTo(0.03, 1e-9));
-      expect(convertQty(1, 'sdm', 'gram', prof('garam')), closeTo(15, 1e-9)); // 3 sdt × 5 g
+      expect(convertQty(2, 'sdm', 'liter', prof('minyak_goreng')),
+          closeTo(0.03, 1e-9));
+      expect(convertQty(1, 'sdm', 'gram', prof('garam')),
+          closeTo(15, 1e-9)); // 3 sdt × 5 g
     });
 
     test('tidak bisa dikonversi → null, bukan nol', () {
@@ -118,12 +152,23 @@ void main() {
       expect(convertQty(2, 'buah', 'kg', unknown), isNull);
     });
 
-    test('kebutuhan pasar: perkiraan minBuy + catatan bila tidak bisa dikonversi', () {
-      final ok = toMarketNeed(qty: 2, unit: 'buah', marketUnit: 'kg', minBuy: 0.25, profile: prof('kentang'));
+    test(
+        'kebutuhan pasar: perkiraan minBuy + catatan bila tidak bisa dikonversi',
+        () {
+      final ok = toMarketNeed(
+          qty: 2,
+          unit: 'buah',
+          marketUnit: 'kg',
+          minBuy: 0.25,
+          profile: prof('kentang'));
       expect(ok.exact, isTrue);
       expect(ok.qty, closeTo(0.3, 1e-9));
-      final approx =
-          toMarketNeed(qty: 2, unit: 'batang', marketUnit: 'ikat', minBuy: 1, profile: prof('daun_bawang'));
+      final approx = toMarketNeed(
+          qty: 2,
+          unit: 'batang',
+          marketUnit: 'ikat',
+          minBuy: 1,
+          profile: prof('daun_bawang'));
       expect(approx.exact, isFalse);
       expect(approx.qty, 1);
       expect(approx.note, contains('2 batang'));
@@ -139,15 +184,27 @@ void main() {
 
   group('kekurangan resep → daftar belanja (Bagian 6.5)', () {
     test('contoh Sayur Sop: total Rp14.500', () {
-      final plan = planRecipe(recipe: sayurSop, portions: 3, catalog: catalog, stock: const [], now: now);
+      final plan = planRecipe(
+          recipe: sayurSop,
+          portions: 3,
+          catalog: catalog,
+          stock: const [],
+          now: now);
       expect(plan.canCook, isFalse);
-      final lines = shortageLines(recipe: sayurSop, plan: plan, catalog: catalog, myPrices: const {}, prices: prices);
+      final lines = shortageLines(
+          recipe: sayurSop,
+          plan: plan,
+          catalog: catalog,
+          myPrices: const {},
+          prices: prices);
       // bumbu dasar (garam) dan bahan opsional (tomat) tidak masuk
-      expect(lines.map((l) => l.catalogId), ['kentang', 'wortel', 'daun_bawang']);
+      expect(
+          lines.map((l) => l.catalogId), ['kentang', 'wortel', 'daun_bawang']);
       expect(lines.map((l) => l.buyQty), [0.5, 0.25, 1]);
       expect(lines.map((l) => l.subtotal), [9000, 3500, 2000]);
       expect(lines[2].exact, isFalse);
-      final est = estimateTotal(lines.map((l) => (unitPrice: l.unitPrice, subtotal: l.subtotal ?? 0)));
+      final est = estimateTotal(lines
+          .map((l) => (unitPrice: l.unitPrice, subtotal: l.subtotal ?? 0)));
       expect(est.total, 14500);
       expect(est.missing, 0);
       expect(costOf(lines).total, 14500);
@@ -156,8 +213,17 @@ void main() {
     test('stok sebagian mengurangi kekurangan', () {
       // ada 1 kentang (150 g) → kurang 150 g → beli 0,25 kg = Rp4.500
       final plan = planRecipe(
-          recipe: sayurSop, portions: 3, catalog: catalog, stock: [row(1, 'kentang', 1, 'buah')], now: now);
-      final lines = shortageLines(recipe: sayurSop, plan: plan, catalog: catalog, myPrices: const {}, prices: prices);
+          recipe: sayurSop,
+          portions: 3,
+          catalog: catalog,
+          stock: [row(1, 'kentang', 1, 'buah')],
+          now: now);
+      final lines = shortageLines(
+          recipe: sayurSop,
+          plan: plan,
+          catalog: catalog,
+          myPrices: const {},
+          prices: prices);
       final k = lines.firstWhere((l) => l.catalogId == 'kentang');
       expect(k.needQty, closeTo(0.15, 1e-9));
       expect(k.buyQty, 0.25);
@@ -166,33 +232,59 @@ void main() {
 
     test('harga tidak ada → isi harga saya, tidak dihitung nol', () {
       final noWortel = {...prices}..remove('wortel');
-      final plan = planRecipe(recipe: sayurSop, portions: 3, catalog: catalog, stock: const [], now: now);
-      final lines = shortageLines(recipe: sayurSop, plan: plan, catalog: catalog, myPrices: const {}, prices: noWortel);
+      final plan = planRecipe(
+          recipe: sayurSop,
+          portions: 3,
+          catalog: catalog,
+          stock: const [],
+          now: now);
+      final lines = shortageLines(
+          recipe: sayurSop,
+          plan: plan,
+          catalog: catalog,
+          myPrices: const {},
+          prices: noWortel);
       final w = lines.firstWhere((l) => l.catalogId == 'wortel');
       expect(w.hasPrice, isFalse);
       expect(w.unitPrice, isNull);
       expect(w.subtotal, isNull);
       expect(w.buyQty, 0.25); // jumlah beli tetap dihitung
-      final est = estimateTotal(lines.map((l) => (unitPrice: l.unitPrice, subtotal: l.subtotal ?? 0)));
+      final est = estimateTotal(lines
+          .map((l) => (unitPrice: l.unitPrice, subtotal: l.subtotal ?? 0)));
       expect(est.total, 11000);
       expect(est.missing, 1);
       // harga 0 di prices.json juga dianggap tidak ada
-      expect(quotePrice(catalog['wortel']!, const {}, {'wortel': price(0, 'kg')}), isNull);
+      expect(
+          quotePrice(catalog['wortel']!, const {}, {'wortel': price(0, 'kg')}),
+          isNull);
     });
 
-    test('harga saya mengalahkan harga acuan; harga acuan satuan lain dikonversi', () {
+    test(
+        'harga saya mengalahkan harga acuan; harga acuan satuan lain dikonversi',
+        () {
       final mine = {'kentang': MyPrice(unitPrice: 20000, updatedAt: now)};
       final q = quotePrice(catalog['kentang']!, mine, prices)!;
       expect(q.isMine, isTrue);
       expect(q.unitPrice, 20000);
-      final perBuah = quotePrice(catalog['kentang']!, const {}, {'kentang': price(3000, 'buah')})!;
+      final perBuah = quotePrice(
+          catalog['kentang']!, const {}, {'kentang': price(3000, 'buah')})!;
       expect(perBuah.unitPrice, 20000); // 1 kg = 6,67 buah × Rp3.000
-      expect(quotePrice(catalog['daun_bawang']!, const {}, {'daun_bawang': price(500, 'batang')}), isNull);
+      expect(
+          quotePrice(catalog['daun_bawang']!, const {},
+              {'daun_bawang': price(500, 'batang')}),
+          isNull);
     });
 
-    test('item yang sama digabung, kebutuhan dijumlah lalu dibulatkan ulang', () {
-      final a = lineFor(item: catalog['kentang']!, needMarket: 0.3, price: quotePrice(catalog['kentang']!, const {}, prices));
-      final b = lineFor(item: catalog['kentang']!, needMarket: 0.15, price: quotePrice(catalog['kentang']!, const {}, prices));
+    test('item yang sama digabung, kebutuhan dijumlah lalu dibulatkan ulang',
+        () {
+      final a = lineFor(
+          item: catalog['kentang']!,
+          needMarket: 0.3,
+          price: quotePrice(catalog['kentang']!, const {}, prices));
+      final b = lineFor(
+          item: catalog['kentang']!,
+          needMarket: 0.15,
+          price: quotePrice(catalog['kentang']!, const {}, prices));
       expect(a.buyQty + b.buyQty, 0.75);
       final merged = mergeLines([a, b], catalog, const {}, prices);
       expect(merged, hasLength(1));
@@ -212,8 +304,14 @@ void main() {
         source: '',
         emb: const [],
       );
-      final plan = planRecipe(recipe: r, portions: 1, catalog: catalog, stock: const [], now: now);
-      final lines = shortageLines(recipe: r, plan: plan, catalog: catalog, myPrices: const {}, prices: prices);
+      final plan = planRecipe(
+          recipe: r, portions: 1, catalog: catalog, stock: const [], now: now);
+      final lines = shortageLines(
+          recipe: r,
+          plan: plan,
+          catalog: catalog,
+          myPrices: const {},
+          prices: prices);
       expect(lines, hasLength(1));
       expect(lines.single.needQty, closeTo(0.2, 1e-9));
       expect(lines.single.subtotal, 3500);
@@ -237,7 +335,12 @@ void main() {
         row(4, 'daun_bawang', 4, 'batang'),
         row(5, 'garam', 1, 'bungkus'),
       ];
-      final plan = planRecipe(recipe: sayurSop, portions: 3, catalog: catalog, stock: stock, now: now);
+      final plan = planRecipe(
+          recipe: sayurSop,
+          portions: 3,
+          catalog: catalog,
+          stock: stock,
+          now: now);
       expect(plan.canCook, isTrue);
       final byId = {for (final d in plan.deductions) d.pantryId: d};
       expect(byId[2]!.usedUp, isTrue); // 1 buah habis dulu
@@ -248,13 +351,31 @@ void main() {
       expect(byId[4]!.remaining, 2);
       // garam di stok "bungkus" tidak bisa dibandingkan dengan "sdt" → tidak dikurangi otomatis
       expect(byId.containsKey(5), isFalse);
-      expect(plan.needs.firstWhere((n) => n.catalogId == 'garam').uncomparable, isTrue);
+      expect(plan.needs.firstWhere((n) => n.catalogId == 'garam').uncomparable,
+          isTrue);
     });
 
     test('porsi mengubah kebutuhan; bahan wajib kurang → tidak bisa masak', () {
-      final stock = [row(1, 'kentang', 2, 'buah'), row(3, 'wortel', 2, 'buah'), row(4, 'daun_bawang', 2, 'batang')];
-      expect(planRecipe(recipe: sayurSop, portions: 3, catalog: catalog, stock: stock, now: now).canCook, isTrue);
-      final six = planRecipe(recipe: sayurSop, portions: 6, catalog: catalog, stock: stock, now: now);
+      final stock = [
+        row(1, 'kentang', 2, 'buah'),
+        row(3, 'wortel', 2, 'buah'),
+        row(4, 'daun_bawang', 2, 'batang')
+      ];
+      expect(
+          planRecipe(
+                  recipe: sayurSop,
+                  portions: 3,
+                  catalog: catalog,
+                  stock: stock,
+                  now: now)
+              .canCook,
+          isTrue);
+      final six = planRecipe(
+          recipe: sayurSop,
+          portions: 6,
+          catalog: catalog,
+          stock: stock,
+          now: now);
       expect(six.canCook, isFalse);
       final k = six.needs.firstWhere((n) => n.catalogId == 'kentang');
       expect(k.need, 4);
@@ -262,8 +383,17 @@ void main() {
     });
 
     test('stok lewat tanggal tidak dihitung', () {
-      final stock = [row(1, 'kentang', 5, 'buah', days: -1), row(3, 'wortel', 2, 'buah'), row(4, 'daun_bawang', 2, 'batang')];
-      final plan = planRecipe(recipe: sayurSop, portions: 3, catalog: catalog, stock: stock, now: now);
+      final stock = [
+        row(1, 'kentang', 5, 'buah', days: -1),
+        row(3, 'wortel', 2, 'buah'),
+        row(4, 'daun_bawang', 2, 'batang')
+      ];
+      final plan = planRecipe(
+          recipe: sayurSop,
+          portions: 3,
+          catalog: catalog,
+          stock: stock,
+          now: now);
       expect(plan.missingRequired.map((n) => n.catalogId), ['kentang']);
       expect(plan.deductions.any((d) => d.pantryId == 1), isFalse);
     });
@@ -278,7 +408,8 @@ void main() {
     });
     tearDown(() => db.close());
 
-    Future<int> addStock(String id, double qty, String unit, {int? notifId}) => db.addPantryItem(
+    Future<int> addStock(String id, double qty, String unit, {int? notifId}) =>
+        db.addPantryItem(
           PantryItemsCompanion.insert(
             catalogId: Value(id),
             name: catalog[id]!.name,
@@ -289,12 +420,21 @@ void main() {
           ),
         );
 
-    test('masak: stok berkurang, habis → used + pengingat batal, cook_logs tercatat', () async {
+    test(
+        'masak: stok berkurang, habis → used + pengingat batal, cook_logs tercatat',
+        () async {
       final k = await addStock('kentang', 2, 'buah', notifId: 77);
       final w = await addStock('wortel', 0.5, 'kg');
       await addStock('daun_bawang', 2, 'batang');
-      final stock = [for (final it in await db.select(db.pantryItems).get()) stockRowOf(it)];
-      final plan = planRecipe(recipe: sayurSop, portions: 3, catalog: catalog, stock: stock, now: now);
+      final stock = [
+        for (final it in await db.select(db.pantryItems).get()) stockRowOf(it)
+      ];
+      final plan = planRecipe(
+          recipe: sayurSop,
+          portions: 3,
+          catalog: catalog,
+          stock: stock,
+          now: now);
       final cancelled = <int>[];
       await CookingRepository(db).cook(
         recipeId: sayurSop.id,
@@ -302,7 +442,9 @@ void main() {
         cancelReminder: (id) async => cancelled.add(id),
         now: now,
       );
-      final rows = {for (final it in await db.select(db.pantryItems).get()) it.id: it};
+      final rows = {
+        for (final it in await db.select(db.pantryItems).get()) it.id: it
+      };
       expect(rows[k]!.status, 'used');
       expect(rows[w]!.status, 'active');
       expect(rows[w]!.qty, closeTo(0.3, 1e-9));
@@ -313,12 +455,25 @@ void main() {
       expect((jsonDecode(logs.single.usedJson) as List), hasLength(3));
     });
 
-    test('belanja: gabung, harga saya, selesai belanja → masuk Dapur', () async {
+    test('belanja: gabung, harga saya, selesai belanja → masuk Dapur',
+        () async {
       final repo = ShoppingRepository(db);
-      final plan = planRecipe(recipe: sayurSop, portions: 3, catalog: catalog, stock: const [], now: now);
-      final lines = shortageLines(recipe: sayurSop, plan: plan, catalog: catalog, myPrices: const {}, prices: prices);
-      await repo.addLines(lines, catalog: catalog, myPrices: const {}, prices: prices);
-      await repo.addLines(lines, catalog: catalog, myPrices: const {}, prices: prices);
+      final plan = planRecipe(
+          recipe: sayurSop,
+          portions: 3,
+          catalog: catalog,
+          stock: const [],
+          now: now);
+      final lines = shortageLines(
+          recipe: sayurSop,
+          plan: plan,
+          catalog: catalog,
+          myPrices: const {},
+          prices: prices);
+      await repo.addLines(lines,
+          catalog: catalog, myPrices: const {}, prices: prices);
+      await repo.addLines(lines,
+          catalog: catalog, myPrices: const {}, prices: prices);
       var items = await db.select(db.shoppingItems).get();
       expect(items, hasLength(3));
       final k = items.firstWhere((i) => i.catalogId == 'kentang');
@@ -333,7 +488,8 @@ void main() {
       expect(k2.priceSource, 'saya');
 
       await repo.setChecked(k2.id, true);
-      final n = await repo.finish(catalog: catalog, paid: {k2.id: 13500}, now: now);
+      final n =
+          await repo.finish(catalog: catalog, paid: {k2.id: 13500}, now: now);
       expect(n, 1);
       final left = await db.select(db.shoppingItems).get();
       expect(left.map((i) => i.catalogId), isNot(contains('kentang')));
@@ -343,7 +499,8 @@ void main() {
       expect(pantry.single.qty, 0.75);
       expect(pantry.single.unit, 'kg');
       expect(pantry.single.storage, 'kulkas');
-      expect(pantry.single.expiryDate, DateTime(2027, 1, 6)); // 7 Des + 30 hari kulkas
+      expect(pantry.single.expiryDate,
+          DateTime(2027, 1, 6)); // 7 Des + 30 hari kulkas
       final mine = await db.select(db.priceOverrides).get();
       expect(mine.single.unitPrice, 18000); // 13.500 / 0,75 kg
       expect(mine.single.origin, 'struk');

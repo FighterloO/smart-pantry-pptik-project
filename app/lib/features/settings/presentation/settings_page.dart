@@ -12,7 +12,9 @@ import '../../backup/backup_actions.dart';
 import '../../backup/backup_service.dart';
 import 'key_section.dart';
 
-String _fmtDate(DateTime? d) => d == null ? 'tanggal belum ada' : DateFormat('d MMM yyyy', 'id_ID').format(d);
+String _fmtDate(DateTime? d) => d == null
+    ? 'tanggal belum ada'
+    : DateFormat('d MMM yyyy', 'id_ID').format(d);
 
 /// Tab Atur (mockup layar 6): penyedia + key, model, pengingat, preferensi makanan,
 /// harga & cadangan, bantuan, catatan privasi.
@@ -54,13 +56,18 @@ class _Header extends StatelessWidget {
         padding: const EdgeInsets.only(top: 20, bottom: 8),
         child: Text(
           text,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+          style: Theme.of(context)
+              .textTheme
+              .titleSmall
+              ?.copyWith(color: Theme.of(context).colorScheme.primary),
         ),
       );
 }
 
 void _snack(BuildContext context, String msg) {
-  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
 }
 
 // ---------------------------------------------------------------- Model AI
@@ -68,7 +75,8 @@ void _snack(BuildContext context, String msg) {
 class _ModelSection extends ConsumerWidget {
   const _ModelSection();
 
-  Future<void> _pick(BuildContext context, WidgetRef ref, AiProvider p, ProviderModels defaults,
+  Future<void> _pick(BuildContext context, WidgetRef ref, AiProvider p,
+      ProviderModels defaults,
       {required bool primary, String? current}) async {
     final chosen = await showModalBottomSheet<String>(
       context: context,
@@ -78,7 +86,9 @@ class _ModelSection extends ConsumerWidget {
         title: primary ? 'Model utama ${p.label}' : 'Model cadangan ${p.label}',
         options: defaults.options,
         current: current,
-        defaultId: primary ? defaults.primary : (defaults.fallback.isEmpty ? null : defaults.fallback.first),
+        defaultId: primary
+            ? defaults.primary
+            : (defaults.fallback.isEmpty ? null : defaults.fallback.first),
       ),
     );
     if (chosen == null) return; // dibatalkan
@@ -91,15 +101,18 @@ class _ModelSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider).valueOrNull;
     final catalog = ref.watch(modelCatalogProvider).valueOrNull;
-    if (settings == null || catalog == null) return const LinearProgressIndicator();
+    if (settings == null || catalog == null) {
+      return const LinearProgressIndicator();
+    }
 
     final p = settings.provider;
     final defaults = catalog.of(p);
     final resolved = resolveModels(settings, catalog);
     final fallback = resolved.fallback.isEmpty ? null : resolved.fallback.first;
 
-    String sub(String? id, bool custom) =>
-        id == null ? 'Belum diatur · ketuk untuk memilih atau mengetik ID model' : (custom ? '$id · pilihan saya' : id);
+    String sub(String? id, bool custom) => id == null
+        ? 'Belum diatur · ketuk untuk memilih atau mengetik ID model'
+        : (custom ? '$id · pilihan saya' : id);
 
     return Column(
       children: [
@@ -107,9 +120,11 @@ class _ModelSection extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.auto_awesome_outlined),
           title: const Text('Utama'),
-          subtitle: Text(sub(resolved.primary, settings.primaryModel.containsKey(p))),
+          subtitle:
+              Text(sub(resolved.primary, settings.primaryModel.containsKey(p))),
           trailing: const Icon(Icons.arrow_drop_down),
-          onTap: () => _pick(context, ref, p, defaults, primary: true, current: settings.primaryModel[p]),
+          onTap: () => _pick(context, ref, p, defaults,
+              primary: true, current: settings.primaryModel[p]),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -117,7 +132,8 @@ class _ModelSection extends ConsumerWidget {
           title: const Text('Cadangan'),
           subtitle: Text(sub(fallback, settings.fallbackModel.containsKey(p))),
           trailing: const Icon(Icons.arrow_drop_down),
-          onTap: () => _pick(context, ref, p, defaults, primary: false, current: settings.fallbackModel[p]),
+          onTap: () => _pick(context, ref, p, defaults,
+              primary: false, current: settings.fallbackModel[p]),
         ),
         Align(
           alignment: Alignment.centerLeft,
@@ -134,7 +150,11 @@ class _ModelSection extends ConsumerWidget {
 
 /// Pilih model dari daftar, kembali ke bawaan (''), atau ketik ID model sendiri.
 class _ModelPicker extends StatefulWidget {
-  const _ModelPicker({required this.title, required this.options, required this.current, required this.defaultId});
+  const _ModelPicker(
+      {required this.title,
+      required this.options,
+      required this.current,
+      required this.defaultId});
 
   final String title;
   final List<String> options;
@@ -147,7 +167,9 @@ class _ModelPicker extends StatefulWidget {
 
 class _ModelPickerState extends State<_ModelPicker> {
   late final _custom = TextEditingController(
-    text: widget.current != null && !widget.options.contains(widget.current) ? widget.current : '',
+    text: widget.current != null && !widget.options.contains(widget.current)
+        ? widget.current
+        : '',
   );
 
   @override
@@ -160,17 +182,20 @@ class _ModelPickerState extends State<_ModelPicker> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(
+            16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
+              Text(widget.title,
+                  style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(widget.current == null ? Icons.check : Icons.restart_alt),
+                leading: Icon(
+                    widget.current == null ? Icons.check : Icons.restart_alt),
                 title: const Text('Pakai bawaan'),
                 subtitle: Text(widget.defaultId ?? 'Belum ada di daftar model'),
                 onTap: () => Navigator.pop(context, ''),
@@ -178,7 +203,9 @@ class _ModelPickerState extends State<_ModelPicker> {
               for (final id in widget.options)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(id == widget.current ? Icons.check : Icons.memory_outlined),
+                  leading: Icon(id == widget.current
+                      ? Icons.check
+                      : Icons.memory_outlined),
                   title: Text(id),
                   onTap: () => Navigator.pop(context, id),
                 ),
@@ -216,7 +243,8 @@ class _ModelPickerState extends State<_ModelPicker> {
 class _ReminderSection extends ConsumerWidget {
   const _ReminderSection();
 
-  Future<void> _pickHour(BuildContext context, WidgetRef ref, int current) async {
+  Future<void> _pickHour(
+      BuildContext context, WidgetRef ref, int current) async {
     final hour = await showDialog<int>(
       context: context,
       builder: (ctx) => SimpleDialog(
@@ -240,7 +268,9 @@ class _ReminderSection extends ConsumerWidget {
       ),
     );
     if (hour == null || hour == current) return;
-    await ref.read(settingsProvider.notifier).change((s) => s.copyWith(reminderHour: hour));
+    await ref
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(reminderHour: hour));
     try {
       final n = await rescheduleReminders(
         ref.read(databaseProvider),
@@ -248,9 +278,15 @@ class _ReminderSection extends ConsumerWidget {
         schedule: NotificationService.instance.scheduleExpiry,
         cancel: NotificationService.instance.cancel,
       );
-      if (context.mounted) _snack(context, 'Pengingat diubah ke ${hour.toString().padLeft(2, '0')}.00 ($n bahan).');
+      if (context.mounted) {
+        _snack(context,
+            'Pengingat diubah ke ${hour.toString().padLeft(2, '0')}.00 ($n bahan).');
+      }
     } catch (_) {
-      if (context.mounted) _snack(context, 'Jam disimpan. Pengingat lama belum bisa dijadwalkan ulang.');
+      if (context.mounted) {
+        _snack(context,
+            'Jam disimpan. Pengingat lama belum bisa dijadwalkan ulang.');
+      }
     }
   }
 
@@ -284,7 +320,9 @@ class _FoodPrefSection extends ConsumerWidget {
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.no_food_outlined),
       title: const Text('Bahan yang tidak dipakai di resep'),
-      subtitle: Text(names.isEmpty ? 'Tidak ada (alergi, pantangan, tidak suka)' : names.join(', ')),
+      subtitle: Text(names.isEmpty
+          ? 'Tidak ada (alergi, pantangan, tidak suka)'
+          : names.join(', ')),
       trailing: const Icon(Icons.chevron_right),
       onTap: ref0 == null
           ? null
@@ -293,10 +331,14 @@ class _FoodPrefSection extends ConsumerWidget {
                 context: context,
                 isScrollControlled: true,
                 showDragHandle: true,
-                builder: (_) => _HiddenPicker(catalog: ref0.catalog.values.toList(), selected: s.hiddenIngredients),
+                builder: (_) => _HiddenPicker(
+                    catalog: ref0.catalog.values.toList(),
+                    selected: s.hiddenIngredients),
               );
               if (next == null) return;
-              await ref.read(settingsProvider.notifier).change((x) => x.copyWith(hiddenIngredients: next));
+              await ref
+                  .read(settingsProvider.notifier)
+                  .change((x) => x.copyWith(hiddenIngredients: next));
             },
     );
   }
@@ -320,7 +362,10 @@ class _HiddenPickerState extends State<_HiddenPicker> {
   Widget build(BuildContext context) {
     final q = _q.toLowerCase();
     final items = widget.catalog
-        .where((c) => q.isEmpty || c.name.toLowerCase().contains(q) || c.synonyms.any((s) => s.toLowerCase().contains(q)))
+        .where((c) =>
+            q.isEmpty ||
+            c.name.toLowerCase().contains(q) ||
+            c.synonyms.any((s) => s.toLowerCase().contains(q)))
         .toList()
       ..sort((a, b) => a.name.compareTo(b.name));
     return SafeArea(
@@ -331,7 +376,8 @@ class _HiddenPickerState extends State<_HiddenPicker> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Cari bahan'),
+                decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.search), hintText: 'Cari bahan'),
                 onChanged: (v) => setState(() => _q = v.trim()),
               ),
             ),
@@ -345,7 +391,8 @@ class _HiddenPickerState extends State<_HiddenPicker> {
                             value: _sel.contains(c.id),
                             title: Text(c.name),
                             subtitle: Text(c.category),
-                            onChanged: (v) => setState(() => v == true ? _sel.add(c.id) : _sel.remove(c.id)),
+                            onChanged: (v) => setState(() =>
+                                v == true ? _sel.add(c.id) : _sel.remove(c.id)),
                           ),
                       ],
                     ),
@@ -356,7 +403,9 @@ class _HiddenPickerState extends State<_HiddenPicker> {
                 children: [
                   Text('${_sel.length} disembunyikan'),
                   const Spacer(),
-                  FilledButton(onPressed: () => Navigator.pop(context, _sel), child: const Text('Simpan')),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(context, _sel),
+                      child: const Text('Simpan')),
                 ],
               ),
             ),
@@ -404,17 +453,24 @@ class _DataSectionState extends ConsumerState<_DataSection> {
   Widget _updateButton(RemoteFile f) => _busy.contains(f)
       ? const Padding(
           padding: EdgeInsets.all(12),
-          child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          child: SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2)),
         )
       : TextButton(onPressed: () => _update(f), child: const Text('Perbarui'));
 
   @override
   Widget build(BuildContext context) {
-    final prices = ref.watch(referenceSourceProvider(RemoteFile.prices)).valueOrNull;
-    final models = ref.watch(referenceSourceProvider(RemoteFile.models)).valueOrNull;
+    final prices =
+        ref.watch(referenceSourceProvider(RemoteFile.prices)).valueOrNull;
+    final models =
+        ref.watch(referenceSourceProvider(RemoteFile.models)).valueOrNull;
     final region = prices?.json['region'] as String? ?? 'DKI Jakarta';
-    final priceCount = (prices?.json['items'] as Map<String, dynamic>?)?.length ?? 0;
-    String origin(ReferenceSource? s) => s == null ? '' : (s.downloaded ? 'unduhan' : 'bawaan');
+    final priceCount =
+        (prices?.json['items'] as Map<String, dynamic>?)?.length ?? 0;
+    String origin(ReferenceSource? s) =>
+        s == null ? '' : (s.downloaded ? 'unduhan' : 'bawaan');
 
     return Column(
       children: [
@@ -422,7 +478,8 @@ class _DataSectionState extends ConsumerState<_DataSection> {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.sell_outlined),
           title: Text('Harga acuan $region'),
-          subtitle: Text('$priceCount bahan · ${origin(prices)} per ${_fmtDate(prices?.date)}'),
+          subtitle: Text(
+              '$priceCount bahan · ${origin(prices)} per ${_fmtDate(prices?.date)}'),
           trailing: _updateButton(RemoteFile.prices),
         ),
         ListTile(
@@ -437,14 +494,16 @@ class _DataSectionState extends ConsumerState<_DataSection> {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.upload_file_outlined),
           title: const Text('Ekspor cadangan'),
-          subtitle: const Text('Satu file JSON berisi semua data dapur (tanpa API key)'),
+          subtitle: const Text(
+              'Satu file JSON berisi semua data dapur (tanpa API key)'),
           onTap: () => exportBackup(context, ref),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.settings_backup_restore),
           title: const Text('Pulihkan dari file'),
-          subtitle: const Text('Menimpa data di HP ini dengan isi file cadangan'),
+          subtitle:
+              const Text('Menimpa data di HP ini dengan isi file cadangan'),
           onTap: () => importBackup(context, ref),
         ),
         // TODO(P3): cadangan ke Google Drive appDataFolder (Google Sign-In hanya saat tombol ditekan).
@@ -467,7 +526,8 @@ class _HelpSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = ref.watch(settingsProvider).valueOrNull?.provider ?? AiProvider.openRouter;
+    final provider = ref.watch(settingsProvider).valueOrNull?.provider ??
+        AiProvider.openRouter;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

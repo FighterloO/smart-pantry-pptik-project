@@ -18,7 +18,8 @@ enum KeyStatus {
 class KeyStore {
   KeyStore([FlutterSecureStorage? storage])
       : _s = storage ??
-            const FlutterSecureStorage(aOptions: AndroidOptions(encryptedSharedPreferences: true));
+            const FlutterSecureStorage(
+                aOptions: AndroidOptions(encryptedSharedPreferences: true));
 
   final FlutterSecureStorage _s;
 
@@ -27,17 +28,21 @@ class KeyStore {
 
   Future<String?> read(AiProvider p) => _s.read(key: _k(p));
 
-  Future<void> save(AiProvider p, String key, {KeyStatus status = KeyStatus.unverified}) async {
+  Future<void> save(AiProvider p, String key,
+      {KeyStatus status = KeyStatus.unverified}) async {
     await _s.write(key: _k(p), value: key.trim());
     await _s.write(key: _status(p), value: status.name);
   }
 
-  Future<void> setStatus(AiProvider p, KeyStatus status) => _s.write(key: _status(p), value: status.name);
+  Future<void> setStatus(AiProvider p, KeyStatus status) =>
+      _s.write(key: _status(p), value: status.name);
 
   Future<KeyStatus?> readStatus(AiProvider p) async {
     if (await read(p) == null) return null;
     final raw = await _s.read(key: _status(p));
-    return raw == KeyStatus.verified.name ? KeyStatus.verified : KeyStatus.unverified;
+    return raw == KeyStatus.verified.name
+        ? KeyStatus.verified
+        : KeyStatus.unverified;
   }
 
   Future<void> delete(AiProvider p) async {
@@ -73,15 +78,19 @@ extension KeyCheckMessage on KeyCheck {
   /// Pesan untuk pengguna. Tidak pernah memuat key.
   String message(AiProvider p) => switch (this) {
         KeyCheck.valid => 'Terverifikasi',
-        KeyCheck.invalid => 'Kunci tidak valid, salin ulang dari halaman key ${p.label}.',
-        KeyCheck.offline => 'Tidak ada koneksi. Key disimpan, belum diverifikasi.',
-        KeyCheck.unknown => 'Layanan ${p.label} sedang bermasalah. Key disimpan, belum diverifikasi.',
+        KeyCheck.invalid =>
+          'Kunci tidak valid, salin ulang dari halaman key ${p.label}.',
+        KeyCheck.offline =>
+          'Tidak ada koneksi. Key disimpan, belum diverifikasi.',
+        KeyCheck.unknown =>
+          'Layanan ${p.label} sedang bermasalah. Key disimpan, belum diverifikasi.',
       };
 
   /// Boleh disimpan? Hanya key yang jelas ditolak yang tidak disimpan.
   bool get canSave => this != KeyCheck.invalid;
 
-  KeyStatus get status => this == KeyCheck.valid ? KeyStatus.verified : KeyStatus.unverified;
+  KeyStatus get status =>
+      this == KeyCheck.valid ? KeyStatus.verified : KeyStatus.unverified;
 }
 
 /// Panggilan ringan untuk memastikan key benar sebelum disimpan (Planning 6.x "Validasi key"):
@@ -149,9 +158,12 @@ class KeyInfo {
   final KeyStatus status;
 }
 
-final keyInfoProvider = FutureProvider.family<KeyInfo?, AiProvider>((ref, p) async {
+final keyInfoProvider =
+    FutureProvider.family<KeyInfo?, AiProvider>((ref, p) async {
   final store = ref.watch(keyStoreProvider);
   final key = await store.read(p);
   if (key == null || key.isEmpty) return null;
-  return KeyInfo(masked: KeyStore.mask(key), status: await store.readStatus(p) ?? KeyStatus.unverified);
+  return KeyInfo(
+      masked: KeyStore.mask(key),
+      status: await store.readStatus(p) ?? KeyStatus.unverified);
 });

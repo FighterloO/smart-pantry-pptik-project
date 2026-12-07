@@ -30,14 +30,17 @@ List<String> _guideSteps(AiProvider p) => switch (p) {
     };
 
 Future<void> openKeyPage(BuildContext context, AiProvider p) async {
-  final ok = await launchUrl(Uri.parse(keyPageUrl(p)), mode: LaunchMode.externalApplication);
+  final ok = await launchUrl(Uri.parse(keyPageUrl(p)),
+      mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Buka ${keyPageUrl(p)} di browser.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Buka ${keyPageUrl(p)} di browser.')));
   }
 }
 
 /// Panduan singkat membuat API key gratis.
-Future<void> showKeyGuide(BuildContext context, AiProvider p) => showModalBottomSheet<void>(
+Future<void> showKeyGuide(BuildContext context, AiProvider p) =>
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -48,7 +51,8 @@ Future<void> showKeyGuide(BuildContext context, AiProvider p) => showModalBottom
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Cara membuat API key ${p.label} (gratis)', style: Theme.of(ctx).textTheme.titleMedium),
+              Text('Cara membuat API key ${p.label} (gratis)',
+                  style: Theme.of(ctx).textTheme.titleMedium),
               const SizedBox(height: 12),
               for (final (i, s) in _guideSteps(p).indexed)
                 Padding(
@@ -56,7 +60,10 @@ Future<void> showKeyGuide(BuildContext context, AiProvider p) => showModalBottom
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CircleAvatar(radius: 11, child: Text('${i + 1}', style: const TextStyle(fontSize: 12))),
+                      CircleAvatar(
+                          radius: 11,
+                          child: Text('${i + 1}',
+                              style: const TextStyle(fontSize: 12))),
                       const SizedBox(width: 10),
                       Expanded(child: Text(s)),
                     ],
@@ -95,7 +102,9 @@ class _KeySectionState extends ConsumerState<KeySection> {
   }
 
   void _snack(String msg) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   Future<void> _setProvider(AiProvider p) async {
@@ -104,7 +113,9 @@ class _KeySectionState extends ConsumerState<KeySection> {
       _error = null;
       _keyCtrl.clear();
     });
-    await ref.read(settingsProvider.notifier).change((s) => s.copyWith(provider: p));
+    await ref
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(provider: p));
   }
 
   Future<void> _save(AiProvider p) async {
@@ -122,7 +133,9 @@ class _KeySectionState extends ConsumerState<KeySection> {
       ref.invalidate(keyInfoProvider(p));
       _keyCtrl.clear();
       if (mounted) setState(() => _editing = false);
-      _snack(result == KeyCheck.valid ? 'Key ${p.label} terverifikasi dan disimpan.' : result.message(p));
+      _snack(result == KeyCheck.valid
+          ? 'Key ${p.label} terverifikasi dan disimpan.'
+          : result.message(p));
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -144,10 +157,15 @@ class _KeySectionState extends ConsumerState<KeySection> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Hapus key ${p.label}?'),
-        content: const Text('Key dihapus dari HP ini. Scan dengan AI tidak bisa dipakai sampai key baru disimpan.'),
+        content: const Text(
+            'Key dihapus dari HP ini. Scan dengan AI tidak bisa dipakai sampai key baru disimpan.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Hapus')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Batal')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Hapus')),
         ],
       ),
     );
@@ -159,7 +177,8 @@ class _KeySectionState extends ConsumerState<KeySection> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = ref.watch(settingsProvider).valueOrNull?.provider ?? AiProvider.openRouter;
+    final provider = ref.watch(settingsProvider).valueOrNull?.provider ??
+        AiProvider.openRouter;
     final info = ref.watch(keyInfoProvider(provider));
     final saved = info.valueOrNull;
     final scheme = Theme.of(context).colorScheme;
@@ -168,7 +187,10 @@ class _KeySectionState extends ConsumerState<KeySection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SegmentedButton<AiProvider>(
-          segments: [for (final p in AiProvider.values) ButtonSegment(value: p, label: Text(p.label))],
+          segments: [
+            for (final p in AiProvider.values)
+              ButtonSegment(value: p, label: Text(p.label))
+          ],
           selected: {provider},
           onSelectionChanged: _busy ? null : (s) => _setProvider(s.first),
         ),
@@ -183,14 +205,20 @@ class _KeySectionState extends ConsumerState<KeySection> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(saved.masked, style: const TextStyle(fontFamily: 'monospace', fontSize: 15)),
+                  Text(saved.masked,
+                      style: const TextStyle(
+                          fontFamily: 'monospace', fontSize: 15)),
                   const SizedBox(height: 4),
                   Row(
                     children: [
                       Icon(
-                        saved.status == KeyStatus.verified ? Icons.verified_outlined : Icons.help_outline,
+                        saved.status == KeyStatus.verified
+                            ? Icons.verified_outlined
+                            : Icons.help_outline,
                         size: 16,
-                        color: saved.status == KeyStatus.verified ? scheme.primary : scheme.tertiary,
+                        color: saved.status == KeyStatus.verified
+                            ? scheme.primary
+                            : scheme.tertiary,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -212,7 +240,9 @@ class _KeySectionState extends ConsumerState<KeySection> {
                           child: const Text('Verifikasi'),
                         ),
                       TextButton(
-                        onPressed: _busy ? null : () => setState(() => _editing = true),
+                        onPressed: _busy
+                            ? null
+                            : () => setState(() => _editing = true),
                         child: const Text('Ganti'),
                       ),
                       TextButton(
@@ -234,7 +264,9 @@ class _KeySectionState extends ConsumerState<KeySection> {
             enabled: !_busy,
             onSubmitted: (_) => _save(provider),
             decoration: InputDecoration(
-              labelText: saved == null ? 'Tempel API key ${provider.label}' : 'API key baru',
+              labelText: saved == null
+                  ? 'Tempel API key ${provider.label}'
+                  : 'API key baru',
               errorText: _error,
               errorMaxLines: 3,
             ),
@@ -257,7 +289,10 @@ class _KeySectionState extends ConsumerState<KeySection> {
               FilledButton(
                 onPressed: _busy ? null : () => _save(provider),
                 child: _busy
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
                     : const Text('Simpan key'),
               ),
             ],

@@ -19,10 +19,12 @@ typedef ExpiryScheduler = Future<bool> Function({
 });
 
 /// Penjadwal pengingat H-2 (diganti fake di test).
-final expirySchedulerProvider = Provider<ExpiryScheduler>((ref) => NotificationService.instance.scheduleExpiry);
+final expirySchedulerProvider = Provider<ExpiryScheduler>(
+    (ref) => NotificationService.instance.scheduleExpiry);
 
 /// Merakit [ScanPipeline] dengan key, model, dan kuota terbaru setiap kali scan dimulai.
-final scanPipelineBuilderProvider = Provider<Future<ScanPipeline> Function()>((ref) {
+final scanPipelineBuilderProvider =
+    Provider<Future<ScanPipeline> Function()>((ref) {
   return () async {
     final refData = await ref.read(referenceDataProvider.future);
     final prefs = await ref.read(scanPrefsProvider.future);
@@ -35,7 +37,8 @@ final scanPipelineBuilderProvider = Provider<Future<ScanPipeline> Function()>((r
       catalog: refData.catalog,
       yoloLabels: labels,
       credentials: creds,
-      models: cfg.choiceFor(provider, override: prefs.getString(ScanPrefs.model(provider))),
+      models: cfg.choiceFor(provider,
+          override: prefs.getString(ScanPrefs.model(provider))),
       aiFactory: ref.read(aiClientFactoryProvider),
       quota: QuotaCounter(prefs, limit: cfg.dailyLimitFor(provider)),
       cache: ScanCacheStore(ref.read(databaseProvider)),
@@ -101,12 +104,16 @@ class ScanController extends AutoDisposeNotifier<ScanState> {
       final r = await pipeline.run(photo);
       state = state.copyWith(busy: false, result: r, lines: r.lines);
     } catch (e) {
-      state = state.copyWith(busy: false, error: 'Foto gagal diproses ($e). Coba foto ulang atau tambah manual.');
+      state = state.copyWith(
+          busy: false,
+          error:
+              'Foto gagal diproses ($e). Coba foto ulang atau tambah manual.');
     }
   }
 
   void _update(String key, ScanLine Function(ScanLine) f) {
-    state = state.copyWith(lines: [for (final l in state.lines) l.key == key ? f(l) : l]);
+    state = state.copyWith(
+        lines: [for (final l in state.lines) l.key == key ? f(l) : l]);
   }
 
   void changeQty(String key, double delta) => _update(key, (l) {
@@ -114,13 +121,16 @@ class ScanController extends AutoDisposeNotifier<ScanState> {
         return l.copyWith(qty: q < 1 ? 1 : q);
       });
 
-  void setQty(String key, double qty) => _update(key, (l) => l.copyWith(qty: qty));
+  void setQty(String key, double qty) =>
+      _update(key, (l) => l.copyWith(qty: qty));
 
-  void setExpiry(String key, DateTime expiry) => _update(key, (l) => l.copyWith(expiry: expiry));
+  void setExpiry(String key, DateTime expiry) =>
+      _update(key, (l) => l.copyWith(expiry: expiry));
 
   /// "Abaikan" / hapus baris.
   void remove(String key) {
-    state = state.copyWith(lines: state.lines.where((l) => l.key != key).toList());
+    state =
+        state.copyWith(lines: state.lines.where((l) => l.key != key).toList());
   }
 
   /// "Bukan ini? Ganti" atau memilih katalog untuk baris "Tidak dikenal".
@@ -141,12 +151,16 @@ class ScanController extends AutoDisposeNotifier<ScanState> {
     final existing = lines.indexWhere((l) => l.key == repl.key && l.key != key);
     if (existing >= 0) {
       final e = lines[existing];
-      lines[existing] = e.copyWith(qty: e.qty + old.qty, marks: [...e.marks, ...old.marks]);
+      lines[existing] =
+          e.copyWith(qty: e.qty + old.qty, marks: [...e.marks, ...old.marks]);
       lines.removeAt(idx);
     } else {
       lines[idx] = repl;
     }
-    state = state.copyWith(lines: [...lines.where((l) => l.known), ...lines.where((l) => !l.known)]);
+    state = state.copyWith(lines: [
+      ...lines.where((l) => l.known),
+      ...lines.where((l) => !l.known)
+    ]);
   }
 
   /// "+ Tambah bahan lain secara manual".
@@ -156,7 +170,8 @@ class ScanController extends AutoDisposeNotifier<ScanState> {
       changeQty(key, 1);
       return;
     }
-    final line = ScanLine.fromCatalog(c, qty: 1, confidence: 1, now: DateTime.now());
+    final line =
+        ScanLine.fromCatalog(c, qty: 1, confidence: 1, now: DateTime.now());
     state = state.copyWith(lines: [
       ...state.lines.where((l) => l.known),
       line,

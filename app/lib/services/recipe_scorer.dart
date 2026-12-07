@@ -21,7 +21,10 @@ class ScoredRecipe {
 }
 
 class ScoreInput {
-  const ScoreInput({required this.recipeId, required this.requiredIds, required this.recipeEmb});
+  const ScoreInput(
+      {required this.recipeId,
+      required this.requiredIds,
+      required this.recipeEmb});
 
   final String recipeId;
 
@@ -43,7 +46,8 @@ double cosine(List<double> a, List<double> b) {
 }
 
 /// Rata-rata embedding bahan di dapur, diberi bobot urgensi.
-List<double> pantryVector(Map<String, double> urgencyById, Map<String, List<double>> embById) {
+List<double> pantryVector(
+    Map<String, double> urgencyById, Map<String, List<double>> embById) {
   List<double>? acc;
   var total = 0.0;
   urgencyById.forEach((id, u) {
@@ -68,26 +72,36 @@ class Neighbor {
 
 /// "Resep serupa": k tetangga terdekat dari vektor resep [id] (exact k-NN, cosine similarity).
 /// Semua vektor sudah dibundel di APK, jadi tidak ada panggilan API.
-List<Neighbor> similarRecipes(String id, Map<String, List<double>> embById, {int k = 3}) {
+List<Neighbor> similarRecipes(String id, Map<String, List<double>> embById,
+    {int k = 3}) {
   final target = embById[id];
   if (target == null || target.isEmpty) return const [];
   final all = <Neighbor>[
     for (final e in embById.entries)
-      if (e.key != id && e.value.length == target.length) Neighbor(e.key, cosine(target, e.value)),
+      if (e.key != id && e.value.length == target.length)
+        Neighbor(e.key, cosine(target, e.value)),
   ]..sort((a, b) => b.similarity.compareTo(a.similarity));
   return all.take(k).toList();
 }
 
 /// [urgencyById]: u(d) untuk setiap bahan aktif di dapur (bahan lewat tanggal = 0 / tidak dimasukkan).
-ScoredRecipe scoreRecipe(ScoreInput r, Map<String, double> urgencyById, List<double> pantryVec) {
+ScoredRecipe scoreRecipe(
+    ScoreInput r, Map<String, double> urgencyById, List<double> pantryVec) {
   final req = r.requiredIds;
   if (req.isEmpty) {
-    return ScoredRecipe(recipeId: r.recipeId, score: 0, coverage: 0, available: 0, required: 0, missing: const []);
+    return ScoredRecipe(
+        recipeId: r.recipeId,
+        score: 0,
+        coverage: 0,
+        available: 0,
+        required: 0,
+        missing: const []);
   }
   final have = req.where((id) => (urgencyById[id] ?? 0) > 0).toList();
   final missing = req.where((id) => !have.contains(id)).toList();
   final coverage = have.length / req.length;
-  final urgency = have.fold<double>(0, (s, id) => s + urgencyById[id]!) / req.length;
+  final urgency =
+      have.fold<double>(0, (s, id) => s + urgencyById[id]!) / req.length;
   final similarity = math.max(0.0, cosine(pantryVec, r.recipeEmb));
   final score = 0.5 * coverage + 0.3 * urgency + 0.2 * similarity;
   return ScoredRecipe(

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -24,7 +23,8 @@ class _FakeAdapter implements HttpClientAdapter {
   final requests = <RequestOptions>[];
 
   @override
-  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+  Future<ResponseBody> fetch(RequestOptions options,
+      Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     requests.add(options);
     return handler(options);
   }
@@ -33,10 +33,13 @@ class _FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-Dio _dio(ResponseBody Function(RequestOptions o) handler) => Dio()..httpClientAdapter = _FakeAdapter(handler);
+Dio _dio(ResponseBody Function(RequestOptions o) handler) =>
+    Dio()..httpClientAdapter = _FakeAdapter(handler);
 
 ResponseBody _text(String body, int status) =>
-    ResponseBody.fromString(body, status, headers: {Headers.contentTypeHeader: ['application/json']});
+    ResponseBody.fromString(body, status, headers: {
+      Headers.contentTypeHeader: ['application/json']
+    });
 
 class _MapBundle extends AssetBundle {
   _MapBundle(this.files);
@@ -62,14 +65,24 @@ String _prices(String built, {int tomat = 12000}) => jsonEncode({
       'region': 'DKI Jakarta',
       'built': built,
       'items': {
-        'tomat': {'unit': 'kg', 'price': tomat, 'source': 'Info Pangan Jakarta', 'date': built},
+        'tomat': {
+          'unit': 'kg',
+          'price': tomat,
+          'source': 'Info Pangan Jakarta',
+          'date': built
+        },
       },
     });
 
-String _models(String updated, {String primary = 'model/a:free'}) => jsonEncode({
+String _models(String updated, {String primary = 'model/a:free'}) =>
+    jsonEncode({
       'updated': updated,
       'providers': {
-        'openRouter': {'visionPrimary': primary, 'visionFallback': ['model/b:free', 'model/c:free'], 'dailyLimit': 50},
+        'openRouter': {
+          'visionPrimary': primary,
+          'visionFallback': ['model/b:free', 'model/c:free'],
+          'dailyLimit': 50
+        },
         'gemini': {'visionPrimary': 'gemini-x', 'visionFallback': <String>[]},
       },
     });
@@ -81,13 +94,21 @@ void main() {
   group('validasi bentuk JSON unduhan', () {
     test('prices.json valid (termasuk daftar kosong)', () {
       expect(validatePricesJson(jsonDecode(_prices('2026-12-01'))), isNull);
-      expect(validatePricesJson({'built': '2026-11-18', 'region': 'DKI Jakarta', 'items': <String, dynamic>{}}), isNull);
+      expect(
+          validatePricesJson({
+            'built': '2026-11-18',
+            'region': 'DKI Jakarta',
+            'items': <String, dynamic>{}
+          }),
+          isNull);
     });
 
     test('prices.json rusak ditolak', () {
       expect(validatePricesJson([1, 2]), isNotNull);
-      expect(validatePricesJson({'items': <String, dynamic>{}}), isNotNull); // tanpa tanggal
-      expect(validatePricesJson({'built': '2026-12-01'}), isNotNull); // tanpa items
+      expect(validatePricesJson({'items': <String, dynamic>{}}),
+          isNotNull); // tanpa tanggal
+      expect(validatePricesJson({'built': '2026-12-01'}),
+          isNotNull); // tanpa items
       expect(
         validatePricesJson({
           'built': '2026-12-01',
@@ -110,11 +131,19 @@ void main() {
 
     test('models.json valid & rusak', () {
       expect(validateModelsJson(jsonDecode(_models('2026-12-01'))), isNull);
-      expect(validateModelsJson(jsonDecode(File('assets/data/models.json').readAsStringSync())), isNull,
+      expect(
+          validateModelsJson(
+              jsonDecode(File('assets/data/models.json').readAsStringSync())),
+          isNull,
           reason: 'aset bawaan harus lolos validasi');
-      expect(validatePricesJson(jsonDecode(File('assets/data/prices.json').readAsStringSync())), isNull,
+      expect(
+          validatePricesJson(
+              jsonDecode(File('assets/data/prices.json').readAsStringSync())),
+          isNull,
           reason: 'aset bawaan harus lolos validasi');
-      expect(validateModelsJson({'updated': '', 'providers': <String, dynamic>{}}), isNotNull);
+      expect(
+          validateModelsJson({'updated': '', 'providers': <String, dynamic>{}}),
+          isNotNull);
       expect(
         validateModelsJson({
           'updated': '',
@@ -146,42 +175,65 @@ void main() {
     });
 
     test('unduhan lebih baru -> unduhan', () {
-      final s = chooseSource(f, bundled: _prices('2026-11-18'), downloaded: _prices('2026-12-01', tomat: 15000));
+      final s = chooseSource(f,
+          bundled: _prices('2026-11-18'),
+          downloaded: _prices('2026-12-01', tomat: 15000));
       expect(s.downloaded, isTrue);
       expect(s.date, DateTime(2026, 12, 1));
     });
 
     test('unduhan lebih lama dari aset (aplikasi baru diperbarui) -> aset', () {
-      final s = chooseSource(f, bundled: _prices('2026-12-05'), downloaded: _prices('2026-12-01'));
+      final s = chooseSource(f,
+          bundled: _prices('2026-12-05'), downloaded: _prices('2026-12-01'));
       expect(s.downloaded, isFalse);
     });
 
     test('unduhan rusak / tidak valid -> aset', () {
-      expect(chooseSource(f, bundled: _prices('2026-11-18'), downloaded: '{rusak').downloaded, isFalse);
-      expect(chooseSource(f, bundled: _prices('2026-11-18'), downloaded: '{"built":"2027-01-01"}').downloaded, isFalse);
+      expect(
+          chooseSource(f, bundled: _prices('2026-11-18'), downloaded: '{rusak')
+              .downloaded,
+          isFalse);
+      expect(
+          chooseSource(f,
+                  bundled: _prices('2026-11-18'),
+                  downloaded: '{"built":"2027-01-01"}')
+              .downloaded,
+          isFalse);
     });
 
-    test('aset prices.json belum berisi harga ("built": "") -> unduhan dipakai', () {
-      final s = chooseSource(f, bundled: _prices(''), downloaded: _prices('2026-12-01'));
+    test('aset prices.json belum berisi harga ("built": "") -> unduhan dipakai',
+        () {
+      final s = chooseSource(f,
+          bundled: _prices(''), downloaded: _prices('2026-12-01'));
       expect(s.downloaded, isTrue);
       // Unduhan yang juga kosong tetap valid, dan tidak kalah dari aset kosong.
-      expect(chooseSource(f, bundled: _prices(''), downloaded: _prices('')).downloaded, isTrue);
+      expect(
+          chooseSource(f, bundled: _prices(''), downloaded: _prices(''))
+              .downloaded,
+          isTrue);
     });
 
     test('aset tanpa tanggal (models.json kosong) -> unduhan dipakai', () {
-      final s = chooseSource(RemoteFile.models, bundled: _models(''), downloaded: _models('2026-12-01', primary: 'baru'));
+      final s = chooseSource(RemoteFile.models,
+          bundled: _models(''),
+          downloaded: _models('2026-12-01', primary: 'baru'));
       expect(s.downloaded, isTrue);
-      expect(ModelCatalog.fromSource(s).of(AiProvider.openRouter).primary, 'baru');
+      expect(
+          ModelCatalog.fromSource(s).of(AiProvider.openRouter).primary, 'baru');
     });
 
-    test('ReferenceData.load memakai harga unduhan lewat OverlayAssetBundle', () async {
+    test('ReferenceData.load memakai harga unduhan lewat OverlayAssetBundle',
+        () async {
       final base = _MapBundle({
         'assets/data/catalog.json': '{"items":[]}',
         'assets/data/recipes.json': '{"items":[]}',
         'assets/data/prices.json': _prices('2026-11-18'),
       });
-      final src = chooseSource(f, bundled: _prices('2026-11-18'), downloaded: _prices('2026-12-01', tomat: 15000));
-      final data = await ReferenceData.load(OverlayAssetBundle(base, {f.assetKey: src.rawJson}));
+      final src = chooseSource(f,
+          bundled: _prices('2026-11-18'),
+          downloaded: _prices('2026-12-01', tomat: 15000));
+      final data = await ReferenceData.load(
+          OverlayAssetBundle(base, {f.assetKey: src.rawJson}));
       expect(data.prices['tomat']!.price, 15000);
       final asli = await ReferenceData.load(base);
       expect(asli.prices['tomat']!.price, 12000);
@@ -196,23 +248,29 @@ void main() {
     test('unduhan valid disimpan; unduhan tidak valid tidak menimpa', () async {
       var body = _prices('2026-12-01');
       var status = 200;
-      final service = RemoteDataService(dio: _dio((o) => _text(body, status)), baseDir: () async => dir);
+      final service = RemoteDataService(
+          dio: _dio((o) => _text(body, status)), baseDir: () async => dir);
 
       expect(await service.readDownloaded(RemoteFile.prices), isNull);
       expect(await service.update(RemoteFile.prices), DateTime(2026, 12, 1));
-      expect(await service.readDownloaded(RemoteFile.prices), _prices('2026-12-01'));
+      expect(await service.readDownloaded(RemoteFile.prices),
+          _prices('2026-12-01'));
 
       body = '{"built": 5}';
-      await expectLater(service.update(RemoteFile.prices), throwsA(isA<RemoteDataException>()));
+      await expectLater(service.update(RemoteFile.prices),
+          throwsA(isA<RemoteDataException>()));
       body = '<html>404</html>';
       status = 404;
-      await expectLater(service.update(RemoteFile.prices), throwsA(isA<RemoteDataException>()));
-      expect(await service.readDownloaded(RemoteFile.prices), _prices('2026-12-01'));
+      await expectLater(service.update(RemoteFile.prices),
+          throwsA(isA<RemoteDataException>()));
+      expect(await service.readDownloaded(RemoteFile.prices),
+          _prices('2026-12-01'));
     });
 
     test('mengunduh dari raw.githubusercontent.com cabang v1-stable', () async {
       final adapter = _FakeAdapter((o) => _text(_models('2026-12-01'), 200));
-      final service = RemoteDataService(dio: Dio()..httpClientAdapter = adapter, baseDir: () async => dir);
+      final service = RemoteDataService(
+          dio: Dio()..httpClientAdapter = adapter, baseDir: () async => dir);
       await service.update(RemoteFile.models);
       expect(
         adapter.requests.single.uri.toString(),
@@ -243,17 +301,20 @@ void main() {
 
     test('401/403/400 -> invalid, tidak boleh disimpan', () async {
       for (final code in [400, 401, 403]) {
-        final v = KeyValidator(dio: _dio((o) => _text('{"error":"bad"}', code)));
+        final v =
+            KeyValidator(dio: _dio((o) => _text('{"error":"bad"}', code)));
         final r = await v.check(AiProvider.openRouter, key);
         expect(r, KeyCheck.invalid, reason: 'kode $code');
         expect(r.canSave, isFalse);
-        expect(r.message(AiProvider.openRouter), startsWith('Kunci tidak valid'));
+        expect(
+            r.message(AiProvider.openRouter), startsWith('Kunci tidak valid'));
       }
     });
 
     test('offline -> disimpan dengan status belum diverifikasi', () async {
       final v = KeyValidator(
-        dio: _dio((o) => throw DioException(requestOptions: o, type: DioExceptionType.connectionError)),
+        dio: _dio((o) => throw DioException(
+            requestOptions: o, type: DioExceptionType.connectionError)),
       );
       final r = await v.check(AiProvider.openRouter, key);
       expect(r, KeyCheck.offline);
@@ -284,38 +345,51 @@ void main() {
       expect(store.read().provider, AiProvider.openRouter);
 
       final s = const AppSettings()
-          .copyWith(provider: AiProvider.gemini, reminderHour: 19, hiddenIngredients: {'udang', 'kacang_tanah'})
-          .withModel(AiProvider.gemini, primary: true, modelId: ' gemini-kustom ')
-          .withModel(AiProvider.openRouter, primary: false, modelId: 'x/y:free');
+          .copyWith(
+              provider: AiProvider.gemini,
+              reminderHour: 19,
+              hiddenIngredients: {'udang', 'kacang_tanah'})
+          .withModel(AiProvider.gemini,
+              primary: true, modelId: ' gemini-kustom ')
+          .withModel(AiProvider.openRouter,
+              primary: false, modelId: 'x/y:free');
       await store.write(s);
       final back = (await SettingsStore.open()).read();
       expect(back.toJson(), s.toJson());
       expect(back.primaryModel[AiProvider.gemini], 'gemini-kustom');
       expect(back.reminderLabel, '19.00');
 
-      await store.write(back.withModel(AiProvider.gemini, primary: true, modelId: ''));
+      await store
+          .write(back.withModel(AiProvider.gemini, primary: true, modelId: ''));
       expect(store.read().primaryModel.containsKey(AiProvider.gemini), isFalse);
     });
 
     test('fromJson toleran terhadap nilai rusak', () {
-      final s = AppSettings.fromJson({'provider': 'claude', 'reminderHour': 99, 'hiddenIngredients': 'x'});
+      final s = AppSettings.fromJson(
+          {'provider': 'claude', 'reminderHour': 99, 'hiddenIngredients': 'x'});
       expect(s.provider, AiProvider.openRouter);
       expect(s.reminderHour, 7);
       expect(s.hiddenIngredients, isEmpty);
     });
 
-    test('resolveModels: pilihan pengguna menang, kalau tidak bawaan models.json', () {
-      final catalog = ModelCatalog.fromSource(chooseSource(RemoteFile.models, bundled: _models('2026-12-01')));
+    test(
+        'resolveModels: pilihan pengguna menang, kalau tidak bawaan models.json',
+        () {
+      final catalog = ModelCatalog.fromSource(
+          chooseSource(RemoteFile.models, bundled: _models('2026-12-01')));
       var r = resolveModels(const AppSettings(), catalog);
       expect(r.primary, 'model/a:free');
       expect(r.fallback, ['model/b:free', 'model/c:free']);
 
-      final s = const AppSettings().withModel(AiProvider.openRouter, primary: true, modelId: 'model/b:free');
+      final s = const AppSettings().withModel(AiProvider.openRouter,
+          primary: true, modelId: 'model/b:free');
       r = resolveModels(s, catalog);
       expect(r.primary, 'model/b:free');
       expect(r.fallback, ['model/c:free']);
 
-      r = resolveModels(s.withModel(AiProvider.openRouter, primary: false, modelId: 'kustom'), catalog);
+      r = resolveModels(
+          s.withModel(AiProvider.openRouter, primary: false, modelId: 'kustom'),
+          catalog);
       expect(r.fallback, ['kustom']);
     });
   });
@@ -361,8 +435,10 @@ void main() {
             subtotal: const Value(9000),
             checked: const Value(true),
           ));
-      await db.into(db.cookLogs).insert(CookLogsCompanion.insert(recipeId: 'sayur_sop', usedJson: '{"kentang":300}'));
-      await db.into(db.priceOverrides).insert(PriceOverridesCompanion.insert(catalogId: 'kentang', unitPrice: 17000));
+      await db.into(db.cookLogs).insert(CookLogsCompanion.insert(
+          recipeId: 'sayur_sop', usedJson: '{"kentang":300}'));
+      await db.into(db.priceOverrides).insert(PriceOverridesCompanion.insert(
+          catalogId: 'kentang', unitPrice: 17000));
     }
 
     test('ekspor -> impor bolak-balik sama persis', () async {
@@ -375,13 +451,22 @@ void main() {
             expiryDate: DateTime(2026, 1, 1),
           ));
 
-      final settings = const AppSettings().copyWith(reminderHour: 6, hiddenIngredients: {'udang'});
-      final raw = await BackupService(source).exportString(settings: settings.toJson(), now: DateTime(2026, 12, 7));
+      final settings = const AppSettings()
+          .copyWith(reminderHour: 6, hiddenIngredients: {'udang'});
+      final raw = await BackupService(source).exportString(
+          settings: settings.toJson(), now: DateTime(2026, 12, 7));
       final json = jsonDecode(raw) as Map<String, dynamic>;
       expect(json['app'], 'smartpantry');
       expect(json['schemaVersion'], source.schemaVersion);
       expect(json['exportedAt'], startsWith('2026-12-07'));
-      expect(json.keys.toSet(), {'app', 'format', 'schemaVersion', 'exportedAt', 'settings', 'tables'});
+      expect(json.keys.toSet(), {
+        'app',
+        'format',
+        'schemaVersion',
+        'exportedAt',
+        'settings',
+        'tables'
+      });
       expect(raw.toLowerCase(), isNot(contains('api_key')));
 
       final service = BackupService(target);
@@ -389,11 +474,16 @@ void main() {
       expect(contents.count('pantry_items'), 2);
       await service.restore(contents);
 
-      expect(await target.select(target.pantryItems).get(), await source.select(source.pantryItems).get());
-      expect(await target.select(target.shoppingItems).get(), await source.select(source.shoppingItems).get());
-      expect(await target.select(target.cookLogs).get(), await source.select(source.cookLogs).get());
-      expect(await target.select(target.priceOverrides).get(), await source.select(source.priceOverrides).get());
-      expect(AppSettings.fromJson(contents.settings!).toJson(), settings.toJson());
+      expect(await target.select(target.pantryItems).get(),
+          await source.select(source.pantryItems).get());
+      expect(await target.select(target.shoppingItems).get(),
+          await source.select(source.shoppingItems).get());
+      expect(await target.select(target.cookLogs).get(),
+          await source.select(source.cookLogs).get());
+      expect(await target.select(target.priceOverrides).get(),
+          await source.select(source.priceOverrides).get());
+      expect(
+          AppSettings.fromJson(contents.settings!).toJson(), settings.toJson());
 
       // Autoincrement tetap jalan setelah pulihkan.
       final id = await target.addPantryItem(PantryItemsCompanion.insert(
@@ -405,11 +495,14 @@ void main() {
       expect(id, greaterThan(2));
     });
 
-    test('file bukan cadangan / versi lebih baru ditolak tanpa mengubah data', () async {
+    test('file bukan cadangan / versi lebih baru ditolak tanpa mengubah data',
+        () async {
       await seed(target);
       final service = BackupService(target);
-      expect(() => service.parse('bukan json'), throwsA(isA<BackupException>()));
-      expect(() => service.parse('{"app":"lain"}'), throwsA(isA<BackupException>()));
+      expect(
+          () => service.parse('bukan json'), throwsA(isA<BackupException>()));
+      expect(() => service.parse('{"app":"lain"}'),
+          throwsA(isA<BackupException>()));
       expect(
         () => service.parse(jsonEncode({
           'app': 'smartpantry',
@@ -431,7 +524,8 @@ void main() {
       expect((await target.select(target.pantryItems).get()).length, 2);
     });
 
-    test('pulihkan gagal di tengah -> transaksi dibatalkan, data lama utuh', () async {
+    test('pulihkan gagal di tengah -> transaksi dibatalkan, data lama utuh',
+        () async {
       await seed(target);
       final service = BackupService(target);
       final contents = service.parse(jsonEncode({
@@ -440,7 +534,13 @@ void main() {
         'schemaVersion': 1,
         'tables': {
           'pantry_items': [
-            {'id': 1, 'name': null, 'qty': 1.0, 'unit': 'buah', 'expiry_date': 0}, // name NOT NULL
+            {
+              'id': 1,
+              'name': null,
+              'qty': 1.0,
+              'unit': 'buah',
+              'expiry_date': 0
+            }, // name NOT NULL
           ],
         },
       }));
@@ -457,7 +557,11 @@ void main() {
         hour: 6,
         cancelFirst: [99],
         cancel: (id) async => cancelled.add(id),
-        schedule: ({required int id, required String itemName, required DateTime expiry, int hour = 7}) async {
+        schedule: (
+            {required int id,
+            required String itemName,
+            required DateTime expiry,
+            int hour = 7}) async {
           scheduled[id] = hour;
           return true;
         },

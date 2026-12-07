@@ -10,12 +10,14 @@ import '../domain/shopping_calc.dart';
 final myPricesProvider = StreamProvider<Map<String, MyPrice>>((ref) {
   final db = ref.watch(databaseProvider);
   return db.select(db.priceOverrides).watch().map((rows) => {
-        for (final r in rows) r.catalogId: MyPrice(unitPrice: r.unitPrice, updatedAt: r.updatedAt),
+        for (final r in rows)
+          r.catalogId: MyPrice(unitPrice: r.unitPrice, updatedAt: r.updatedAt),
       });
 });
 
 /// Penjadwal pengingat H-2 (diganti tiruan di test). Mengembalikan true bila terjadwal.
-typedef ScheduleReminder = Future<bool> Function(int id, String name, DateTime expiry);
+typedef ScheduleReminder = Future<bool> Function(
+    int id, String name, DateTime expiry);
 
 /// Operasi tulis daftar belanja (UC09–UC11).
 class ShoppingRepository {
@@ -47,7 +49,9 @@ class ShoppingRepository {
             needMarket: existing.needQty + line.needQty,
             price: quotePrice(item, myPrices, prices),
           );
-          await (db.update(db.shoppingItems)..where((t) => t.id.equals(existing.id))).write(
+          await (db.update(db.shoppingItems)
+                ..where((t) => t.id.equals(existing.id)))
+              .write(
             ShoppingItemsCompanion(
               needQty: Value(merged.needQty),
               buyQty: Value(merged.buyQty),
@@ -74,17 +78,23 @@ class ShoppingRepository {
   }
 
   /// Simpan "harga saya" (per 1 satuan pasar) dan hitung ulang subtotal baris bahan itu.
-  Future<void> setMyPrice(String catalogId, int unitPrice, {String origin = 'edit', DateTime? now}) {
+  Future<void> setMyPrice(String catalogId, int unitPrice,
+      {String origin = 'edit', DateTime? now}) {
     return db.transaction(() async {
-      await db.into(db.priceOverrides).insertOnConflictUpdate(PriceOverridesCompanion.insert(
+      await db
+          .into(db.priceOverrides)
+          .insertOnConflictUpdate(PriceOverridesCompanion.insert(
             catalogId: catalogId,
             unitPrice: unitPrice,
             origin: Value(origin),
             updatedAt: Value(now ?? DateTime.now()),
           ));
-      final rows = await (db.select(db.shoppingItems)..where((t) => t.catalogId.equals(catalogId))).get();
+      final rows = await (db.select(db.shoppingItems)
+            ..where((t) => t.catalogId.equals(catalogId)))
+          .get();
       for (final r in rows) {
-        await (db.update(db.shoppingItems)..where((t) => t.id.equals(r.id))).write(ShoppingItemsCompanion(
+        await (db.update(db.shoppingItems)..where((t) => t.id.equals(r.id)))
+            .write(ShoppingItemsCompanion(
           unitPrice: Value(unitPrice),
           subtotal: Value(roundTo100(r.buyQty * unitPrice)),
           priceSource: const Value('saya'),
@@ -97,7 +107,8 @@ class ShoppingRepository {
       (db.update(db.shoppingItems)..where((t) => t.id.equals(id)))
           .write(ShoppingItemsCompanion(checked: Value(checked)));
 
-  Future<void> remove(int id) => (db.delete(db.shoppingItems)..where((t) => t.id.equals(id))).go();
+  Future<void> remove(int id) =>
+      (db.delete(db.shoppingItems)..where((t) => t.id.equals(id))).go();
 
   /// "Selesai belanja": item tercentang masuk `pantry_items` (source `belanja`,
   /// tanggal dari umur simpan katalog) lalu keluar dari daftar. [paid] = harga yang
@@ -112,25 +123,30 @@ class ShoppingRepository {
     final today = now ?? DateTime.now();
     final added = <(int, String, DateTime)>[];
     final count = await db.transaction(() async {
-      final rows = await (db.select(db.shoppingItems)..where((t) => t.checked.equals(true))).get();
+      final rows = await (db.select(db.shoppingItems)
+            ..where((t) => t.checked.equals(true)))
+          .get();
       for (final r in rows) {
         final item = catalog[r.catalogId];
         final (storage, days) = storageFor(item);
         final expiry = DateTime(today.year, today.month, today.day + days);
-        final id = await db.into(db.pantryItems).insert(PantryItemsCompanion.insert(
-              catalogId: Value(r.catalogId),
-              name: r.name,
-              qty: r.buyQty,
-              unit: r.marketUnit,
-              storage: Value(storage),
-              expiryDate: expiry,
-              addedAt: Value(today),
-              source: const Value('belanja'),
-            ));
+        final id =
+            await db.into(db.pantryItems).insert(PantryItemsCompanion.insert(
+                  catalogId: Value(r.catalogId),
+                  name: r.name,
+                  qty: r.buyQty,
+                  unit: r.marketUnit,
+                  storage: Value(storage),
+                  expiryDate: expiry,
+                  addedAt: Value(today),
+                  source: const Value('belanja'),
+                ));
         added.add((id, r.name, expiry));
         final p = paid[r.id];
         if (p != null && p > 0 && r.buyQty > 0) {
-          await db.into(db.priceOverrides).insertOnConflictUpdate(PriceOverridesCompanion.insert(
+          await db
+              .into(db.priceOverrides)
+              .insertOnConflictUpdate(PriceOverridesCompanion.insert(
                 catalogId: r.catalogId,
                 unitPrice: (p / r.buyQty).round(),
                 origin: const Value('struk'),
@@ -138,7 +154,8 @@ class ShoppingRepository {
               ));
         }
       }
-      await (db.delete(db.shoppingItems)..where((t) => t.checked.equals(true))).go();
+      await (db.delete(db.shoppingItems)..where((t) => t.checked.equals(true)))
+          .go();
       return rows.length;
     });
     if (schedule != null) {

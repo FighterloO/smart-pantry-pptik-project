@@ -49,22 +49,30 @@ class AppSettings {
       );
 
   /// Ganti model utama/cadangan satu penyedia. `null` atau kosong = kembali ke bawaan.
-  AppSettings withModel(AiProvider p, {required bool primary, String? modelId}) {
-    final next = Map<AiProvider, String>.of(primary ? primaryModel : fallbackModel);
+  AppSettings withModel(AiProvider p,
+      {required bool primary, String? modelId}) {
+    final next =
+        Map<AiProvider, String>.of(primary ? primaryModel : fallbackModel);
     final id = modelId?.trim() ?? '';
     if (id.isEmpty) {
       next.remove(p);
     } else {
       next[p] = id;
     }
-    return primary ? copyWith(primaryModel: next) : copyWith(fallbackModel: next);
+    return primary
+        ? copyWith(primaryModel: next)
+        : copyWith(fallbackModel: next);
   }
 
   /// Bentuk JSON (dipakai juga oleh file cadangan; tidak berisi rahasia).
   Map<String, Object?> toJson() => {
         'provider': provider.name,
-        'primaryModel': {for (final e in primaryModel.entries) e.key.name: e.value},
-        'fallbackModel': {for (final e in fallbackModel.entries) e.key.name: e.value},
+        'primaryModel': {
+          for (final e in primaryModel.entries) e.key.name: e.value
+        },
+        'fallbackModel': {
+          for (final e in fallbackModel.entries) e.key.name: e.value
+        },
         'reminderHour': reminderHour,
         'hiddenIngredients': hiddenIngredients.toList()..sort(),
       };
@@ -76,7 +84,9 @@ class AppSettings {
       if (raw is Map) {
         raw.forEach((k, v) {
           final p = providerByName(k?.toString());
-          if (p != null && v is String && v.trim().isNotEmpty) out[p] = v.trim();
+          if (p != null && v is String && v.trim().isNotEmpty) {
+            out[p] = v.trim();
+          }
         });
       }
       return out;
@@ -85,11 +95,14 @@ class AppSettings {
     final hour = j['reminderHour'];
     final hidden = j['hiddenIngredients'];
     return AppSettings(
-      provider: providerByName(j['provider']?.toString()) ?? AiProvider.openRouter,
+      provider:
+          providerByName(j['provider']?.toString()) ?? AiProvider.openRouter,
       primaryModel: models(j['primaryModel']),
       fallbackModel: models(j['fallbackModel']),
-      reminderHour: hour is int && hour >= 0 && hour <= 23 ? hour : defaultReminderHour,
-      hiddenIngredients: hidden is List ? hidden.whereType<String>().toSet() : const {},
+      reminderHour:
+          hour is int && hour >= 0 && hour <= 23 ? hour : defaultReminderHour,
+      hiddenIngredients:
+          hidden is List ? hidden.whereType<String>().toSet() : const {},
     );
   }
 
@@ -105,7 +118,8 @@ class AppSettings {
 class SettingsStore {
   SettingsStore(this._prefs);
 
-  static Future<SettingsStore> open() async => SettingsStore(await SharedPreferences.getInstance());
+  static Future<SettingsStore> open() async =>
+      SettingsStore(await SharedPreferences.getInstance());
 
   final SharedPreferences _prefs;
 
@@ -118,14 +132,18 @@ class SettingsStore {
   AppSettings read() {
     Map<AiProvider, String> models(String prefix) => {
           for (final p in AiProvider.values)
-            if ((_prefs.getString('$prefix${p.name}') ?? '').isNotEmpty) p: _prefs.getString('$prefix${p.name}')!,
+            if ((_prefs.getString('$prefix${p.name}') ?? '').isNotEmpty)
+              p: _prefs.getString('$prefix${p.name}')!,
         };
     final hour = _prefs.getInt(_kReminderHour);
     return AppSettings(
-      provider: AppSettings.providerByName(_prefs.getString(_kProvider)) ?? AiProvider.openRouter,
+      provider: AppSettings.providerByName(_prefs.getString(_kProvider)) ??
+          AiProvider.openRouter,
       primaryModel: models(_kPrimary),
       fallbackModel: models(_kFallback),
-      reminderHour: hour != null && hour >= 0 && hour <= 23 ? hour : AppSettings.defaultReminderHour,
+      reminderHour: hour != null && hour >= 0 && hour <= 23
+          ? hour
+          : AppSettings.defaultReminderHour,
       hiddenIngredients: (_prefs.getStringList(_kHidden) ?? const []).toSet(),
     );
   }
@@ -140,8 +158,9 @@ class SettingsStore {
     await _prefs.setStringList(_kHidden, s.hiddenIngredients.toList()..sort());
   }
 
-  Future<void> _put(String key, String? value) =>
-      value == null || value.isEmpty ? _prefs.remove(key) : _prefs.setString(key, value);
+  Future<void> _put(String key, String? value) => value == null || value.isEmpty
+      ? _prefs.remove(key)
+      : _prefs.setString(key, value);
 }
 
 /// Pengaturan aktif. Fitur lain cukup `ref.watch(settingsProvider)`;
@@ -155,7 +174,8 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
     return _store.read();
   }
 
-  Future<AppSettings> change(AppSettings Function(AppSettings current) update) async {
+  Future<AppSettings> change(
+      AppSettings Function(AppSettings current) update) async {
     final current = state.valueOrNull ?? await future;
     final next = update(current);
     await _store.write(next);
@@ -164,4 +184,5 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
   }
 }
 
-final settingsProvider = AsyncNotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
+final settingsProvider =
+    AsyncNotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);

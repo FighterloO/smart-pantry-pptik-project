@@ -35,6 +35,7 @@ int roundTo100(double rupiah) => (rupiah / 100).round() * 100;
 int totalOf(Iterable<BuyLine> lines) =>
     lines.fold(0, (sum, l) => sum + l.subtotal);
 
-final _rupiah = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigits: 0);
+final _rupiah =
+    NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigits: 0);
 
 String formatRupiah(int value) => _rupiah.format(value);

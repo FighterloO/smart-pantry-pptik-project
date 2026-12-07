@@ -54,7 +54,9 @@ double? convertQty(double qty, String from, String to, UnitProfile profile) {
   final f = normalizeUnit(from);
   final t = normalizeUnit(to);
   if (f == t) return qty;
-  if (_gram.containsKey(f) && _gram.containsKey(t)) return qty * _gram[f]! / _gram[t]!;
+  if (_gram.containsKey(f) && _gram.containsKey(t)) {
+    return qty * _gram[f]! / _gram[t]!;
+  }
   if (_ml.containsKey(f) && _ml.containsKey(t)) return qty * _ml[f]! / _ml[t]!;
   final grams = _toGrams(qty, f, profile);
   if (grams == null) return null;
@@ -67,7 +69,9 @@ double? _toGrams(double qty, String unit, UnitProfile p) {
   if (p.gramsPerUnit <= 0) return null;
   if (unit == d) return qty * p.gramsPerUnit;
   // sdm ⇄ sdt ⇄ ml lewat volume, lalu ke gram memakai berat 1 defaultUnit (bila defaultUnit volume)
-  if (_ml.containsKey(unit) && _ml.containsKey(d)) return qty * _ml[unit]! / _ml[d]! * p.gramsPerUnit;
+  if (_ml.containsKey(unit) && _ml.containsKey(d)) {
+    return qty * _ml[unit]! / _ml[d]! * p.gramsPerUnit;
+  }
   return null;
 }
 
@@ -76,13 +80,16 @@ double? _fromGrams(double grams, String unit, UnitProfile p) {
   final d = normalizeUnit(p.defaultUnit);
   if (p.gramsPerUnit <= 0) return null;
   if (unit == d) return grams / p.gramsPerUnit;
-  if (_ml.containsKey(unit) && _ml.containsKey(d)) return grams / p.gramsPerUnit * _ml[d]! / _ml[unit]!;
+  if (_ml.containsKey(unit) && _ml.containsKey(d)) {
+    return grams / p.gramsPerUnit * _ml[d]! / _ml[unit]!;
+  }
   return null;
 }
 
 /// Kebutuhan dalam satuan pasar.
 class MarketNeed {
-  const MarketNeed({required this.qty, required this.unit, required this.exact, this.note});
+  const MarketNeed(
+      {required this.qty, required this.unit, required this.exact, this.note});
 
   /// Jumlah dalam satuan pasar (sebelum dibulatkan ke minBuy).
   final double qty;
@@ -112,7 +119,8 @@ MarketNeed toMarketNeed({
     qty: minBuy,
     unit: marketUnit,
     exact: false,
-    note: 'perkiraan: ${formatQty(qty, unit)} tidak bisa dihitung ke $marketUnit, '
+    note:
+        'perkiraan: ${formatQty(qty, unit)} tidak bisa dihitung ke $marketUnit, '
         'dibeli ${formatQty(minBuy, marketUnit)}',
   );
 }
@@ -131,8 +139,12 @@ String formatNumber(double v) {
 /// "0,5 kg", "2 batang". Dengan [smallInGrams], 0,3 kg ditulis "300 g".
 String formatQty(double qty, String unit, {bool smallInGrams = false}) {
   final u = normalizeUnit(unit);
-  if (smallInGrams && u == 'kg' && qty > 0 && qty < 1) return '${formatNumber(qty * 1000)} g';
-  if (smallInGrams && u == 'liter' && qty > 0 && qty < 1) return '${formatNumber(qty * 1000)} ml';
+  if (smallInGrams && u == 'kg' && qty > 0 && qty < 1) {
+    return '${formatNumber(qty * 1000)} g';
+  }
+  if (smallInGrams && u == 'liter' && qty > 0 && qty < 1) {
+    return '${formatNumber(qty * 1000)} ml';
+  }
   if (u == 'gram') return '${formatNumber(qty)} g';
   return '${formatNumber(qty)} $unit';
 }

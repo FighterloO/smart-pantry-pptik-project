@@ -26,14 +26,16 @@ class ScanConfirmPage extends ConsumerStatefulWidget {
 class _ScanConfirmPageState extends ConsumerState<ScanConfirmPage> {
   double? _aspect;
 
-  Uint8List? get _photo => switch (widget.photo) { final Uint8List b => b, _ => null };
+  Uint8List? get _photo =>
+      switch (widget.photo) { final Uint8List b => b, _ => null };
 
   @override
   void initState() {
     super.initState();
     final p = _photo;
     if (p != null) {
-      Future.microtask(() => ref.read(scanControllerProvider.notifier).start(p));
+      Future.microtask(
+          () => ref.read(scanControllerProvider.notifier).start(p));
       _readAspect(p);
     }
   }
@@ -57,7 +59,8 @@ class _ScanConfirmPageState extends ConsumerState<ScanConfirmPage> {
     try {
       final n = await ctrl.save();
       if (!mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text('$n bahan disimpan ke Dapur.')));
+      messenger
+          .showSnackBar(SnackBar(content: Text('$n bahan disimpan ke Dapur.')));
       context.go('/dapur');
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
@@ -73,7 +76,8 @@ class _ScanConfirmPageState extends ConsumerState<ScanConfirmPage> {
         body: const Center(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: Text('Foto tidak ditemukan. Ulangi dari tombol + di bawah.', textAlign: TextAlign.center),
+            child: Text('Foto tidak ditemukan. Ulangi dari tombol + di bawah.',
+                textAlign: TextAlign.center),
           ),
         ),
       );
@@ -81,7 +85,9 @@ class _ScanConfirmPageState extends ConsumerState<ScanConfirmPage> {
 
     final s = ref.watch(scanControllerProvider);
     final ctrl = ref.read(scanControllerProvider.notifier);
-    final catalog = ref.watch(referenceDataProvider).valueOrNull?.catalog.values.toList() ?? const <CatalogItem>[];
+    final catalog =
+        ref.watch(referenceDataProvider).valueOrNull?.catalog.values.toList() ??
+            const <CatalogItem>[];
     final r = s.result;
     final known = s.lines.where((l) => l.known).toList();
     final unknown = s.lines.where((l) => !l.known).toList();
@@ -96,10 +102,14 @@ class _ScanConfirmPageState extends ConsumerState<ScanConfirmPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Hasil scan'),
-          if (subtitle.isNotEmpty) Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-        ]),
+        title: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Hasil scan'),
+              if (subtitle.isNotEmpty)
+                Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+            ]),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -124,7 +134,8 @@ class _ScanConfirmPageState extends ConsumerState<ScanConfirmPage> {
             const LinearProgressIndicator(),
             const SizedBox(height: 12),
           ],
-          if (s.error != null) _Notice(text: s.error!, color: scheme.errorContainer),
+          if (s.error != null)
+            _Notice(text: s.error!, color: scheme.errorContainer),
           if (r?.notice != null)
             _Notice(
               text: r!.notice!,
@@ -132,12 +143,14 @@ class _ScanConfirmPageState extends ConsumerState<ScanConfirmPage> {
               action: r.needsSettings ? 'Buka Atur' : null,
               onAction: () => context.go('/atur'),
             ),
-          if (r?.quotaWarning != null) _Notice(text: r!.quotaWarning!, color: scheme.tertiaryContainer),
+          if (r?.quotaWarning != null)
+            _Notice(text: r!.quotaWarning!, color: scheme.tertiaryContainer),
           for (final l in known)
             _LineCard(
               line: l,
               highlighted: s.highlight != null && l.marks.contains(s.highlight),
-              onTap: () => ctrl.highlight(l.marks.isEmpty ? null : l.marks.first),
+              onTap: () =>
+                  ctrl.highlight(l.marks.isEmpty ? null : l.marks.first),
               onMinus: () => ctrl.changeQty(l.key, -1),
               onPlus: () => ctrl.changeQty(l.key, 1),
               onRemove: () => ctrl.remove(l.key),
@@ -161,7 +174,8 @@ class _ScanConfirmPageState extends ConsumerState<ScanConfirmPage> {
               line: l,
               highlighted: s.highlight != null && l.marks.contains(s.highlight),
               onPick: () async {
-                final c = await showCatalogPicker(context, catalog, initialQuery: l.rawLabel);
+                final c = await showCatalogPicker(context, catalog,
+                    initialQuery: l.rawLabel);
                 if (c != null) ctrl.assign(l.key, c);
               },
               onIgnore: () => ctrl.remove(l.key),
@@ -183,9 +197,14 @@ class _ScanConfirmPageState extends ConsumerState<ScanConfirmPage> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: s.busy || s.saving || s.saveCount == 0 ? null : () => _save(ctrl),
-            child: Text(s.saving ? 'Menyimpan…' : 'Simpan ${s.saveCount} bahan ke Dapur'),
+            style:
+                FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            onPressed: s.busy || s.saving || s.saveCount == 0
+                ? null
+                : () => _save(ctrl),
+            child: Text(s.saving
+                ? 'Menyimpan…'
+                : 'Simpan ${s.saveCount} bahan ke Dapur'),
           ),
         ),
       ),
@@ -223,9 +242,11 @@ class _PhotoWithMarks extends StatelessWidget {
               builder: (context, c) {
                 final size = Size(c.maxWidth, c.maxHeight);
                 return GestureDetector(
-                  onTapUp: (d) => onTapMark(MarksPainter.hitTest(boxes, size, d.localPosition)),
+                  onTapUp: (d) => onTapMark(
+                      MarksPainter.boxAt(boxes, size, d.localPosition)),
                   child: Stack(fit: StackFit.expand, children: [
-                    Image.memory(photo, fit: BoxFit.fill, gaplessPlayback: true),
+                    Image.memory(photo,
+                        fit: BoxFit.fill, gaplessPlayback: true),
                     CustomPaint(
                       painter: MarksPainter(
                         boxes: boxes,
@@ -246,7 +267,8 @@ class _PhotoWithMarks extends StatelessWidget {
 }
 
 class _Notice extends StatelessWidget {
-  const _Notice({required this.text, required this.color, this.action, this.onAction});
+  const _Notice(
+      {required this.text, required this.color, this.action, this.onAction});
 
   final String text;
   final Color color;
@@ -264,14 +286,17 @@ class _Notice extends StatelessWidget {
           const Icon(Icons.info_outline, size: 20),
           const SizedBox(width: 10),
           Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
-          if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
+          if (action != null)
+            TextButton(onPressed: onAction, child: Text(action!)),
         ]),
       ),
     );
   }
 }
 
-String _fmtQty(double q) => q == q.roundToDouble() ? q.toInt().toString() : q.toStringAsFixed(1).replaceAll('.', ',');
+String _fmtQty(double q) => q == q.roundToDouble()
+    ? q.toInt().toString()
+    : q.toStringAsFixed(1).replaceAll('.', ',');
 
 class _MarkBadge extends StatelessWidget {
   const _MarkBadge({required this.marks, required this.unknown});
@@ -341,27 +366,37 @@ class _LineCard extends StatelessWidget {
               _MarkBadge(marks: line.marks, unknown: false),
               const SizedBox(width: 10),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(line.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                  Text(
-                    '${(line.confidence * 100).round()}%'
-                    '${line.marks.length > 1 ? ' · kotak ${line.marks.join(', ')}' : ''}',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(line.name,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 16)),
+                      Text(
+                        '${(line.confidence * 100).round()}%'
+                        '${line.marks.length > 1 ? ' · kotak ${line.marks.join(', ')}' : ''}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ]),
               ),
               IconButton(
                 tooltip: 'Kurangi',
                 onPressed: line.qty > 1 ? onMinus : null,
                 icon: const Icon(Icons.remove_circle_outline),
               ),
-              Text('${_fmtQty(line.qty)} ${line.unit}', style: const TextStyle(fontWeight: FontWeight.w600)),
-              IconButton(tooltip: 'Tambah', onPressed: onPlus, icon: const Icon(Icons.add_circle_outline)),
+              Text('${_fmtQty(line.qty)} ${line.unit}',
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              IconButton(
+                  tooltip: 'Tambah',
+                  onPressed: onPlus,
+                  icon: const Icon(Icons.add_circle_outline)),
             ]),
             Row(children: [
               Expanded(
                 child: TextButton.icon(
-                  style: TextButton.styleFrom(alignment: Alignment.centerLeft, padding: EdgeInsets.zero),
+                  style: TextButton.styleFrom(
+                      alignment: Alignment.centerLeft,
+                      padding: EdgeInsets.zero),
                   onPressed: onDate,
                   icon: const Icon(Icons.event, size: 18),
                   label: Text(
@@ -372,8 +407,12 @@ class _LineCard extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton(onPressed: onReplace, child: const Text('Bukan ini? Ganti')),
-              IconButton(tooltip: 'Hapus baris', onPressed: onRemove, icon: const Icon(Icons.close, size: 20)),
+              TextButton(
+                  onPressed: onReplace, child: const Text('Bukan ini? Ganti')),
+              IconButton(
+                  tooltip: 'Hapus baris',
+                  onPressed: onRemove,
+                  icon: const Icon(Icons.close, size: 20)),
             ]),
           ]),
         ),
@@ -383,7 +422,11 @@ class _LineCard extends StatelessWidget {
 }
 
 class _UnknownCard extends StatelessWidget {
-  const _UnknownCard({required this.line, required this.highlighted, required this.onPick, required this.onIgnore});
+  const _UnknownCard(
+      {required this.line,
+      required this.highlighted,
+      required this.onPick,
+      required this.onIgnore});
 
   final ScanLine line;
   final bool highlighted;
@@ -412,7 +455,8 @@ class _UnknownCard extends StatelessWidget {
           ]),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             TextButton(onPressed: onIgnore, child: const Text('Abaikan')),
-            FilledButton.tonal(onPressed: onPick, child: const Text('Pilih dari katalog')),
+            FilledButton.tonal(
+                onPressed: onPick, child: const Text('Pilih dari katalog')),
           ]),
         ]),
       ),

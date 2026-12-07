@@ -30,17 +30,23 @@ class ShoppingPage extends ConsumerWidget {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
-                child: Text('Belum ada belanjaan. Buka resep dan tekan "Tambah kekurangan ke belanja".',
+                child: Text(
+                    'Belum ada belanjaan. Buka resep dan tekan "Tambah kekurangan ke belanja".',
                     textAlign: TextAlign.center),
               ),
             );
           }
-          final est = estimateTotal(list.map((it) => (unitPrice: it.unitPrice, subtotal: it.subtotal)));
+          final est = estimateTotal(list
+              .map((it) => (unitPrice: it.unitPrice, subtotal: it.subtotal)));
           final checked = list.where((it) => it.checked).length;
           final recipeTitles = {
             for (final it in list)
               if (it.recipeId != null)
-                data?.recipes.where((r) => r.id == it.recipeId).firstOrNull?.title ?? it.recipeId!,
+                data?.recipes
+                        .where((r) => r.id == it.recipeId)
+                        .firstOrNull
+                        ?.title ??
+                    it.recipeId!,
           };
           final onInverse = Theme.of(context).colorScheme.onInverseSurface;
 
@@ -65,27 +71,38 @@ class ShoppingPage extends ConsumerWidget {
               color: Theme.of(context).colorScheme.inverseSurface,
               child: DefaultTextStyle(
                 style: TextStyle(color: onInverse),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Estimasi total (${list.length} item)'),
-                  Text(formatRupiah(est.total), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-                  if (est.missing > 0)
-                    Text('${est.missing} item belum ada harga, tidak dihitung · ketuk "isi harga saya"',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                  Text(_priceSourceLine(list, data), style: const TextStyle(fontSize: 11)),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: checked == 0 || data == null
-                          ? null
-                          : () => _finish(context, ref, list.where((it) => it.checked).toList(), data),
-                      icon: const Icon(Icons.kitchen),
-                      label: Text(checked == 0
-                          ? 'Centang item yang sudah dibeli'
-                          : 'Selesai belanja → masuk Dapur ($checked)'),
-                    ),
-                  ),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Estimasi total (${list.length} item)'),
+                      Text(formatRupiah(est.total),
+                          style: const TextStyle(
+                              fontSize: 24, fontWeight: FontWeight.w800)),
+                      if (est.missing > 0)
+                        Text(
+                            '${est.missing} item belum ada harga, tidak dihitung · ketuk "isi harga saya"',
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w700)),
+                      Text(_priceSourceLine(list, data),
+                          style: const TextStyle(fontSize: 11)),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: checked == 0 || data == null
+                              ? null
+                              : () => _finish(
+                                  context,
+                                  ref,
+                                  list.where((it) => it.checked).toList(),
+                                  data),
+                          icon: const Icon(Icons.kitchen),
+                          label: Text(checked == 0
+                              ? 'Centang item yang sudah dibeli'
+                              : 'Selesai belanja → masuk Dapur ($checked)'),
+                        ),
+                      ),
+                    ]),
               ),
             ),
           ]);
@@ -99,14 +116,24 @@ class ShoppingPage extends ConsumerWidget {
     final region = data?.priceRegion ?? 'DKI Jakarta';
     final refs = [
       for (final it in list)
-        if (it.unitPrice != null && it.priceSource != 'saya' && data?.prices[it.catalogId] != null)
+        if (it.unitPrice != null &&
+            it.priceSource != 'saya' &&
+            data?.prices[it.catalogId] != null)
           data!.prices[it.catalogId]!,
     ];
-    final mine = list.where((it) => it.unitPrice != null && it.priceSource == 'saya').length;
+    final mine = list
+        .where((it) => it.unitPrice != null && it.priceSource == 'saya')
+        .length;
     final parts = <String>[];
     if (refs.isNotEmpty) {
-      final sources = {for (final p in refs) if (p.source.isNotEmpty) p.source};
-      final dates = [for (final p in refs) if (p.date.isNotEmpty) p.date]..sort();
+      final sources = {
+        for (final p in refs)
+          if (p.source.isNotEmpty) p.source
+      };
+      final dates = [
+        for (final p in refs)
+          if (p.date.isNotEmpty) p.date
+      ]..sort();
       parts.add('Harga acuan pasar $region'
           '${sources.isEmpty ? '' : ' (${sources.join(', ')})'}'
           '${dates.isEmpty ? '' : ' · per ${_formatDate(dates.last)}'}');
@@ -126,7 +153,8 @@ class ShoppingPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _finish(BuildContext context, WidgetRef ref, List<ShoppingItem> checked, ReferenceData data) async {
+  Future<void> _finish(BuildContext context, WidgetRef ref,
+      List<ShoppingItem> checked, ReferenceData data) async {
     final paid = await showDialog<Map<int, int>>(
       context: context,
       builder: (_) => _FinishDialog(items: checked),
@@ -135,11 +163,12 @@ class ShoppingPage extends ConsumerWidget {
     final n = await ref.read(shoppingRepositoryProvider).finish(
           catalog: data.catalog,
           paid: paid,
-          schedule: (id, name, expiry) =>
-              NotificationService.instance.scheduleExpiry(id: id, itemName: name, expiry: expiry),
+          schedule: (id, name, expiry) => NotificationService.instance
+              .scheduleExpiry(id: id, itemName: name, expiry: expiry),
         );
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$n item masuk Dapur.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$n item masuk Dapur.')));
     }
   }
 }
@@ -169,17 +198,23 @@ class _ShoppingTile extends ConsumerWidget {
       ),
       onDismissed: (_) => repo.remove(it.id),
       child: ListTile(
-        leading: Checkbox(value: it.checked, onChanged: (v) => repo.setChecked(it.id, v ?? false)),
+        leading: Checkbox(
+            value: it.checked,
+            onChanged: (v) => repo.setChecked(it.id, v ?? false)),
         title: Text(it.name,
-            style: it.checked ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
+            style: it.checked
+                ? const TextStyle(decoration: TextDecoration.lineThrough)
+                : null),
         subtitle: Text('butuh $need → beli $buy'
             '${hasPrice ? ' × ${formatRupiah(it.unitPrice!)}' : ''}'
             '${it.priceSource == 'saya' && hasPrice ? ' (harga saya)' : ''}'),
         trailing: TextButton(
           onPressed: () => _editPrice(context, ref),
           child: hasPrice
-              ? Text(formatRupiah(it.subtotal), style: const TextStyle(fontWeight: FontWeight.w800))
-              : Text('isi harga saya', style: TextStyle(color: theme.colorScheme.error)),
+              ? Text(formatRupiah(it.subtotal),
+                  style: const TextStyle(fontWeight: FontWeight.w800))
+              : Text('isi harga saya',
+                  style: TextStyle(color: theme.colorScheme.error)),
         ),
         onTap: () => repo.setChecked(it.id, !it.checked),
       ),
@@ -192,7 +227,9 @@ class _ShoppingTile extends ConsumerWidget {
       builder: (_) => _PriceDialog(item: item),
     );
     if (price == null) return;
-    await ref.read(shoppingRepositoryProvider).setMyPrice(item.catalogId, price);
+    await ref
+        .read(shoppingRepositoryProvider)
+        .setMyPrice(item.catalogId, price);
   }
 }
 
@@ -212,7 +249,8 @@ class _PriceDialog extends StatefulWidget {
 }
 
 class _PriceDialogState extends State<_PriceDialog> {
-  late final _ctl = TextEditingController(text: widget.item.unitPrice?.toString() ?? '');
+  late final _ctl =
+      TextEditingController(text: widget.item.unitPrice?.toString() ?? '');
 
   @override
   void dispose() {
@@ -243,7 +281,9 @@ class _PriceDialogState extends State<_PriceDialog> {
         onSubmitted: (_) => _save(),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal')),
         FilledButton(onPressed: _save, child: const Text('Simpan')),
       ],
     );
@@ -261,7 +301,9 @@ class _FinishDialog extends StatefulWidget {
 }
 
 class _FinishDialogState extends State<_FinishDialog> {
-  late final _ctl = {for (final it in widget.items) it.id: TextEditingController()};
+  late final _ctl = {
+    for (final it in widget.items) it.id: TextEditingController()
+  };
 
   @override
   void dispose() {
@@ -276,29 +318,39 @@ class _FinishDialogState extends State<_FinishDialog> {
     return AlertDialog(
       title: const Text('Selesai belanja'),
       content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Item ini masuk Dapur. Isi harga yang dibayar bila ingat (opsional); '
-              'angkanya menjadi harga saya untuk estimasi berikutnya.'),
-          const SizedBox(height: 8),
-          for (final it in widget.items)
-            TextField(
-              controller: _ctl[it.id],
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                prefixText: 'Rp ',
-                labelText: '${it.name} · ${formatQty(it.buyQty, it.marketUnit)}',
-                hintText: it.unitPrice == null ? 'dibayar' : 'estimasi ${formatRupiah(it.subtotal)}',
-              ),
-            ),
-        ]),
+        child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                  'Item ini masuk Dapur. Isi harga yang dibayar bila ingat (opsional); '
+                  'angkanya menjadi harga saya untuk estimasi berikutnya.'),
+              const SizedBox(height: 8),
+              for (final it in widget.items)
+                TextField(
+                  controller: _ctl[it.id],
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    prefixText: 'Rp ',
+                    labelText:
+                        '${it.name} · ${formatQty(it.buyQty, it.marketUnit)}',
+                    hintText: it.unitPrice == null
+                        ? 'dibayar'
+                        : 'estimasi ${formatRupiah(it.subtotal)}',
+                  ),
+                ),
+            ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal')),
         FilledButton(
           onPressed: () => Navigator.pop(context, <int, int>{
             for (final e in _ctl.entries)
-              if ((_parseRupiah(e.value.text) ?? 0) > 0) e.key: _parseRupiah(e.value.text)!,
+              if ((_parseRupiah(e.value.text) ?? 0) > 0)
+                e.key: _parseRupiah(e.value.text)!,
           }),
           child: const Text('Masuk Dapur'),
         ),

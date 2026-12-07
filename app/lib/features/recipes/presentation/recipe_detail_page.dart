@@ -37,7 +37,9 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
     final byId = {for (final r in data.recipes) r.id: r};
     final recipe = byId[widget.recipeId];
     if (recipe == null) {
-      return Scaffold(appBar: AppBar(), body: const Center(child: Text('Resep tidak ditemukan.')));
+      return Scaffold(
+          appBar: AppBar(),
+          body: const Center(child: Text('Resep tidak ditemukan.')));
     }
     final portions = _portions ?? recipe.portions;
     final plan = planRecipe(
@@ -47,7 +49,8 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
       stock: stock,
       now: DateTime.now(),
     );
-    final similar = similarRecipes(widget.recipeId, {for (final r in data.recipes) r.id: r.emb});
+    final similar = similarRecipes(
+        widget.recipeId, {for (final r in data.recipes) r.id: r.emb});
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -62,13 +65,17 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
             const Text('Porsi'),
             IconButton(
               tooltip: 'Kurangi porsi',
-              onPressed: portions > 1 ? () => setState(() => _portions = portions - 1) : null,
+              onPressed: portions > 1
+                  ? () => setState(() => _portions = portions - 1)
+                  : null,
               icon: const Icon(Icons.remove_circle_outline),
             ),
             Text('$portions', style: theme.textTheme.titleMedium),
             IconButton(
               tooltip: 'Tambah porsi',
-              onPressed: portions < 20 ? () => setState(() => _portions = portions + 1) : null,
+              onPressed: portions < 20
+                  ? () => setState(() => _portions = portions + 1)
+                  : null,
               icon: const Icon(Icons.add_circle_outline),
             ),
           ]),
@@ -85,7 +92,8 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
                     label: const Text('Masak sekarang'),
                   )
                 : FilledButton.tonalIcon(
-                    onPressed: _busy ? null : () => _addShortage(recipe, plan, data),
+                    onPressed:
+                        _busy ? null : () => _addShortage(recipe, plan, data),
                     icon: const Icon(Icons.add_shopping_cart),
                     label: const Text('Tambah kekurangan ke belanja'),
                   ),
@@ -124,26 +132,34 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
       builder: (ctx) => AlertDialog(
         title: Text('Masak ${plan.portions} porsi?'),
         content: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Stok yang akan dikurangi:'),
-            const SizedBox(height: 8),
-            if (plan.deductions.isEmpty) const Text('— tidak ada stok yang tercatat untuk resep ini'),
-            for (final d in plan.deductions)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Text('• ${d.name}: −${formatQty(d.take, d.unit)} '
-                    '${d.usedUp ? '(habis)' : '(sisa ${formatQty(d.remaining, d.unit)})'}'),
-              ),
-            if (unchecked.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text('Tidak dikurangi otomatis karena satuan stok berbeda: '
-                  '${unchecked.map((n) => n.name).join(', ')}. Ubah manual di tab Dapur bila perlu.'),
-            ],
-          ]),
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Stok yang akan dikurangi:'),
+                const SizedBox(height: 8),
+                if (plan.deductions.isEmpty)
+                  const Text('— tidak ada stok yang tercatat untuk resep ini'),
+                for (final d in plan.deductions)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text('• ${d.name}: −${formatQty(d.take, d.unit)} '
+                        '${d.usedUp ? '(habis)' : '(sisa ${formatQty(d.remaining, d.unit)})'}'),
+                  ),
+                if (unchecked.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text('Tidak dikurangi otomatis karena satuan stok berbeda: '
+                      '${unchecked.map((n) => n.name).join(', ')}. Ubah manual di tab Dapur bila perlu.'),
+                ],
+              ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Masak')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Batal')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Masak')),
         ],
       ),
     );
@@ -157,7 +173,9 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
           );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Selamat memasak! Stok dikurangi dan ${recipe.title} masuk riwayat masak.')),
+          SnackBar(
+              content: Text(
+                  'Selamat memasak! Stok dikurangi dan ${recipe.title} masuk riwayat masak.')),
         );
       }
     } finally {
@@ -165,7 +183,8 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
     }
   }
 
-  Future<void> _addShortage(Recipe recipe, RecipeStockPlan plan, ReferenceData data) async {
+  Future<void> _addShortage(
+      Recipe recipe, RecipeStockPlan plan, ReferenceData data) async {
     setState(() => _busy = true);
     try {
       final myPrices = await ref.read(myPricesProvider.future);
@@ -187,7 +206,8 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('${lines.length} bahan masuk daftar belanja'
             '${noPrice > 0 ? ' · $noPrice belum ada harga' : ''}'),
-        action: SnackBarAction(label: 'Lihat', onPressed: () => context.go('/belanja')),
+        action: SnackBarAction(
+            label: 'Lihat', onPressed: () => context.go('/belanja')),
       ));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -255,7 +275,8 @@ class _RecipePhoto extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text('Foto: ${image.credit} · ${image.license}', style: Theme.of(context).textTheme.bodySmall),
+        Text('Foto: ${image.credit} · ${image.license}',
+            style: Theme.of(context).textTheme.bodySmall),
       ]),
     );
   }

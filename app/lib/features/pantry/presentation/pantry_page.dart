@@ -41,8 +41,10 @@ class _PantryPageState extends ConsumerState<PantryPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: TextField(
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Cari bahan…'),
-                  onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+                  decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.search), hintText: 'Cari bahan…'),
+                  onChanged: (v) =>
+                      setState(() => _query = v.trim().toLowerCase()),
                 ),
               ),
               Padding(
@@ -68,7 +70,8 @@ class _PantryPageState extends ConsumerState<PantryPage> {
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                         itemCount: filtered.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (_, i) => _PantryTile(item: filtered[i], now: now),
+                        itemBuilder: (_, i) =>
+                            _PantryTile(item: filtered[i], now: now),
                       ),
               ),
             ],
@@ -89,7 +92,9 @@ class _PantryTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final d = daysLeft(item.expiryDate, now);
     final color = AppColors.forStatus(statusFor(d));
-    final qty = item.qty == item.qty.roundToDouble() ? item.qty.toInt().toString() : item.qty.toString();
+    final qty = item.qty == item.qty.roundToDouble()
+        ? item.qty.toInt().toString()
+        : item.qty.toString();
 
     return Dismissible(
       key: ValueKey(item.id),
@@ -98,16 +103,20 @@ class _PantryTile extends ConsumerWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         color: AppColors.daun,
-        child: const Text('Tandai dipakai', style: TextStyle(color: Colors.white)),
+        child:
+            const Text('Tandai dipakai', style: TextStyle(color: Colors.white)),
       ),
       onDismissed: (_) async {
         await ref.read(databaseProvider).setPantryStatus(item.id, 'used');
-        if (item.notifId != null) await NotificationService.instance.cancel(item.notifId!);
+        if (item.notifId != null) {
+          await NotificationService.instance.cancel(item.notifId!);
+        }
       },
       child: Card(
         margin: EdgeInsets.zero,
         child: ListTile(
-          title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(item.name,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('$qty ${item.unit} · ${item.storage}'),
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -116,7 +125,8 @@ class _PantryTile extends ConsumerWidget {
               borderRadius: BorderRadius.circular(99),
             ),
             // Status selalu ditulis sebagai teks, tidak hanya warna.
-            child: Text(labelFor(d), style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+            child: Text(labelFor(d),
+                style: TextStyle(color: color, fontWeight: FontWeight.w700)),
           ),
         ),
       ),
@@ -137,11 +147,14 @@ class _EmptyState extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.kitchen_outlined, size: 56),
           const SizedBox(height: 12),
-          const Text('Dapur masih kosong', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const Text('Dapur masih kosong',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          const Text('Foto belanjaanmu atau tambah bahan secara manual.', textAlign: TextAlign.center),
+          const Text('Foto belanjaanmu atau tambah bahan secara manual.',
+              textAlign: TextAlign.center),
           const SizedBox(height: 16),
-          FilledButton(onPressed: onAdd, child: const Text('Tambah bahan pertama')),
+          FilledButton(
+              onPressed: onAdd, child: const Text('Tambah bahan pertama')),
         ]),
       ),
     );
