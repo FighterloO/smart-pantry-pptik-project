@@ -23,7 +23,9 @@ class NotificationService {
     priority: Priority.high,
   );
 
-  Future<void> init() async {
+  /// [onTap] dipanggil saat pengguna mengetuk pengingat (aplikasi sedang berjalan
+  /// atau dibuka dari pengingat). Payload pengingat H-2 = `resep`.
+  Future<void> init({void Function(String? payload)? onTap}) async {
     try {
       tzdata.initializeTimeZones();
       final name = await FlutterTimezone.getLocalTimezone();
@@ -35,12 +37,20 @@ class NotificationService {
       await _plugin.initialize(
         const InitializationSettings(
             android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+        onDidReceiveNotificationResponse: (r) => onTap?.call(r.payload),
       );
       _ready = true;
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        launchPayload = launch!.notificationResponse?.payload;
+      }
     } catch (e) {
       debugPrint('Notifikasi tidak aktif: $e');
     }
   }
+
+  /// Payload pengingat yang membuka aplikasi dari keadaan tertutup (null bila bukan).
+  String? launchPayload;
 
   /// Android 13+: minta izin POST_NOTIFICATIONS (dipanggil saat onboarding).
   Future<bool> requestPermission() async {
@@ -49,15 +59,21 @@ class NotificationService {
     return await android?.requestNotificationsPermission() ?? false;
   }
 
+  /// Jam pengingat pilihan pengguna (Atur → Pengingat). Diperbarui oleh SmartPantryApp
+  /// setiap pengaturan berubah, sehingga pemanggil tidak perlu meneruskan jam sendiri.
+  int reminderHour = 7;
+
   /// Jadwalkan pengingat H-2. Mengembalikan false bila waktunya sudah lewat.
+  /// [hour] null = memakai [reminderHour].
   Future<bool> scheduleExpiry({
     required int id,
     required String itemName,
     required DateTime expiry,
-    int hour = 7,
+    int? hour,
   }) async {
     if (!_ready) return false;
-    final when = reminderTime(expiry, DateTime.now(), hour: hour);
+    final when =
+        reminderTime(expiry, DateTime.now(), hour: hour ?? reminderHour);
     if (when == null) return false;
     await _plugin.zonedSchedule(
       id,

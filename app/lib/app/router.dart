@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/onboarding/onboarding_gate.dart';
+import '../features/onboarding/onboarding_page.dart';
 import '../features/pantry/presentation/add_item_page.dart';
 import '../features/pantry/presentation/pantry_page.dart';
 import '../features/recipes/presentation/recipe_detail_page.dart';
@@ -10,9 +12,20 @@ import '../features/scan/presentation/scan_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/shopping/presentation/shopping_page.dart';
 
+/// Dibuat saat pertama dipakai (setelah `OnboardingGate.load()` di `main`),
+/// sehingga `refreshListenable` memakai gerbang yang sudah dimuat.
 final appRouter = GoRouter(
   initialLocation: '/dapur',
+  refreshListenable: OnboardingGate.instance,
+  redirect: (_, state) => onboardingRedirect(
+    done: OnboardingGate.instance.value,
+    location: state.matchedLocation,
+  ),
   routes: [
+    GoRoute(
+      path: '/onboarding',
+      builder: (_, __) => const OnboardingPage(),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _HomeShell(shell: shell),
       branches: [
