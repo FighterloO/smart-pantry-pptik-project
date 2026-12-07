@@ -12,7 +12,7 @@ import '../../backup/backup_actions.dart';
 import '../../backup/backup_service.dart';
 import 'key_section.dart';
 
-String _fmtDate(DateTime? d) => d == null ? 'tanggal tidak diketahui' : DateFormat('d MMM yyyy', 'id_ID').format(d);
+String _fmtDate(DateTime? d) => d == null ? 'tanggal belum ada' : DateFormat('d MMM yyyy', 'id_ID').format(d);
 
 /// Tab Atur (mockup layar 6): penyedia + key, model, pengingat, preferensi makanan,
 /// harga & cadangan, bantuan, catatan privasi.

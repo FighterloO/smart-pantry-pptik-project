@@ -161,6 +161,13 @@ void main() {
       expect(chooseSource(f, bundled: _prices('2026-11-18'), downloaded: '{"built":"2027-01-01"}').downloaded, isFalse);
     });
 
+    test('aset prices.json belum berisi harga ("built": "") -> unduhan dipakai', () {
+      final s = chooseSource(f, bundled: _prices(''), downloaded: _prices('2026-12-01'));
+      expect(s.downloaded, isTrue);
+      // Unduhan yang juga kosong tetap valid, dan tidak kalah dari aset kosong.
+      expect(chooseSource(f, bundled: _prices(''), downloaded: _prices('')).downloaded, isTrue);
+    });
+
     test('aset tanpa tanggal (models.json kosong) -> unduhan dipakai', () {
       final s = chooseSource(RemoteFile.models, bundled: _models(''), downloaded: _models('2026-12-01', primary: 'baru'));
       expect(s.downloaded, isTrue);
