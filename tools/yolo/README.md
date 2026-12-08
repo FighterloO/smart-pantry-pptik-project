@@ -51,6 +51,37 @@ python export_yolo.py --model yolov8s-worldv2.pt --test foto_uji/
 python export_yolo.py --model yoloe-11s-seg.pt --yoloe --test foto_uji/
 ```
 
+## Memasang model ke aplikasi (Android)
+
+Aplikasi memakai plugin `ultralytics_yolo` (^0.8.2, AGPL-3.0) lewat `app/lib/services/yolo_detector.dart`.
+Tanpa model, aplikasi tetap jalan: LLM mencari bahan sendiri (mode identify).
+
+1. Ambil `.tflite` model pemenang dari `yolo_out/` (notebook) atau keluaran `export_yolo.py`
+   (mis. `bahan_world_saved_model/bahan_world_float16.tflite`). Ekspor bawaan Ultralytics
+   (`format='tflite'`) sudah cukup; plugin membaca tata letak NHWC (onnx2tf) maupun NCHW (`format='litert'`),
+   dan keluaran biasa maupun end-to-end (NMS di dalam model).
+2. Ganti namanya persis menjadi `bahan_yolo.tflite` dan salin ke `app/assets/models/`.
+3. Salin `labels.json` ke `app/assets/models/labels.json`. Format: `{"0": "tomat", "1": "cabai_merah", ...}`,
+   indeks = urutan `CLASSES` (sama dengan urutan kelas di model), nilai = `catalogId` yang ada di `catalog.json`.
+4. Dari folder `app/`: `flutter pub get` lalu `flutter build apk --release` (atau `flutter run` ke HP).
+   Folder `assets/models/` sudah terdaftar di `pubspec.yaml`; tidak perlu mengubah kode.
+5. Cek di HP: scan foto 3–5 bahan → kotak bernomor muncul di layar konfirmasi. Tanpa API key / offline,
+   baris memakai label kasar YOLO (skor ≥ 0,5) yang dipetakan lewat `labels.json`.
+
+Catatan:
+
+- `*.tflite` di `app/assets/models/` di-`.gitignore`; simpan file model di Drive tim. `labels.json` boleh di-commit.
+- Nama kelas dibaca dari metadata `.tflite` (Ultralytics menulis `names` saat ekspor). Indeks kelas = posisi nama
+  itu di metadata, lalu `labels.json` memetakannya ke `catalogId`. Model tanpa metadata nama tetap bisa dipakai
+  (plugin memberi nama `class N`), asalkan `labels.json` benar.
+- Model segmentasi (mis. YOLOE `-seg`) juga bisa: hanya kotaknya yang dipakai. Task dibaca dari metadata.
+- Saat dimuat, plugin menyalin aset ke folder dokumen aplikasi. Bila model di APK diganti, aplikasi menghapus
+  salinan lama yang isinya berbeda, jadi cukup pasang APK baru.
+- Hanya Android (minSdk 24, Kotlin Gradle plugin 2.3+; aplikasi sudah minSdk 26 dan Kotlin 2.4.20).
+  iOS butuh `.mlpackage.zip` dan belum didukung aplikasi.
+- Koordinat dari plugin mengikuti piksel mentah JPEG (Android mengabaikan tag EXIF Orientation); aplikasi
+  memutar kotaknya sesuai EXIF agar cocok dengan foto yang ditampilkan dan foto set-of-mark.
+
 ## Evaluasi nama bahan — `tools/catalog/eval_scan.py`
 
 Hanya pustaka standar Python. Key dan model dibaca dari env var atau `.env` di root repo (sudah di `.gitignore`):

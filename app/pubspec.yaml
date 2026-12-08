@@ -28,14 +28,16 @@ dependencies:
   # Foto & deteksi objek
   image_picker: ^1.1.2
   image: ^4.2.0 # menggambar kotak bernomor (set-of-mark)
-  # ultralytics_yolo: ditambahkan setelah uji coba YOLO (langkah 06) lulus. Lisensi AGPL-3.0.
+  # YOLO di HP (Android, .tflite dari assets/models/). Lisensi AGPL-3.0.
+  # Butuh minSdk 24 + Kotlin Gradle plugin 2.3+ (app: minSdk 26, Kotlin 2.4.20).
+  ultralytics_yolo: ^0.8.2
 
   # Notifikasi lokal H-2
   flutter_local_notifications: ^18.0.1
   timezone: ^0.10.0
 
   # Lain-lain
-  intl: ^0.19.0
+  intl: ^0.20.3 # >=0.20.3 diwajibkan ultralytics_yolo 0.8 (lewat flutter_localizations)
   shared_preferences: ^2.3.3
   url_launcher: ^6.3.1
 
@@ -67,3 +69,4 @@ flutter:
     - assets/data/
     - assets/recipes/
     - assets/icon/icon_foreground.png
+    - assets/models/ # bahan_yolo.tflite + labels.json (lihat assets/models/README.md)
