@@ -100,8 +100,8 @@ const completeCoverage = 0.6;
 final recipeFilterProvider =
     StateProvider<RecipeFilter>((ref) => RecipeFilter.urgent);
 
-/// Filter bumbu dasar (null = semua). Lihat bumbu.json.
-final recipeBumbuProvider = StateProvider<String?>((ref) => null);
+/// Filter bumbu dasar: kosong = semua; berisi = hanya bumbu terpilih. Lihat bumbu.json.
+final recipeBumbuProvider = StateProvider<Set<String>>((ref) => const {});
 
 /// Terapkan filter tab Resep pada daftar yang sudah diurutkan skor.
 List<(Recipe, ScoredRecipe)> applyRecipeFilter(
@@ -169,22 +169,27 @@ class RecipesPage extends ConsumerWidget {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
             child: Row(children: [
-              const Icon(Icons.blender_outlined, size: 20),
+              Text('Bumbu:',
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelLarge
+                      ?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(width: 8),
-              for (final b in [null, ...bumbus.values])
+              for (final b in bumbus.values)
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: FilterChip(
-                    label: Text(b == null
-                        ? 'Semua'
-                        : b.name.replaceFirst('Bumbu ', '').split(' (').first),
-                    selected: bumbuFilter == b?.id,
-                    selectedColor: b == null
-                        ? null
-                        : Color(b.color).withValues(alpha: 0.25),
+                    avatar: CircleAvatar(
+                        radius: 6, backgroundColor: Color(b.color)),
+                    label: Text(
+                        b.name.replaceFirst('Bumbu ', '').split(' (').first),
+                    selected: bumbuFilter.contains(b.id),
+                    selectedColor: Color(b.color).withValues(alpha: 0.25),
                     showCheckmark: false,
-                    onSelected: (_) =>
-                        ref.read(recipeBumbuProvider.notifier).state = b?.id,
+                    onSelected: (on) =>
+                        ref.read(recipeBumbuProvider.notifier).state = on
+                            ? {...bumbuFilter, b.id}
+                            : ({...bumbuFilter}..remove(b.id)),
                   ),
                 ),
             ]),
@@ -195,8 +200,8 @@ class RecipesPage extends ConsumerWidget {
             error: (e, _) => Center(child: Text('Gagal memuat resep: $e')),
             data: (all) {
               final list = applyRecipeFilter(all, filter, costs)
-                  .where(
-                      (e) => bumbuFilter == null || e.$1.bumbu == bumbuFilter)
+                  .where((e) =>
+                      bumbuFilter.isEmpty || bumbuFilter.contains(e.$1.bumbu))
                   .toList();
               if (list.isEmpty) {
                 return const Center(
@@ -219,7 +224,7 @@ class RecipesPage extends ConsumerWidget {
                   final cost = costs[recipe.id];
                   return FadeSlideIn(
                     key: ValueKey(
-                        'fade-${filter.name}-$bumbuFilter-${recipe.id}'),
+                        'fade-${filter.name}-${bumbuFilter.join()}-${recipe.id}'),
                     index: i,
                     child: _RecipeCard(
                       recipe: recipe,

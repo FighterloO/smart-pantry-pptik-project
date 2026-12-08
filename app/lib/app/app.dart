@@ -6,6 +6,7 @@ import '../features/backup/backup_service.dart' show rescheduleReminders;
 import '../services/notification_service.dart';
 import '../services/settings_store.dart';
 import 'router.dart';
+import 'splash.dart';
 import 'theme.dart';
 
 class SmartPantryApp extends ConsumerStatefulWidget {
@@ -59,6 +60,8 @@ class _SmartPantryAppState extends ConsumerState<SmartPantryApp> {
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       routerConfig: appRouter,
+      builder: (context, child) =>
+          SplashOverlay(child: child ?? const SizedBox.shrink()),
     );
   }
 }

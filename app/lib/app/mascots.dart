@@ -1,10 +1,12 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 /// Maskot makanan kartun (vektor, digambar dengan kode — tanpa file aset).
-/// Memantul + berkedip beberapa kali saat muncul, lalu diam; ketuk = melompat lagi.
-/// Animasi berhenti sendiri (aman untuk widget test) dan menghormati "hapus animasi".
+/// Terus "hidup": bergoyang pelan, bernapas, dan berkedip; saat muncul dan saat
+/// diketuk melompat beberapa kali. Menghormati "hapus animasi" dan diam di widget test.
 enum Mascot { tomat, telur, wortel, toples, cabai }
 
 class FoodMascot extends StatefulWidget {
@@ -19,35 +21,59 @@ class FoodMascot extends StatefulWidget {
   final Mascot kind;
   final double size;
 
-  /// Geser fase pantulan (0..1) supaya beberapa maskot tidak serempak.
+  /// Geser fase (0..1) supaya beberapa maskot tidak serempak.
   final double phase;
 
-  /// Berapa kali memantul saat muncul.
+  /// Berapa kali melompat saat muncul / diketuk.
   final int cycles;
+
+  /// Animasi idle berulang. Mati di `flutter test` (pumpAndSettle tidak selesai
+  /// bila ada animasi tanpa akhir).
+  static bool loop =
+      kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST');
 
   @override
   State<FoodMascot> createState() => _FoodMascotState();
 }
 
-class _FoodMascotState extends State<FoodMascot>
-    with SingleTickerProviderStateMixin {
-  static const _period = 900; // ms per pantulan
+class _FoodMascotState extends State<FoodMascot> with TickerProviderStateMixin {
+  static const _hopMs = 900; // ms per lompatan
 
-  late final AnimationController _c = AnimationController(
+  /// Lompatan besar (muncul / ketuk), berhingga.
+  late final AnimationController _hop = AnimationController(
     vsync: this,
-    duration: Duration(milliseconds: _period * widget.cycles),
+    duration: Duration(milliseconds: _hopMs * widget.cycles),
   );
+
+  /// Gerak idle tanpa henti: napas + goyang + kedip. Panjang siklus sedikit
+  /// berbeda per maskot supaya tidak serempak.
+  late final AnimationController _idle = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: 2600 + (widget.phase * 900).round()),
+  );
+
+  bool _reduced = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (!reduced && !_c.isAnimating && _c.value == 0) _c.forward();
+    _reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduced) {
+      _hop.stop();
+      _idle.stop();
+      return;
+    }
+    if (!_hop.isAnimating && _hop.value == 0) _hop.forward();
+    if (FoodMascot.loop && !_idle.isAnimating) {
+      _idle.value = widget.phase % 1.0;
+      _idle.repeat();
+    }
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _hop.dispose();
+    _idle.dispose();
     super.dispose();
   }
 
@@ -55,32 +81,51 @@ class _FoodMascotState extends State<FoodMascot>
   Widget build(BuildContext context) {
     final s = widget.size;
     return GestureDetector(
-      onTap: () => _c.forward(from: 0),
-      child: SizedBox(
-        width: s,
-        height: s,
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (_, __) {
-            final v = _c.value;
-            final running = _c.isAnimating;
-            final t = (v * widget.cycles + widget.phase) % 1.0;
-            // amplitudo memudar di akhir supaya berhenti dalam posisi diam
-            final env = !running ? 0.0 : (v < 0.85 ? 1.0 : (1 - v) / 0.15);
-            final hop = math.sin(t * math.pi).abs() * env;
-            final squash = math.cos(t * 2 * math.pi) * 0.05 * env;
-            final blink = running && t > 0.55 && t < 0.68;
-            return Transform.translate(
-              offset: Offset(0, -hop * s * 0.12),
-              child: Transform(
-                alignment: Alignment.bottomCenter,
-                transform: Matrix4.diagonal3Values(1 + squash, 1 - squash, 1),
-                child: CustomPaint(
-                  painter: _MascotPainter(widget.kind, blink: blink),
+      onTap: _reduced ? null : () => _hop.forward(from: 0),
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: s,
+          height: s,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_hop, _idle]),
+            builder: (_, __) {
+              // lompatan besar: amplitudo memudar di akhir
+              final v = _hop.value;
+              final hopping = _hop.isAnimating;
+              final t = (v * widget.cycles + widget.phase) % 1.0;
+              final env = !hopping ? 0.0 : (v < 0.85 ? 1.0 : (1 - v) / 0.15);
+              final bigHop = math.sin(t * math.pi).abs() * env;
+              final bigSquash = math.cos(t * 2 * math.pi) * 0.05 * env;
+
+              // idle: napas (squash kecil), lompat kecil, goyang kiri-kanan
+              final idleOn = _idle.isAnimating;
+              final i = _idle.value * 2 * math.pi;
+              final breathe = idleOn ? math.sin(i * 2) * 0.025 : 0.0;
+              final bob = idleOn ? math.max(0.0, math.sin(i * 2)) * 0.04 : 0.0;
+              final sway = idleOn ? math.sin(i) * 0.06 : 0.0; // radian (±3,4°)
+              // kedip sekali per siklus idle, dan sesekali saat melompat
+              final blink =
+                  (idleOn && _idle.value > 0.62 && _idle.value < 0.67) ||
+                      (hopping && t > 0.55 && t < 0.68);
+
+              final squash = bigSquash + breathe;
+              return Transform.translate(
+                offset: Offset(0, -(bigHop * 0.12 + bob) * s),
+                child: Transform.rotate(
+                  angle: sway * (1 - env),
+                  alignment: Alignment.bottomCenter,
+                  child: Transform(
+                    alignment: Alignment.bottomCenter,
+                    transform:
+                        Matrix4.diagonal3Values(1 + squash, 1 - squash, 1),
+                    child: CustomPaint(
+                      painter: _MascotPainter(widget.kind, blink: blink),
+                    ),
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

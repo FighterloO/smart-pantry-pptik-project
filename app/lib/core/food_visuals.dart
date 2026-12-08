@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../data/reference_data.dart';
+import 'ingredient_art.dart';
 
 /// Tampilan bahan & resep: simbol makanan (emoji) + warna kategori.
 /// Hanya emoji Unicode ≤ 13 agar tampil di Android 8+; bahan tanpa emoji (tahu, tempe,
-/// bumbu) memakai ikon kategori.
+/// rempah, bumbu botol) memakai gambar vektor [IngredientArt], lalu ikon kategori.
 class FoodLook {
   const FoodLook({this.emoji, required this.icon, required this.color});
 
@@ -106,7 +107,9 @@ class IngredientAvatar extends StatelessWidget {
       child: look.emoji != null
           ? Text(look.emoji!,
               style: TextStyle(fontSize: size * 0.52, height: 1.1))
-          : Icon(look.icon, size: size * 0.52, color: look.color),
+          : hasIngredientArt(catalogId)
+              ? IngredientArt(catalogId!, size: size * 0.7)
+              : Icon(look.icon, size: size * 0.52, color: look.color),
     );
   }
 }
