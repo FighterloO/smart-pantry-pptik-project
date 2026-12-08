@@ -1,10 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../core/expiry.dart';
+
+/// Zona waktu IANA dari selisih jam HP terhadap UTC: WIB (+7), WITA (+8), WIT (+9).
+/// Menggantikan plugin flutter_timezone (versi lamanya gagal dibangun di Gradle terbaru).
+/// Selisih lain (HP di luar Indonesia) memakai Asia/Jakarta.
+String indonesiaZoneFor(Duration offset) => switch (offset.inMinutes) {
+      480 => 'Asia/Makassar',
+      540 => 'Asia/Jayapura',
+      _ => 'Asia/Jakarta',
+    };
 
 /// Pengingat H-2 dengan notifikasi lokal terjadwal (tanpa server, tanpa internet).
 class NotificationService {
@@ -28,8 +36,8 @@ class NotificationService {
   Future<void> init({void Function(String? payload)? onTap}) async {
     try {
       tzdata.initializeTimeZones();
-      final name = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(name));
+      tz.setLocalLocation(
+          tz.getLocation(indonesiaZoneFor(DateTime.now().timeZoneOffset)));
     } catch (_) {
       tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
     }

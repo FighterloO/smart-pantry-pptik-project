@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartpantry/core/expiry.dart';
 import 'package:smartpantry/core/money.dart';
+import 'package:smartpantry/services/notification_service.dart';
 
 void main() {
   group('kedaluwarsa', () {
@@ -78,5 +79,12 @@ void main() {
       expect(roundTo100(3449), 3400);
       expect(roundTo100(3450), 3500);
     });
+  });
+
+  test('zona waktu Indonesia dari selisih jam HP', () {
+    expect(indonesiaZoneFor(const Duration(hours: 7)), 'Asia/Jakarta');
+    expect(indonesiaZoneFor(const Duration(hours: 8)), 'Asia/Makassar');
+    expect(indonesiaZoneFor(const Duration(hours: 9)), 'Asia/Jayapura');
+    expect(indonesiaZoneFor(Duration.zero), 'Asia/Jakarta');
   });
 }
