@@ -169,8 +169,7 @@ class RecipesPage extends ConsumerWidget {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
             child: Row(children: [
-              const Text('Bumbu:',
-                  style: TextStyle(fontWeight: FontWeight.w700)),
+              const Icon(Icons.blender_outlined, size: 20),
               const SizedBox(width: 8),
               for (final b in [null, ...bumbus.values])
                 Padding(

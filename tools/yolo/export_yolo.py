@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
 from pathlib import Path
 
 # Teks prompt (bahasa Inggris, lebih dikenal model) -> catalogId di catalog.csv
@@ -75,7 +76,16 @@ def main() -> None:
             found = [names[int(c)] for c in r.boxes.cls]
             print(f"{Path(r.path).name}: {found}")
 
-    out = model.export(format="tflite", imgsz=args.imgsz)
+    if platform.system() == "Windows":
+        # Ultralytics >= 8.4.83 mengalihkan format='tflite' ke 'litert' (hanya Linux/macOS).
+        # Ekspor saved_model (onnx2tf) jalan di Windows dan ikut menghasilkan *_float16.tflite (+ metadata).
+        # tf_wrapper: kotak keluaran ternormalisasi 0-1 seperti ekspor tflite/litert (dibutuhkan YOLO('*.tflite')).
+        from ultralytics.utils.export.tensorflow import tf_wrapper
+
+        tf_wrapper(model.model)
+        out = next(Path(model.export(format="saved_model", imgsz=args.imgsz)).glob("*_float16.tflite"))
+    else:
+        out = model.export(format="tflite", imgsz=args.imgsz)
     print("TFLite:", out)
 
     Path("labels.json").write_text(

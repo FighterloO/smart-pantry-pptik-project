@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/mascots.dart';
 import '../../../app/motion.dart';
 import '../../../app/theme.dart';
 import '../../../core/expiry.dart';
@@ -9,6 +10,7 @@ import '../../../core/food_visuals.dart';
 import '../../../data/db/database.dart';
 import '../../../data/reference_data.dart';
 import '../../../services/notification_service.dart';
+import '../../scan/presentation/add_sheet.dart';
 
 /// Tab Dapur: inventaris terurut dari yang paling dekat kedaluwarsa.
 class PantryPage extends ConsumerStatefulWidget {
@@ -133,16 +135,18 @@ class _PantryTile extends ConsumerWidget {
 
     return Dismissible(
       key: ValueKey(item.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        color: AppColors.daun,
-        child:
-            const Text('Tandai dipakai', style: TextStyle(color: Colors.white)),
-      ),
-      onDismissed: (_) =>
-          applyPantryAction(context, ref, item, PantryAction.used),
+      // geser kiri = dipakai, geser kanan = hapus (ikon saja; bisa diurungkan)
+      background: const _SwipeBg(
+          action: PantryAction.delete, alignment: Alignment.centerLeft),
+      secondaryBackground: const _SwipeBg(
+          action: PantryAction.used, alignment: Alignment.centerRight),
+      onDismissed: (dir) => applyPantryAction(
+          context,
+          ref,
+          item,
+          dir == DismissDirection.startToEnd
+              ? PantryAction.delete
+              : PantryAction.used),
       child: Card(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
@@ -167,7 +171,7 @@ class _PantryTile extends ConsumerWidget {
             ),
             IconButton(
               tooltip: 'Pilihan untuk ${item.name}',
-              icon: const Icon(Icons.more_vert),
+              icon: const Icon(Icons.more_horiz),
               onPressed: () => _showActions(context, ref),
             ),
           ]),
@@ -181,28 +185,29 @@ class _PantryTile extends ConsumerWidget {
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(item.name,
-                style: Theme.of(ctx)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800)),
-          ),
-          for (final a in PantryAction.values)
-            ListTile(
-              leading: Icon(a.icon, color: a.danger ? AppColors.cabai : null),
-              title: Text(a.label,
-                  style: a.danger
-                      ? const TextStyle(
-                          color: AppColors.cabai, fontWeight: FontWeight.w700)
-                      : null),
-              subtitle: Text(a.hint),
-              onTap: () => Navigator.pop(ctx, a),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              IngredientAvatar(
+                  catalogId: item.catalogId, category: null, size: 36),
+              const SizedBox(width: 10),
+              Text(item.name,
+                  style: Theme.of(ctx)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800)),
+            ]),
+            const SizedBox(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (final a in PantryAction.values)
+                  _RoundAction(action: a, onTap: () => Navigator.pop(ctx, a)),
+              ],
             ),
-          const SizedBox(height: 8),
-        ]),
+          ]),
+        ),
       ),
     );
     if (action != null && context.mounted) {
@@ -212,19 +217,64 @@ class _PantryTile extends ConsumerWidget {
 }
 
 enum PantryAction {
-  used('Sudah dipakai / dimasak', 'Keluar dari daftar, tercatat dipakai',
-      Icons.check_circle_outline),
-  discarded('Dibuang (busuk/rusak)', 'Keluar dari daftar, tercatat terbuang',
-      Icons.delete_sweep_outlined),
-  delete('Hapus', 'Salah input: hapus permanen', Icons.delete_outline,
-      danger: true);
+  used('Dipakai', Icons.check_rounded, AppColors.daun),
+  discarded('Basi', Icons.compost_rounded, Color(0xFF9C6B3A)),
+  delete('Hapus', Icons.delete_rounded, AppColors.cabai);
 
-  const PantryAction(this.label, this.hint, this.icon, {this.danger = false});
+  const PantryAction(this.label, this.icon, this.color);
 
   final String label;
-  final String hint;
   final IconData icon;
-  final bool danger;
+  final Color color;
+}
+
+class _RoundAction extends StatelessWidget {
+  const _RoundAction({required this.action, required this.onTap});
+
+  final PantryAction action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          PopIn(
+            child: CircleAvatar(
+              radius: 32,
+              backgroundColor: action.color.withValues(alpha: 0.14),
+              child: Icon(action.icon, color: action.color, size: 32),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(action.label,
+              style:
+                  TextStyle(color: action.color, fontWeight: FontWeight.w800)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _SwipeBg extends StatelessWidget {
+  const _SwipeBg({required this.action, required this.alignment});
+
+  final PantryAction action;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        alignment: alignment,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        decoration: BoxDecoration(
+          color: action.color,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Icon(action.icon, color: Colors.white, size: 30),
+      );
 }
 
 /// Jalankan aksi pada bahan + SnackBar "Urungkan" (semua aksi bisa dibatalkan).
@@ -244,8 +294,8 @@ Future<void> applyPantryAction(BuildContext context, WidgetRef ref,
     await NotificationService.instance.cancel(item.notifId!);
   }
   final done = switch (action) {
-    PantryAction.used => 'ditandai dipakai',
-    PantryAction.discarded => 'ditandai dibuang',
+    PantryAction.used => '✓',
+    PantryAction.discarded => 'dibuang',
     PantryAction.delete => 'dihapus',
   };
   messenger
@@ -285,7 +335,7 @@ class _SoonBanner extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  '$count bahan perlu dimasak hari ini atau besok',
+                  '$count segera dimasak',
                   style: const TextStyle(
                       color: AppColors.cabai, fontWeight: FontWeight.w700),
                 ),
@@ -310,16 +360,24 @@ class _EmptyState extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const AppIllustration(size: 128),
-          const SizedBox(height: 20),
-          const Text('Dapur masih kosong',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          const Text('Foto belanjaanmu atau tambah bahan secara manual.',
-              textAlign: TextAlign.center),
+          const MascotParade(size: 64),
           const SizedBox(height: 16),
-          FilledButton(
-              onPressed: onAdd, child: const Text('Tambah bahan pertama')),
+          const Text('Dapur kosong',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 16),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            FilledButton.icon(
+              onPressed: () => showAddSheet(context),
+              icon: const Icon(Icons.photo_camera_rounded),
+              label: const Text('Scan'),
+            ),
+            const SizedBox(width: 10),
+            OutlinedButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.edit_rounded),
+              label: const Text('Ketik'),
+            ),
+          ]),
         ]),
       ),
     );

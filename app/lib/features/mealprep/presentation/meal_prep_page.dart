@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/mascots.dart';
 import '../../../app/motion.dart';
 import '../../../core/food_visuals.dart';
 import '../../../core/units.dart';
@@ -47,13 +48,15 @@ class _BumbuPicker extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        Text('Bikin bumbu sekali, masak banyak menu',
-            style: theme.textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        const Text(
-            'Pilih bumbu dasar, lalu pilih masakan untuk beberapa hari ke depan. '
-            'SmartPantry menghitung total bumbunya, daftar belanja, dan urutan kerjanya.'),
+        Row(children: [
+          Expanded(
+            child: Text('1 bumbu,\nbanyak menu',
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w900, height: 1.15)),
+          ),
+          const MascotParade(
+              kinds: [Mascot.cabai, Mascot.toples, Mascot.tomat], size: 50),
+        ]),
         const SizedBox(height: 16),
         for (var i = 0; i < list.length; i++)
           FadeSlideIn(
@@ -113,15 +116,16 @@ class BumbuCard extends StatelessWidget {
                   Text(bumbu.name,
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 2),
-                  Text(bumbu.summary,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall),
-                  const SizedBox(height: 4),
-                  Text('$recipeCount masakan',
-                      style:
-                          TextStyle(color: color, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  PasteIcons(bumbu: bumbu),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    Icon(Icons.restaurant_menu, size: 16, color: color),
+                    const SizedBox(width: 4),
+                    Text('$recipeCount',
+                        style: TextStyle(
+                            color: color, fontWeight: FontWeight.w900)),
+                  ]),
                 ],
               ),
             ),
@@ -130,6 +134,28 @@ class BumbuCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Bahan bumbu sebagai deretan ikon kecil (pengganti teks ringkasan).
+class PasteIcons extends ConsumerWidget {
+  const PasteIcons({super.key, required this.bumbu, this.size = 26});
+
+  final Bumbu bumbu;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final catalog =
+        ref.watch(referenceDataProvider).valueOrNull?.catalog ?? const {};
+    return Wrap(spacing: 4, runSpacing: 4, children: [
+      for (final id in bumbu.paste)
+        Tooltip(
+          message: catalog[id]?.name ?? id,
+          child: IngredientAvatar(
+              catalogId: id, category: catalog[id]?.category, size: size),
+        ),
+    ]);
   }
 }
 
@@ -174,10 +200,15 @@ class _BumbuRecipesPageState extends ConsumerState<BumbuRecipesPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          Text(bumbu.summary),
-          const SizedBox(height: 12),
-          Text('Pilih masakan (${picked.length} dipilih)',
-              style: const TextStyle(fontWeight: FontWeight.w800)),
+          PasteIcons(bumbu: bumbu, size: 34),
+          const SizedBox(height: 14),
+          Row(children: [
+            Icon(Icons.checklist_rounded, color: color),
+            const SizedBox(width: 6),
+            Text('${picked.length}',
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.w900, fontSize: 16)),
+          ]),
           const SizedBox(height: 8),
           for (final r in recipes)
             Padding(
@@ -224,9 +255,8 @@ class _BumbuRecipesPageState extends ConsumerState<BumbuRecipesPage> {
                     if (context.mounted) context.go('/prep');
                   },
             icon: const Icon(Icons.check),
-            label: Text(picked.isEmpty
-                ? 'Pilih minimal 1 masakan'
-                : 'Buat rencana ${picked.length} masakan'),
+            label: Text(
+                picked.isEmpty ? 'Pilih masakan' : 'Mulai (${picked.length})'),
           ),
         ),
       ),
@@ -245,8 +275,8 @@ class _BumbuRecipesPageState extends ConsumerState<BumbuRecipesPage> {
             now: now)
         .missingRequired;
     return missing.isEmpty
-        ? '$base · bahan lengkap'
-        : '$base · kurang ${missing.map((n) => n.name).join(', ')}';
+        ? '$base · ✓'
+        : '$base · −${missing.map((n) => n.name).join(', ')}';
   }
 }
 
@@ -300,15 +330,15 @@ class _PlanViewState extends ConsumerState<_PlanView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Rencana ${bumbu.name}',
+              Text(bumbu.name,
                   style: const TextStyle(
                       color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.w800)),
               const SizedBox(height: 2),
-              Text(
-                  '${recipes.length} masakan · $doneCount dari $steps langkah selesai',
-                  style: const TextStyle(color: Colors.white)),
+              Text('$doneCount / $steps',
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               ClipRRect(
                 borderRadius: BorderRadius.circular(99),
@@ -327,7 +357,7 @@ class _PlanViewState extends ConsumerState<_PlanView> {
         // Langkah 1: bumbu
         _StepHeader(
           number: 1,
-          title: 'Buat ${bumbu.name.toLowerCase()} sekali',
+          title: 'Buat bumbu',
           done: plan.done.contains('bumbu'),
           color: color,
           onToggle: () => notifier.toggleDone('bumbu'),
@@ -339,8 +369,12 @@ class _PlanViewState extends ConsumerState<_PlanView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Bahan bumbu (total semua masakan)',
-                    style: TextStyle(fontWeight: FontWeight.w800)),
+                const Row(children: [
+                  Icon(Icons.shopping_basket_outlined, size: 18),
+                  SizedBox(width: 6),
+                  Text('Total bahan',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                ]),
                 const SizedBox(height: 6),
                 for (final l in totals)
                   Padding(
@@ -357,8 +391,11 @@ class _PlanViewState extends ConsumerState<_PlanView> {
                     ]),
                   ),
                 const Divider(height: 22),
-                const Text('Cara membuat',
-                    style: TextStyle(fontWeight: FontWeight.w800)),
+                const Row(children: [
+                  Icon(Icons.blender_outlined, size: 18),
+                  SizedBox(width: 6),
+                  Text('Cara', style: TextStyle(fontWeight: FontWeight.w800)),
+                ]),
                 const SizedBox(height: 4),
                 for (var i = 0; i < bumbu.steps.length; i++)
                   Padding(
@@ -382,7 +419,7 @@ class _PlanViewState extends ConsumerState<_PlanView> {
         // Langkah 2: masak
         _StepHeader(
           number: 2,
-          title: 'Masak tiap menu pakai bumbu itu',
+          title: 'Masak',
           color: color,
         ),
         const SizedBox(height: 8),
@@ -402,8 +439,12 @@ class _PlanViewState extends ConsumerState<_PlanView> {
                         decoration: plan.done.contains(r.id)
                             ? TextDecoration.lineThrough
                             : null)),
-                subtitle: Text(
-                    'Pakai ±${((shares[r.id] ?? 0) * 100).round()}% bumbu · ${r.minutes} mnt'),
+                subtitle: Row(children: [
+                  Icon(Icons.blender_outlined, size: 14, color: color),
+                  Text(' ${((shares[r.id] ?? 0) * 100).round()}%   '),
+                  const Icon(Icons.schedule, size: 14),
+                  Text(' ${r.minutes} mnt'),
+                ]),
                 trailing: Checkbox(
                   value: plan.done.contains(r.id),
                   activeColor: color,
@@ -414,26 +455,32 @@ class _PlanViewState extends ConsumerState<_PlanView> {
           ),
         const SizedBox(height: 12),
 
-        FilledButton.icon(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-          onPressed: _busy ? null : () => _addShortage(recipes),
-          icon: const Icon(Icons.add_shopping_cart),
-          label: const Text('Tambah kekurangan ke belanja'),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          style:
-              OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          onPressed: () => context.go('/prep/bumbu/${bumbu.id}'),
-          icon: const Icon(Icons.edit_outlined),
-          label: const Text('Ubah pilihan masakan'),
-        ),
-        TextButton(
-          onPressed: () => _finish(context),
-          child: Text(doneCount == steps
-              ? 'Selesai, buat rencana baru'
-              : 'Hapus rencana ini'),
-        ),
+        Row(children: [
+          Expanded(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52)),
+              onPressed: _busy ? null : () => _addShortage(recipes),
+              icon: const Icon(Icons.add_shopping_cart),
+              label: const Text('Belanja'),
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton.filledTonal(
+            tooltip: 'Ubah masakan',
+            iconSize: 26,
+            onPressed: () => context.go('/prep/bumbu/${bumbu.id}'),
+            icon: const Icon(Icons.edit_rounded),
+          ),
+          IconButton.filledTonal(
+            tooltip: doneCount == steps ? 'Selesai' : 'Hapus rencana',
+            iconSize: 26,
+            onPressed: () => _finish(context),
+            icon: Icon(doneCount == steps
+                ? Icons.celebration_rounded
+                : Icons.delete_outline_rounded),
+          ),
+        ]),
       ],
     );
   }
@@ -460,8 +507,8 @@ class _PlanViewState extends ConsumerState<_PlanView> {
         prices: data.prices,
       );
       if (lines.isEmpty) {
-        messenger.showSnackBar(const SnackBar(
-            content: Text('Semua bahan sudah ada di dapur. Siap masak!')));
+        messenger
+            .showSnackBar(const SnackBar(content: Text('✓ Semua bahan ada')));
         return;
       }
       await ref.read(shoppingRepositoryProvider).addLines(
@@ -472,7 +519,7 @@ class _PlanViewState extends ConsumerState<_PlanView> {
           );
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(
-        content: Text('${lines.length} bahan masuk daftar belanja'),
+        content: Text('🛒 +${lines.length} bahan'),
         action: SnackBarAction(
             label: 'Lihat', onPressed: () => router.go('/belanja')),
       ));

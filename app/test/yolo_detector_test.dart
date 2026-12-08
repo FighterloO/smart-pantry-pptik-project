@@ -303,17 +303,18 @@ void main() {
       expect(d, isA<UnavailableDetector>());
     });
 
-    test('provider: tanpa model di aset -> UnavailableDetector', () async {
+    test('provider: YoloDetector hanya bila model ada di aset', () async {
+      // Model di-gitignore: di CI tidak ada, di laptop tim bisa ada.
+      final hasModel = await assetExists(yoloModelAsset);
       final c = ProviderContainer();
       addTearDown(c.dispose);
       final d = await c.read(objectDetectorProvider.future);
-      expect(d, isA<UnavailableDetector>());
+      expect(d, hasModel ? isA<YoloDetector>() : isA<UnavailableDetector>());
     });
 
-    test('assetExists membaca AssetManifest (model belum ada di repo)',
-        () async {
+    test('assetExists membaca AssetManifest', () async {
       expect(await assetExists('assets/data/catalog.json'), isTrue);
-      expect(await assetExists(yoloModelAsset), isFalse);
+      expect(await assetExists('assets/models/tidak_ada.tflite'), isFalse);
     });
   });
 }

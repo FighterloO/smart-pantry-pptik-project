@@ -57,9 +57,14 @@ Aplikasi memakai plugin `ultralytics_yolo` (^0.8.2, AGPL-3.0) lewat `app/lib/ser
 Tanpa model, aplikasi tetap jalan: LLM mencari bahan sendiri (mode identify).
 
 1. Ambil `.tflite` model pemenang dari `yolo_out/` (notebook) atau keluaran `export_yolo.py`
-   (mis. `bahan_world_saved_model/bahan_world_float16.tflite`). Ekspor bawaan Ultralytics
-   (`format='tflite'`) sudah cukup; plugin membaca tata letak NHWC (onnx2tf) maupun NCHW (`format='litert'`),
-   dan keluaran biasa maupun end-to-end (NMS di dalam model).
+   (mis. `bahan_world_saved_model/bahan_world_float16.tflite`). Plugin membaca tata letak NHWC (onnx2tf)
+   maupun NCHW (`format='litert'`), dan keluaran biasa maupun end-to-end (NMS di dalam model).
+   - Linux/Colab: `export_yolo.py` memakai `format='tflite'`.
+   - Windows: sejak Ultralytics 8.4.83 `format='tflite'` dialihkan ke `litert` (hanya Linux/macOS), jadi
+     `export_yolo.py` memakai `format='saved_model'` (onnx2tf → `*_float16.tflite`) plus `tf_wrapper` agar
+     kotak keluar 0–1. Perlu venv Python 3.12 dengan `tensorflow`, `tf_keras`, `onnx2tf` (`--no-deps`),
+     `onnx`, `onnxslim`, `onnxruntime`, `onnx_graphsurgeon`, `sng4onnx`. Model yang dipakai sekarang:
+     `yolov8s-worldv2.pt`, 640 px, ±25 MB (float16).
 2. Ganti namanya persis menjadi `bahan_yolo.tflite` dan salin ke `app/assets/models/`.
 3. Salin `labels.json` ke `app/assets/models/labels.json`. Format: `{"0": "tomat", "1": "cabai_merah", ...}`,
    indeks = urutan `CLASSES` (sama dengan urutan kelas di model), nilai = `catalogId` yang ada di `catalog.json`.
