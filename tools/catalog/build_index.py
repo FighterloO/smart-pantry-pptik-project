@@ -1,7 +1,7 @@
 """Bangun data referensi SmartPantry (Bagian 6.6 planning).
 
-Masukan  : tools/catalog/data/{catalog.csv, recipes.json, prices.csv, models.json}
-Keluaran : app/assets/data/{catalog,recipes,prices,models}.json  (dibundel di APK)
+Masukan  : tools/catalog/data/{catalog.csv, recipes.json, bumbu.json, prices.csv, models.json}
+Keluaran : app/assets/data/{catalog,recipes,bumbu,prices,models}.json  (dibundel di APK)
            data/{prices,models}.json                            (diunduh app via tombol "Perbarui")
 
 Pemakaian:
@@ -114,6 +114,24 @@ def read_recipes(catalog_ids: set[str]) -> list[dict]:
     return recipes
 
 
+def read_bumbu(catalog_ids: set[str], recipes: list[dict]) -> dict:
+    data = json.loads((SRC / "bumbu.json").read_text(encoding="utf-8"))
+    ids = set()
+    for b in data["items"]:
+        if b["id"] in ids:
+            raise ValidationError(f"bumbu.json: id duplikat '{b['id']}'")
+        ids.add(b["id"])
+        if not b.get("name") or not b.get("paste") or not b.get("steps"):
+            raise ValidationError(f"bumbu.json '{b['id']}': name, paste, dan steps wajib diisi")
+        for cid in b["paste"]:
+            if cid not in catalog_ids:
+                raise ValidationError(f"bumbu.json '{b['id']}': bahan '{cid}' tidak ada di katalog")
+    for r in recipes:
+        if r.get("bumbu") and r["bumbu"] not in ids:
+            raise ValidationError(f"recipes.json '{r['id']}': bumbu '{r['bumbu']}' tidak ada di bumbu.json")
+    return {"items": data["items"]}
+
+
 def read_prices(catalog: dict[str, dict]) -> dict:
     catalog_ids = set(catalog)
     items = {}
@@ -196,6 +214,7 @@ def main() -> None:
         catalog = read_catalog()
         ids = {c["id"] for c in catalog}
         recipes = read_recipes(ids)
+        bumbu = read_bumbu(ids, recipes)
         prices = read_prices({c["id"]: c for c in catalog})
     except ValidationError as e:
         raise SystemExit(f"VALIDASI GAGAL: {e}")
@@ -216,6 +235,7 @@ def main() -> None:
     print("Validasi lulus. Menulis keluaran:")
     write(APP_ASSETS / "catalog.json", {"meta": meta, "items": catalog})
     write(APP_ASSETS / "recipes.json", {"meta": meta, "items": recipes})
+    write(APP_ASSETS / "bumbu.json", bumbu)
     write(APP_ASSETS / "prices.json", prices)
     write(APP_ASSETS / "models.json", models)
     write(PUBLIC_DATA / "prices.json", prices)

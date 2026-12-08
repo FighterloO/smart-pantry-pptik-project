@@ -100,6 +100,9 @@ const completeCoverage = 0.6;
 final recipeFilterProvider =
     StateProvider<RecipeFilter>((ref) => RecipeFilter.urgent);
 
+/// Filter bumbu dasar (null = semua). Lihat bumbu.json.
+final recipeBumbuProvider = StateProvider<String?>((ref) => null);
+
 /// Terapkan filter tab Resep pada daftar yang sudah diurutkan skor.
 List<(Recipe, ScoredRecipe)> applyRecipeFilter(
   List<(Recipe, ScoredRecipe)> ranked,
@@ -135,6 +138,9 @@ class RecipesPage extends ConsumerWidget {
     final catalog =
         ref.watch(referenceDataProvider).valueOrNull?.catalog ?? const {};
     final filter = ref.watch(recipeFilterProvider);
+    final bumbuFilter = ref.watch(recipeBumbuProvider);
+    final bumbus =
+        ref.watch(referenceDataProvider).valueOrNull?.bumbu ?? const {};
     final costs = filter == RecipeFilter.cheap
         ? ref.watch(recipeCostsProvider)
         : const <String, RecipeCost>{};
@@ -158,12 +164,41 @@ class RecipesPage extends ConsumerWidget {
               ),
           ]),
         ),
+        if (bumbus.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            child: Row(children: [
+              const Text('Bumbu:',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(width: 8),
+              for (final b in [null, ...bumbus.values])
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: FilterChip(
+                    label: Text(b == null
+                        ? 'Semua'
+                        : b.name.replaceFirst('Bumbu ', '').split(' (').first),
+                    selected: bumbuFilter == b?.id,
+                    selectedColor: b == null
+                        ? null
+                        : Color(b.color).withValues(alpha: 0.25),
+                    showCheckmark: false,
+                    onSelected: (_) =>
+                        ref.read(recipeBumbuProvider.notifier).state = b?.id,
+                  ),
+                ),
+            ]),
+          ),
         Expanded(
           child: ranked.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text('Gagal memuat resep: $e')),
             data: (all) {
-              final list = applyRecipeFilter(all, filter, costs);
+              final list = applyRecipeFilter(all, filter, costs)
+                  .where(
+                      (e) => bumbuFilter == null || e.$1.bumbu == bumbuFilter)
+                  .toList();
               if (list.isEmpty) {
                 return const Center(
                   child: Padding(
@@ -184,7 +219,8 @@ class RecipesPage extends ConsumerWidget {
                       s.missing.map((id) => catalog[id]?.name ?? id).join(', ');
                   final cost = costs[recipe.id];
                   return FadeSlideIn(
-                    key: ValueKey('fade-${filter.name}-${recipe.id}'),
+                    key: ValueKey(
+                        'fade-${filter.name}-$bumbuFilter-${recipe.id}'),
                     index: i,
                     child: _RecipeCard(
                       recipe: recipe,

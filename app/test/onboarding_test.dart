@@ -15,9 +15,10 @@ void main() {
       expect(onboardingRedirect(done: false, location: '/onboarding'), isNull);
     });
 
-    test('sudah onboarding: /onboarding dialihkan ke /dapur, lainnya tetap',
+    test('sudah onboarding: /onboarding dialihkan ke /beranda, lainnya tetap',
         () {
-      expect(onboardingRedirect(done: true, location: '/onboarding'), '/dapur');
+      expect(
+          onboardingRedirect(done: true, location: '/onboarding'), '/beranda');
       expect(onboardingRedirect(done: true, location: '/belanja'), isNull);
     });
   });
@@ -48,7 +49,7 @@ void main() {
               },
             ),
           ),
-          GoRoute(path: '/dapur', builder: (_, __) => const Text('DAPUR')),
+          GoRoute(path: '/beranda', builder: (_, __) => const Text('DAPUR')),
           GoRoute(path: '/atur', builder: (_, __) => const Text('ATUR')),
         ],
       );

@@ -28,7 +28,18 @@ class _PantryPageState extends ConsumerState<PantryPage> {
     final now = DateTime.now();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Dapurku')),
+      appBar: AppBar(
+        // Dapurku dibuka dari Beranda; tombol kembali selalu ke Beranda.
+        leading: BackButton(onPressed: () => context.go('/beranda')),
+        title: const Text('Dapurku'),
+        actions: [
+          IconButton(
+            tooltip: 'Tambah bahan',
+            icon: const Icon(Icons.add),
+            onPressed: () => context.go('/dapur/tambah'),
+          ),
+        ],
+      ),
       body: pantry.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Gagal membuka data: $e')),
@@ -130,34 +141,124 @@ class _PantryTile extends ConsumerWidget {
         child:
             const Text('Tandai dipakai', style: TextStyle(color: Colors.white)),
       ),
-      onDismissed: (_) async {
-        await ref.read(databaseProvider).setPantryStatus(item.id, 'used');
-        if (item.notifId != null) {
-          await NotificationService.instance.cancel(item.notifId!);
-        }
-      },
+      onDismissed: (_) =>
+          applyPantryAction(context, ref, item, PantryAction.used),
       child: Card(
         margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         child: ListTile(
+          onTap: () => _showActions(context, ref),
           leading:
               IngredientAvatar(catalogId: item.catalogId, category: category),
           title: Text(item.name,
               style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('$qty ${item.unit} · ${item.storage}'),
-          trailing: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(99),
+          contentPadding: const EdgeInsets.only(left: 16, right: 4),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(99),
+              ),
+              // Status selalu ditulis sebagai teks, tidak hanya warna.
+              child: Text(labelFor(d),
+                  style: TextStyle(color: color, fontWeight: FontWeight.w700)),
             ),
-            // Status selalu ditulis sebagai teks, tidak hanya warna.
-            child: Text(labelFor(d),
-                style: TextStyle(color: color, fontWeight: FontWeight.w700)),
-          ),
+            IconButton(
+              tooltip: 'Pilihan untuk ${item.name}',
+              icon: const Icon(Icons.more_vert),
+              onPressed: () => _showActions(context, ref),
+            ),
+          ]),
         ),
       ),
     );
   }
+
+  Future<void> _showActions(BuildContext context, WidgetRef ref) async {
+    final action = await showModalBottomSheet<PantryAction>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+            child: Text(item.name,
+                style: Theme.of(ctx)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800)),
+          ),
+          for (final a in PantryAction.values)
+            ListTile(
+              leading: Icon(a.icon, color: a.danger ? AppColors.cabai : null),
+              title: Text(a.label,
+                  style: a.danger
+                      ? const TextStyle(
+                          color: AppColors.cabai, fontWeight: FontWeight.w700)
+                      : null),
+              subtitle: Text(a.hint),
+              onTap: () => Navigator.pop(ctx, a),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (action != null && context.mounted) {
+      await applyPantryAction(context, ref, item, action);
+    }
+  }
+}
+
+enum PantryAction {
+  used('Sudah dipakai / dimasak', 'Keluar dari daftar, tercatat dipakai',
+      Icons.check_circle_outline),
+  discarded('Dibuang (busuk/rusak)', 'Keluar dari daftar, tercatat terbuang',
+      Icons.delete_sweep_outlined),
+  delete('Hapus', 'Salah input: hapus permanen', Icons.delete_outline,
+      danger: true);
+
+  const PantryAction(this.label, this.hint, this.icon, {this.danger = false});
+
+  final String label;
+  final String hint;
+  final IconData icon;
+  final bool danger;
+}
+
+/// Jalankan aksi pada bahan + SnackBar "Urungkan" (semua aksi bisa dibatalkan).
+Future<void> applyPantryAction(BuildContext context, WidgetRef ref,
+    PantryItem item, PantryAction action) async {
+  final db = ref.read(databaseProvider);
+  final messenger = ScaffoldMessenger.of(context);
+  switch (action) {
+    case PantryAction.used:
+      await db.setPantryStatus(item.id, 'used');
+    case PantryAction.discarded:
+      await db.setPantryStatus(item.id, 'discarded');
+    case PantryAction.delete:
+      await db.deletePantryItem(item.id);
+  }
+  if (item.notifId != null) {
+    await NotificationService.instance.cancel(item.notifId!);
+  }
+  final done = switch (action) {
+    PantryAction.used => 'ditandai dipakai',
+    PantryAction.discarded => 'ditandai dibuang',
+    PantryAction.delete => 'dihapus',
+  };
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text('${item.name} $done'),
+      action: SnackBarAction(
+        label: 'Urungkan',
+        // Pulihkan baris apa adanya (status aktif). Pengingat dijadwalkan ulang
+        // saat aplikasi dibuka berikutnya.
+        onPressed: () => db.restorePantryItem(item),
+      ),
+    ));
 }
 
 /// Banner merah lembut: bahan yang kedaluwarsa hari ini/besok. Ketuk = filter "Segera".

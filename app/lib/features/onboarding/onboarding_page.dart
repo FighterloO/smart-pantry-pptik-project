@@ -70,7 +70,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Future<void> _finish({bool toSettings = false}) async {
     await _gate.complete();
     if (!mounted) return;
-    context.go(toSettings ? '/atur' : '/dapur');
+    context.go(toSettings ? '/atur' : '/beranda');
   }
 
   @override

@@ -20,7 +20,8 @@
         "Masukkan bayam dan tomat, beri garam dan gula, masak 2-3 menit lalu angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "sayur_bening_bayam.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "sayur_bening_bayam.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "sayur_sop",
@@ -44,7 +45,8 @@
         "Masukkan kubis, daun bawang, seledri, merica, dan garam, masak 5 menit lalu angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "sayur_sop.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "sayur_sop.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "tumis_kangkung",
@@ -69,7 +71,8 @@
         "Angkat begitu kangkung layu agar warnanya tetap hijau."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tumis_kangkung.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tumis_kangkung.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "cah_sawi_hijau",
@@ -93,7 +96,8 @@
         "Aduk sampai sawi layu, cicipi, lalu angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "cah_sawi_hijau.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "cah_sawi_hijau.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "tumis_buncis_wortel",
@@ -119,7 +123,8 @@
         "Masak sambil diaduk sampai sayur matang tetapi masih renyah."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tumis_buncis_wortel.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tumis_buncis_wortel.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "sayur_asem",
@@ -150,7 +155,8 @@
         "Cicipi rasa asam manisnya, lalu angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "sayur_asem.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "sayur_asem.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "sayur_lodeh",
@@ -181,7 +187,8 @@
         "Masak sampai mendidih pelan dan sayur empuk, lalu angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "sayur_lodeh.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "sayur_lodeh.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "putih"
     },
     {
       "id": "terong_balado",
@@ -206,7 +213,8 @@
         "Aduk perlahan sampai terong terbalut sambal, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "terong_balado.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "terong_balado.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "capcay_kuah",
@@ -233,7 +241,8 @@
         "Masak sampai sayur layu tetapi masih segar, lalu angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "capcay_kuah.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "capcay_kuah.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "urap_sayur",
@@ -262,7 +271,8 @@
         "Aduk sayur rebus dengan kelapa berbumbu sesaat sebelum disajikan."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "urap_sayur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "urap_sayur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "tahu_telur_tomat",
@@ -285,7 +295,8 @@
         "Tambahkan tomat, daun bawang, dan garam, aduk sampai tomat layu, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tahu_telur_tomat.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tahu_telur_tomat.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "tempe_orek",
@@ -312,7 +323,8 @@
         "Aduk di api kecil sampai bumbu meresap dan kering, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tempe_orek.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tempe_orek.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "tempe_mendoan",
@@ -338,7 +350,8 @@
         "Goreng di minyak panas sebentar saja sampai setengah matang dan masih lemas, tiriskan."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tempe_mendoan.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tempe_mendoan.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "kuning"
     },
     {
       "id": "tahu_tempe_bacem",
@@ -367,7 +380,8 @@
         "Goreng sebentar tahu dan tempe bacem sampai kecokelatan, tiriskan."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tahu_tempe_bacem.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tahu_tempe_bacem.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "putih"
     },
     {
       "id": "tahu_isi_sayur",
@@ -394,7 +408,8 @@
         "Celup tahu isi ke adonan, goreng sampai kuning keemasan, tiriskan."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tahu_isi_sayur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tahu_isi_sayur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "oseng_tempe_kacang_panjang",
@@ -420,7 +435,8 @@
         "Bumbui kecap manis dan garam, masak sampai kacang panjang matang, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "oseng_tempe_kacang_panjang.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "oseng_tempe_kacang_panjang.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "tahu_kecap",
@@ -447,7 +463,8 @@
         "Masukkan tahu dan daun bawang, aduk sampai kuah mengental, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tahu_kecap.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tahu_kecap.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "tempe_penyet",
@@ -473,7 +490,8 @@
         "Letakkan tempe di atas sambal lalu penyet, sajikan dengan mentimun dan kemangi."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tempe_penyet.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tempe_penyet.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "tumis_tahu_tauge",
@@ -499,7 +517,8 @@
         "Aduk dengan api besar kurang dari 2 menit supaya tauge tetap renyah, tabur daun bawang."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tumis_tahu_tauge.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tumis_tahu_tauge.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "kering_tempe",
@@ -528,7 +547,8 @@
         "Dinginkan, simpan di wadah tertutup."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "kering_tempe.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "kering_tempe.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "telur_dadar_daun_bawang",
@@ -551,7 +571,8 @@
         "Masak sampai bagian bawah kecokelatan, balik, lalu masak sisi lainnya sebentar."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "telur_dadar_daun_bawang.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "telur_dadar_daun_bawang.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "telur_balado",
@@ -576,7 +597,8 @@
         "Masukkan telur, aduk sampai sambal menempel rata, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "telur_balado.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "telur_balado.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "telur_ceplok_kecap",
@@ -601,7 +623,8 @@
         "Masukkan telur, masak sampai kuah sedikit mengental, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "telur_ceplok_kecap.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "telur_ceplok_kecap.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "semur_telur_kentang",
@@ -628,7 +651,8 @@
         "Masak dengan api kecil sampai kentang empuk dan kuah menyusut, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "semur_telur_kentang.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "semur_telur_kentang.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "putih"
     },
     {
       "id": "orak_arik_telur_sayur",
@@ -653,7 +677,8 @@
         "Bumbui garam, merica, dan daun bawang, aduk rata lalu angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "orak_arik_telur_sayur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "orak_arik_telur_sayur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "nasi_goreng_telur",
@@ -680,7 +705,8 @@
         "Tabur daun bawang, sajikan dengan irisan mentimun."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "nasi_goreng_telur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "nasi_goreng_telur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "mi_rebus_telur_sawi",
@@ -728,7 +754,8 @@
         "Goreng di minyak panas sampai kecokelatan, tiriskan."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "perkedel_kentang.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "perkedel_kentang.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "telur_bumbu_kuning",
@@ -759,7 +786,8 @@
         "Masukkan telur, garam, dan gula, masak sampai kuah sedikit menyusut."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "telur_bumbu_kuning.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "telur_bumbu_kuning.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "kuning"
     },
     {
       "id": "tumis_kol_telur",
@@ -785,7 +813,8 @@
         "Angkat saat kubis layu tetapi masih renyah."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "tumis_kol_telur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "tumis_kol_telur.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "ayam_goreng_bumbu_kuning",
@@ -814,7 +843,8 @@
         "Goreng ayam di minyak panas sampai kuning kecokelatan, tiriskan."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "ayam_goreng_bumbu_kuning.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "ayam_goreng_bumbu_kuning.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "kuning"
     },
     {
       "id": "ayam_kecap",
@@ -842,7 +872,8 @@
         "Masak dengan api kecil sampai kuah mengental dan meresap, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "ayam_kecap.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "ayam_kecap.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "sop_ayam",
@@ -870,7 +901,8 @@
         "Tambahkan kubis, daun bawang, seledri, merica, dan garam, masak sebentar lalu angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "sop_ayam.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "sop_ayam.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "opor_ayam",
@@ -902,7 +934,8 @@
         "Masak beberapa menit lagi dengan api kecil, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "opor_ayam.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "opor_ayam.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "putih"
     },
     {
       "id": "ayam_suwir_pedas",
@@ -929,7 +962,8 @@
         "Aduk sampai bumbu meresap dan agak kering, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "ayam_suwir_pedas.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "ayam_suwir_pedas.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "ikan_kembung_goreng",
@@ -953,7 +987,8 @@
         "Goreng ikan di minyak panas sampai kering di kedua sisi, tiriskan."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "ikan_kembung_goreng.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "ikan_kembung_goreng.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "kuning"
     },
     {
       "id": "ikan_kembung_balado",
@@ -979,7 +1014,8 @@
         "Masukkan ikan, siram dengan sambal, aduk perlahan supaya ikan tidak hancur."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "ikan_kembung_balado.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "ikan_kembung_balado.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "merah"
     },
     {
       "id": "pecel_lele",
@@ -1012,7 +1048,8 @@
         "Sajikan lele dengan sambal, kemangi, dan mentimun."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "pecel_lele.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "pecel_lele.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "kuning"
     },
     {
       "id": "udang_saus_tiram",
@@ -1040,7 +1077,8 @@
         "Masak sebentar sampai kuah mengental, tabur daun bawang, angkat."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "udang_saus_tiram.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "udang_saus_tiram.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "bawang"
     },
     {
       "id": "soto_ayam",
@@ -1078,7 +1116,8 @@
         "Tabur daun bawang dan seledri, beri perasan jeruk nipis."
       ],
       "source": "Disusun tim SmartPantry",
-      "image": { "file": "soto_ayam.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" }
+      "image": { "file": "soto_ayam.webp", "credit": "Ilustrasi AI dibuat dengan Tripo AI (GPT Image 2)", "license": "Aset proyek SmartPantry", "url": "https://studio.tripo3d.ai" },
+      "bumbu": "kuning"
     }
   ]
 }

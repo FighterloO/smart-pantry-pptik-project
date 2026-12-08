@@ -87,6 +87,15 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
                   color: kindOf(recipe).gradient.last,
                   fontWeight: FontWeight.w800)),
           Text('${recipe.minutes} menit · resep asli ${recipe.portions} porsi'),
+          if (data.bumbu[recipe.bumbu] case final b?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: ActionChip(
+                avatar: Icon(Icons.blender, color: Color(b.color), size: 18),
+                label: Text('${b.name} · bisa meal prep'),
+                onPressed: () => context.go('/prep/bumbu/${b.id}'),
+              ),
+            ),
           const SizedBox(height: 8),
           Row(children: [
             const Text('Porsi'),

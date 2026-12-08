@@ -116,9 +116,13 @@ class Recipe {
     required this.source,
     required this.emb,
     this.image,
+    this.bumbu,
   });
 
   final RecipeImage? image;
+
+  /// Id bumbu dasar (bumbu.json), mis. 'merah'. Null = tanpa bumbu dasar.
+  final String? bumbu;
 
   final String id;
   final String title;
@@ -141,7 +145,44 @@ class Recipe {
         source: j['source'] as String? ?? '',
         emb: _vec(j['emb']),
         image: RecipeImage.fromJson(j['image']),
+        bumbu: j['bumbu'] as String?,
       );
+}
+
+/// Bumbu dasar untuk meal prep: dibuat sekali, dipakai banyak masakan.
+class Bumbu {
+  Bumbu({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.summary,
+    required this.paste,
+    required this.steps,
+    required this.storage,
+  });
+
+  final String id;
+  final String name;
+  final int color; // ARGB
+  final String summary;
+
+  /// catalogId bahan yang masuk ke bumbu halus/tumis.
+  final Set<String> paste;
+  final List<String> steps;
+  final String storage;
+
+  factory Bumbu.fromJson(Map<String, dynamic> j) {
+    final hex = (j['color'] as String? ?? '#5E6B63').replaceFirst('#', '');
+    return Bumbu(
+      id: j['id'] as String,
+      name: j['name'] as String,
+      color: int.parse('FF$hex', radix: 16),
+      summary: j['summary'] as String? ?? '',
+      paste: (j['paste'] as List).cast<String>().toSet(),
+      steps: (j['steps'] as List? ?? const []).cast<String>(),
+      storage: j['storage'] as String? ?? '',
+    );
+  }
 }
 
 class PriceEntry {
@@ -162,12 +203,16 @@ class ReferenceData {
       {required this.catalog,
       required this.recipes,
       required this.prices,
-      required this.priceRegion});
+      required this.priceRegion,
+      this.bumbu = const {}});
 
   final Map<String, CatalogItem> catalog;
   final List<Recipe> recipes;
   final Map<String, PriceEntry> prices;
   final String priceRegion;
+
+  /// Bumbu dasar per id, urutan sesuai bumbu.json.
+  final Map<String, Bumbu> bumbu;
 
   Iterable<CatalogItem> get detectable =>
       catalog.values.where((c) => c.detectable);
@@ -180,6 +225,13 @@ class ReferenceData {
     final cat = await read('catalog.json');
     final rec = await read('recipes.json');
     final pri = await read('prices.json');
+    // bumbu.json opsional (aset lama / bundle uji tanpa file ini).
+    Map<String, dynamic>? bum;
+    try {
+      bum = await read('bumbu.json');
+    } catch (_) {
+      bum = null;
+    }
 
     final items = (cat['items'] as List)
         .map((e) => CatalogItem.fromJson(e as Map<String, dynamic>));
@@ -201,6 +253,10 @@ class ReferenceData {
           .toList(),
       prices: prices,
       priceRegion: pri['region'] as String? ?? 'DKI Jakarta',
+      bumbu: {
+        for (final e in (bum?['items'] as List? ?? const []))
+          (e as Map<String, dynamic>)['id'] as String: Bumbu.fromJson(e),
+      },
     );
   }
 }

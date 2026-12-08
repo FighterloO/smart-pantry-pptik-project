@@ -36,6 +36,6 @@ class OnboardingGate extends ValueNotifier<bool> {
 String? onboardingRedirect({required bool done, required String location}) {
   final atOnboarding = location == '/onboarding';
   if (!done && !atOnboarding) return '/onboarding';
-  if (done && atOnboarding) return '/dapur';
+  if (done && atOnboarding) return '/beranda';
   return null;
 }

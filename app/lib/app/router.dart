@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'motion.dart';
+import '../features/home/home_page.dart';
+import '../features/mealprep/presentation/meal_prep_page.dart';
 import '../features/onboarding/onboarding_gate.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/pantry/presentation/add_item_page.dart';
@@ -16,7 +18,7 @@ import '../features/shopping/presentation/shopping_page.dart';
 /// Dibuat saat pertama dipakai (setelah `OnboardingGate.load()` di `main`),
 /// sehingga `refreshListenable` memakai gerbang yang sudah dimuat.
 final appRouter = GoRouter(
-  initialLocation: '/dapur',
+  initialLocation: '/beranda',
   refreshListenable: OnboardingGate.instance,
   redirect: (_, state) => onboardingRedirect(
     done: OnboardingGate.instance.value,
@@ -27,10 +29,16 @@ final appRouter = GoRouter(
       path: '/onboarding',
       pageBuilder: (_, state) => fadeThroughPage(state, const OnboardingPage()),
     ),
+    // Atur dibuka dari ikon ⚙ di Beranda (di atas bilah navigasi, bisa kembali).
+    GoRoute(
+      path: '/atur',
+      pageBuilder: (_, state) => fadeThroughPage(state, const SettingsPage()),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _HomeShell(shell: shell),
       branches: [
         StatefulShellBranch(routes: [
+          GoRoute(path: '/beranda', builder: (_, __) => const HomePage()),
           GoRoute(
             path: '/dapur',
             builder: (_, __) => const PantryPage(),
@@ -64,17 +72,30 @@ final appRouter = GoRouter(
           ),
         ]),
         StatefulShellBranch(routes: [
-          GoRoute(path: '/belanja', builder: (_, __) => const ShoppingPage()),
+          GoRoute(
+            path: '/prep',
+            builder: (_, __) => const MealPrepPage(),
+            routes: [
+              GoRoute(
+                path: 'bumbu/:id',
+                pageBuilder: (_, state) => fadeThroughPage(
+                  state,
+                  BumbuRecipesPage(bumbuId: state.pathParameters['id']!),
+                ),
+              ),
+            ],
+          ),
         ]),
         StatefulShellBranch(routes: [
-          GoRoute(path: '/atur', builder: (_, __) => const SettingsPage()),
+          GoRoute(path: '/belanja', builder: (_, __) => const ShoppingPage()),
         ]),
       ],
     ),
   ],
 );
 
-/// Bilah navigasi: Dapur · Resep · [+] · Belanja · Atur.
+/// Bilah navigasi: Beranda · Resep · [+] · Meal Prep · Belanja.
+/// Daftar bahan (/dapur) ada di cabang Beranda.
 /// Tombol tengah tidak berpindah tab, tetapi membuka sheet "Tambah bahan".
 class _HomeShell extends StatelessWidget {
   const _HomeShell({required this.shell});
@@ -103,9 +124,9 @@ class _HomeShell extends StatelessWidget {
         },
         destinations: const [
           NavigationDestination(
-              icon: Icon(Icons.kitchen_outlined),
-              selectedIcon: Icon(Icons.kitchen),
-              label: 'Dapur'),
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Beranda'),
           NavigationDestination(
               icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book),
@@ -113,13 +134,13 @@ class _HomeShell extends StatelessWidget {
           NavigationDestination(
               icon: Icon(Icons.add_circle, size: 36), label: 'Tambah'),
           NavigationDestination(
+              icon: Icon(Icons.blender_outlined),
+              selectedIcon: Icon(Icons.blender),
+              label: 'Meal Prep'),
+          NavigationDestination(
               icon: Icon(Icons.shopping_cart_outlined),
               selectedIcon: Icon(Icons.shopping_cart),
               label: 'Belanja'),
-          NavigationDestination(
-              icon: Icon(Icons.tune_outlined),
-              selectedIcon: Icon(Icons.tune),
-              label: 'Atur'),
         ],
       ),
     );

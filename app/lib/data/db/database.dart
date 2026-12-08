@@ -96,6 +96,14 @@ class AppDatabase extends _$AppDatabase {
       (update(pantryItems)..where((t) => t.id.equals(id)))
           .write(PantryItemsCompanion(status: Value(status)));
 
+  /// Hapus permanen (salah input). Untuk "Urungkan", simpan [PantryItem]-nya
+  /// lalu panggil [restorePantryItem].
+  Future<void> deletePantryItem(int id) =>
+      (delete(pantryItems)..where((t) => t.id.equals(id))).go();
+
+  Future<void> restorePantryItem(PantryItem item) =>
+      into(pantryItems).insertOnConflictUpdate(item);
+
   // ---- Belanja ----
   Stream<List<ShoppingItem>> watchShopping() =>
       (select(shoppingItems)..orderBy([(t) => OrderingTerm.asc(t.checked)]))
