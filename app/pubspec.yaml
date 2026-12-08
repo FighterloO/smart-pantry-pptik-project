@@ -50,9 +50,20 @@ dev_dependencies:
   drift_dev: ^2.22.1
   build_runner: ^2.4.13
   mocktail: ^1.0.4
+  flutter_launcher_icons: ^0.14.4
+
+# Ikon aplikasi: dart run flutter_launcher_icons (sumber SVG di assets/icon/README.md)
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#1E6B47"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  min_sdk_android: 26
 
 flutter:
   uses-material-design: true
   assets:
     - assets/data/
     - assets/recipes/
+    - assets/icon/icon_foreground.png

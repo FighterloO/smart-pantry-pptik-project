@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/motion.dart';
+import '../../../core/food_visuals.dart';
 import '../../../core/money.dart';
 import '../../../core/units.dart';
 import '../../../data/db/database.dart';
@@ -30,9 +32,21 @@ class ShoppingPage extends ConsumerWidget {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
-                child: Text(
-                    'Belum ada belanjaan. Buka resep dan tekan "Tambah kekurangan ke belanja".',
-                    textAlign: TextAlign.center),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  EmojiIllustration(
+                    main: '🛒',
+                    around: ['🥕', '🍅', '🥚', '🧅'],
+                    color: Color(0xFF2E8B57),
+                    size: 120,
+                  ),
+                  SizedBox(height: 16),
+                  Text('Belum ada belanjaan',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  SizedBox(height: 4),
+                  Text('Buka resep dan tekan "Tambah kekurangan ke belanja".',
+                      textAlign: TextAlign.center),
+                ]),
               ),
             );
           }
@@ -61,7 +75,12 @@ class ShoppingPage extends ConsumerWidget {
                       child: Text('Untuk: ${recipeTitles.join(', ')}',
                           style: Theme.of(context).textTheme.bodySmall),
                     ),
-                  for (final it in list) _ShoppingTile(item: it),
+                  for (var i = 0; i < list.length; i++)
+                    FadeSlideIn(
+                      key: ValueKey('fade-shop-${list[i].id}'),
+                      index: i,
+                      child: _ShoppingTile(item: list[i]),
+                    ),
                 ],
               ),
             ),
@@ -75,7 +94,9 @@ class ShoppingPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Estimasi total (${list.length} item)'),
-                      Text(formatRupiah(est.total),
+                      CountUpText(
+                          value: est.total,
+                          format: formatRupiah,
                           style: const TextStyle(
                               fontSize: 24, fontWeight: FontWeight.w800)),
                       if (est.missing > 0)
@@ -198,9 +219,21 @@ class _ShoppingTile extends ConsumerWidget {
       ),
       onDismissed: (_) => repo.remove(it.id),
       child: ListTile(
-        leading: Checkbox(
-            value: it.checked,
-            onChanged: (v) => repo.setChecked(it.id, v ?? false)),
+        contentPadding: const EdgeInsets.only(left: 4, right: 8),
+        leading: Row(mainAxisSize: MainAxisSize.min, children: [
+          Checkbox(
+              value: it.checked,
+              onChanged: (v) => repo.setChecked(it.id, v ?? false)),
+          IngredientAvatar(
+            catalogId: it.catalogId,
+            category: ref
+                .watch(referenceDataProvider)
+                .valueOrNull
+                ?.catalog[it.catalogId]
+                ?.category,
+            size: 36,
+          ),
+        ]),
         title: Text(it.name,
             style: it.checked
                 ? const TextStyle(decoration: TextDecoration.lineThrough)

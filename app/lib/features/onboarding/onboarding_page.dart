@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/motion.dart';
 import '../../services/notification_service.dart';
 import 'onboarding_gate.dart';
 
@@ -204,35 +205,45 @@ class _SlideView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CircleAvatar(
-            radius: 48,
-            backgroundColor: theme.colorScheme.primaryContainer,
-            child: Icon(slide.icon,
-                size: 48, color: theme.colorScheme.onPrimaryContainer),
-          ),
-          const SizedBox(height: 28),
-          Text(
-            slide.title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            slide.body,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge,
-          ),
-          if (footer != null) ...[
-            const SizedBox(height: 24),
-            footer!,
+    final Widget art = switch (slide.icon) {
+      Icons.photo_camera_outlined => const AppIllustration(size: 150),
+      Icons.notifications_active_outlined => const EmojiIllustration(
+          main: '🔔',
+          around: ['🥬', '⏰', '🍅', '🥚'],
+          color: Color(0xFFE3A21A),
+        ),
+      _ => const EmojiIllustration(
+          main: '🍳',
+          around: ['📖', '🛒', '🥕', '🧄'],
+          color: Color(0xFF2E8B57),
+        ),
+    };
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            art,
+            const SizedBox(height: 28),
+            Text(
+              slide.title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              slide.body,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge,
+            ),
+            if (footer != null) ...[
+              const SizedBox(height: 24),
+              footer!,
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

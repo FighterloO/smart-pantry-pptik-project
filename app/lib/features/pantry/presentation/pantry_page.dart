@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/motion.dart';
 import '../../../app/theme.dart';
 import '../../../core/expiry.dart';
+import '../../../core/food_visuals.dart';
 import '../../../data/db/database.dart';
+import '../../../data/reference_data.dart';
 import '../../../services/notification_service.dart';
 
 /// Tab Dapur: inventaris terurut dari yang paling dekat kedaluwarsa.
@@ -35,9 +38,20 @@ class _PantryPageState extends ConsumerState<PantryPage> {
             if (_onlySoon && d > 3) return false;
             return _query.isEmpty || it.name.toLowerCase().contains(_query);
           }).toList();
+          final soon = items.where((it) {
+            final d = daysLeft(it.expiryDate, now);
+            return d >= 0 && d <= 1;
+          }).length;
 
           return Column(
             children: [
+              if (soon > 0)
+                FadeSlideIn(
+                  child: _SoonBanner(
+                    count: soon,
+                    onTap: () => setState(() => _onlySoon = true),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: TextField(
@@ -70,8 +84,11 @@ class _PantryPageState extends ConsumerState<PantryPage> {
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                         itemCount: filtered.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (_, i) =>
-                            _PantryTile(item: filtered[i], now: now),
+                        itemBuilder: (_, i) => FadeSlideIn(
+                          key: ValueKey('fade-${filtered[i].id}'),
+                          index: i,
+                          child: _PantryTile(item: filtered[i], now: now),
+                        ),
                       ),
               ),
             ],
@@ -95,6 +112,13 @@ class _PantryTile extends ConsumerWidget {
     final qty = item.qty == item.qty.roundToDouble()
         ? item.qty.toInt().toString()
         : item.qty.toString();
+    final category = item.catalogId == null
+        ? null
+        : ref
+            .watch(referenceDataProvider)
+            .valueOrNull
+            ?.catalog[item.catalogId]
+            ?.category;
 
     return Dismissible(
       key: ValueKey(item.id),
@@ -115,6 +139,8 @@ class _PantryTile extends ConsumerWidget {
       child: Card(
         margin: EdgeInsets.zero,
         child: ListTile(
+          leading:
+              IngredientAvatar(catalogId: item.catalogId, category: category),
           title: Text(item.name,
               style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('$qty ${item.unit} · ${item.storage}'),
@@ -134,6 +160,44 @@ class _PantryTile extends ConsumerWidget {
   }
 }
 
+/// Banner merah lembut: bahan yang kedaluwarsa hari ini/besok. Ketuk = filter "Segera".
+class _SoonBanner extends StatelessWidget {
+  const _SoonBanner({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Material(
+        color: AppColors.cabai.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(children: [
+              const Text('⏰', style: TextStyle(fontSize: 22)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '$count bahan perlu dimasak hari ini atau besok',
+                  style: const TextStyle(
+                      color: AppColors.cabai, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: AppColors.cabai),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.onAdd});
 
@@ -145,8 +209,8 @@ class _EmptyState extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.kitchen_outlined, size: 56),
-          const SizedBox(height: 12),
+          const AppIllustration(size: 128),
+          const SizedBox(height: 20),
           const Text('Dapur masih kosong',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),

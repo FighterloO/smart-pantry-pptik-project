@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'motion.dart';
 import '../features/onboarding/onboarding_gate.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/pantry/presentation/add_item_page.dart';
@@ -24,7 +25,7 @@ final appRouter = GoRouter(
   routes: [
     GoRoute(
       path: '/onboarding',
-      builder: (_, __) => const OnboardingPage(),
+      pageBuilder: (_, state) => fadeThroughPage(state, const OnboardingPage()),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _HomeShell(shell: shell),
@@ -36,11 +37,13 @@ final appRouter = GoRouter(
             routes: [
               GoRoute(
                 path: 'tambah',
-                builder: (_, __) => const AddItemPage(),
+                pageBuilder: (_, state) =>
+                    fadeThroughPage(state, const AddItemPage()),
               ),
               GoRoute(
                 path: 'scan',
-                builder: (_, state) => ScanConfirmPage(photo: state.extra),
+                pageBuilder: (_, state) =>
+                    fadeThroughPage(state, ScanConfirmPage(photo: state.extra)),
               ),
             ],
           ),
@@ -52,8 +55,10 @@ final appRouter = GoRouter(
             routes: [
               GoRoute(
                 path: ':id',
-                builder: (_, state) =>
-                    RecipeDetailPage(recipeId: state.pathParameters['id']!),
+                pageBuilder: (_, state) => fadeThroughPage(
+                  state,
+                  RecipeDetailPage(recipeId: state.pathParameters['id']!),
+                ),
               ),
             ],
           ),

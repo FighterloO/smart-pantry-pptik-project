@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/motion.dart';
+import '../../../core/food_visuals.dart';
 import '../../../core/units.dart';
 import '../../../data/reference_data.dart';
 import '../../../services/notification_service.dart';
@@ -58,7 +60,25 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (recipe.image != null) _RecipePhoto(image: recipe.image!),
+          if (recipe.image != null)
+            _RecipePhoto(image: recipe.image!)
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: LayoutBuilder(
+                builder: (_, c) => RecipeArt(
+                  recipe: recipe,
+                  catalog: data.catalog,
+                  width: c.maxWidth,
+                  height: 170,
+                  radius: 24,
+                ),
+              ),
+            ),
+          Text(kindOf(recipe).label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                  color: kindOf(recipe).gradient.last,
+                  fontWeight: FontWeight.w800)),
           Text('${recipe.minutes} menit · resep asli ${recipe.portions} porsi'),
           const SizedBox(height: 8),
           Row(children: [
@@ -81,7 +101,14 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
           ]),
           const SizedBox(height: 8),
           Text('Bahan', style: theme.textTheme.titleMedium),
-          for (final n in plan.needs) _IngredientTile(need: n),
+          for (var i = 0; i < plan.needs.length; i++)
+            FadeSlideIn(
+              index: i,
+              child: _IngredientTile(
+                need: plan.needs[i],
+                category: data.catalog[plan.needs[i].catalogId]?.category,
+              ),
+            ),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
@@ -102,8 +129,23 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
           Text('Langkah', style: theme.textTheme.titleMedium),
           for (var i = 0; i < recipe.steps.length; i++)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text('${i + 1}. ${recipe.steps[i]}'),
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 13,
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    child: Text('${i + 1}',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: theme.colorScheme.onPrimaryContainer)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(recipe.steps[i])),
+                ],
+              ),
             ),
           const SizedBox(height: 8),
           Text('Sumber: ${recipe.source}', style: theme.textTheme.bodySmall),
@@ -114,6 +156,13 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
               if (byId[n.id] != null)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  leading: RecipeArt(
+                    recipe: byId[n.id]!,
+                    catalog: data.catalog,
+                    width: 48,
+                    height: 48,
+                    radius: 12,
+                  ),
                   title: Text(byId[n.id]!.title),
                   subtitle: Text('kemiripan ${(n.similarity * 100).round()}%'),
                   trailing: const Icon(Icons.chevron_right),
@@ -216,9 +265,10 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
 }
 
 class _IngredientTile extends StatelessWidget {
-  const _IngredientTile({required this.need});
+  const _IngredientTile({required this.need, this.category});
 
   final IngredientNeed need;
+  final String? category;
 
   @override
   Widget build(BuildContext context) {
@@ -239,10 +289,27 @@ class _IngredientTile extends StatelessWidget {
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        short ? Icons.remove_circle_outline : Icons.check_circle,
-        color: short && need.isRequired ? error : null,
-      ),
+      leading: Stack(clipBehavior: Clip.none, children: [
+        IngredientAvatar(
+            catalogId: need.catalogId, category: category, size: 40),
+        Positioned(
+          right: -4,
+          bottom: -4,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              short ? Icons.remove_circle : Icons.check_circle,
+              size: 18,
+              color: short
+                  ? (need.isRequired ? error : Theme.of(context).hintColor)
+                  : Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+      ]),
       title: Text(need.name + (tags.isEmpty ? '' : ' (${tags.join(', ')})')),
       subtitle: subtitle == null ? null : Text(subtitle),
       trailing: Text(formatQty(need.need, need.unit)),

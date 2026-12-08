@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/motion.dart';
 import '../../../core/expiry.dart';
+import '../../../core/food_visuals.dart';
 import '../../../core/money.dart';
 import '../../../data/db/database.dart';
 import '../../../data/reference_data.dart';
@@ -181,22 +183,16 @@ class RecipesPage extends ConsumerWidget {
                   final missing =
                       s.missing.map((id) => catalog[id]?.name ?? id).join(', ');
                   final cost = costs[recipe.id];
-                  return Card(
-                    margin: EdgeInsets.zero,
-                    child: ListTile(
-                      title: Text(recipe.title,
-                          style: const TextStyle(fontWeight: FontWeight.w800)),
-                      subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                                '${recipe.minutes} mnt · ${missing.isEmpty ? 'bahan lengkap' : 'kurang $missing'}'),
-                            if (cost != null) Text(_costLabel(cost)),
-                            const SizedBox(height: 6),
-                            LinearProgressIndicator(
-                                value: s.score.clamp(0, 1).toDouble()),
-                          ]),
-                      trailing: Text('${s.available}/${s.required}'),
+                  return FadeSlideIn(
+                    key: ValueKey('fade-${filter.name}-${recipe.id}'),
+                    index: i,
+                    child: _RecipeCard(
+                      recipe: recipe,
+                      score: s,
+                      catalog: catalog,
+                      detail:
+                          '${recipe.minutes} mnt · ${missing.isEmpty ? 'bahan lengkap' : 'kurang $missing'}',
+                      cost: cost == null ? null : _costLabel(cost),
                       onTap: () => context.go('/resep/${recipe.id}'),
                     ),
                   );
@@ -215,5 +211,99 @@ class RecipesPage extends ConsumerWidget {
     return c.missingPrices == 0
         ? base
         : '$base + ${c.missingPrices} bahan belum ada harga';
+  }
+}
+
+class _RecipeCard extends StatelessWidget {
+  const _RecipeCard({
+    required this.recipe,
+    required this.score,
+    required this.catalog,
+    required this.detail,
+    required this.cost,
+    required this.onTap,
+  });
+
+  final Recipe recipe;
+  final ScoredRecipe score;
+  final Map<String, CatalogItem> catalog;
+  final String detail;
+  final String? cost;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final kind = kindOf(recipe);
+    final complete = score.available == score.required;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(children: [
+            RecipeArt(recipe: recipe, catalog: catalog, width: 76, height: 76),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(recipe.title,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
+                  Text(kind.label,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                          color: kind.gradient.last,
+                          fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text(detail,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall),
+                  if (cost != null)
+                    Text(cost!, style: theme.textTheme.bodySmall),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: score.score.clamp(0, 1).toDouble()),
+                      duration: const Duration(milliseconds: 600),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, v, __) =>
+                          LinearProgressIndicator(value: v, minHeight: 6),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: (complete
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.tertiary)
+                      .withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(
+                  '${score.available}/${score.required}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: complete
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.tertiary,
+                  ),
+                ),
+              ),
+            ]),
+          ]),
+        ),
+      ),
+    );
   }
 }
