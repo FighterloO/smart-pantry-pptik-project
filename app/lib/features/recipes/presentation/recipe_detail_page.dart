@@ -60,21 +60,30 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (recipe.image != null)
-            _RecipePhoto(image: recipe.image!)
-          else
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: LayoutBuilder(
-                builder: (_, c) => RecipeArt(
-                  recipe: recipe,
-                  catalog: data.catalog,
-                  width: c.maxWidth,
-                  height: 170,
-                  radius: 24,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LayoutBuilder(
+                  builder: (_, c) => RecipeArt(
+                    recipe: recipe,
+                    catalog: data.catalog,
+                    width: c.maxWidth,
+                    // foto 4:3; tanpa foto cukup header gradien 170 px
+                    height:
+                        recipe.image != null ? c.maxWidth * 3 / 4 : 170,
+                    radius: 24,
+                  ),
                 ),
-              ),
+                if (recipe.image != null) ...[
+                  const SizedBox(height: 4),
+                  Text(recipe.image!.credit,
+                      style: theme.textTheme.bodySmall),
+                ],
+              ],
             ),
+          ),
           Text(kindOf(recipe).label,
               style: theme.textTheme.labelLarge?.copyWith(
                   color: kindOf(recipe).gradient.last,
@@ -313,38 +322,6 @@ class _IngredientTile extends StatelessWidget {
       title: Text(need.name + (tags.isEmpty ? '' : ' (${tags.join(', ')})')),
       subtitle: subtitle == null ? null : Text(subtitle),
       trailing: Text(formatQty(need.need, need.unit)),
-    );
-  }
-}
-
-class _RecipePhoto extends StatelessWidget {
-  const _RecipePhoto({required this.image});
-
-  final RecipeImage image;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Image.asset(
-              image.assetPath,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const ColoredBox(
-                color: Colors.black12,
-                child: Center(child: Icon(Icons.restaurant, size: 48)),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text('Foto: ${image.credit} · ${image.license}',
-            style: Theme.of(context).textTheme.bodySmall),
-      ]),
     );
   }
 }

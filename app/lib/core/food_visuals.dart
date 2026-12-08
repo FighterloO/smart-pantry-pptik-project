@@ -173,14 +173,40 @@ class RecipeArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final image = recipe.image;
+    if (image != null) {
+      // Foto masakan: didekode seukuran tampilan (bukan 480 px penuh) supaya ringan
+      // di daftar; RepaintBoundary agar tidak ikut digambar ulang saat menggulir.
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      return Hero(
+        tag: 'recipe-art-${recipe.id}',
+        child: RepaintBoundary(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: Image.asset(
+              image.assetPath,
+              width: width,
+              height: height,
+              fit: BoxFit.cover,
+              cacheWidth: (width * dpr).round(),
+              gaplessPlayback: true,
+              errorBuilder: (_, __, ___) => _gradientArt(),
+            ),
+          ),
+        ),
+      );
+    }
+    return Hero(tag: 'recipe-art-${recipe.id}', child: _gradientArt());
+  }
+
+  Widget _gradientArt() {
     final kind = kindOf(recipe);
     final big = height > 120;
     final emojis = recipeEmojis(recipe, catalog, max: big ? 3 : 2);
     final shown = emojis.isEmpty ? const ['🍲'] : emojis;
     final base = big ? height * 0.36 : height * 0.42;
 
-    return Hero(
-      tag: 'recipe-art-${recipe.id}',
+    return RepaintBoundary(
       child: Container(
         width: width,
         height: height,
@@ -220,9 +246,6 @@ class RecipeArt extends StatelessWidget {
                           style: TextStyle(
                             fontSize: i == 0 ? base : base * 0.82,
                             height: 1.1,
-                            shadows: const [
-                              Shadow(blurRadius: 8, color: Colors.black26),
-                            ],
                           ),
                         ),
                       ),

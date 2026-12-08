@@ -9,6 +9,10 @@ Urutan sumber (lihat Bagian 6.8 planning):
 4. Ilustrasi (diberi label "ilustrasi").
 
 Jangan memakai foto dari Cookpad atau situs resep lain.
+
+Saat ini ke-40 gambar adalah **ilustrasi AI** buatan tim di Tripo AI (Generate Image, GPT Image 2,
+rasio 4:3), diperkecil ke 480×360 WebP. Bila nanti ada foto asli, ganti file dengan nama yang sama
+lalu perbarui `credit`/`license` di `recipes.json`.
 Kredit dicatat di `tools/catalog/data/recipes.json` pada field `image`:
 
 ```json
