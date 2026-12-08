@@ -71,15 +71,13 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
                     catalog: data.catalog,
                     width: c.maxWidth,
                     // foto 4:3; tanpa foto cukup header gradien 170 px
-                    height:
-                        recipe.image != null ? c.maxWidth * 3 / 4 : 170,
+                    height: recipe.image != null ? c.maxWidth * 3 / 4 : 170,
                     radius: 24,
                   ),
                 ),
                 if (recipe.image != null) ...[
                   const SizedBox(height: 4),
-                  Text(recipe.image!.credit,
-                      style: theme.textTheme.bodySmall),
+                  Text(recipe.image!.credit, style: theme.textTheme.bodySmall),
                 ],
               ],
             ),
