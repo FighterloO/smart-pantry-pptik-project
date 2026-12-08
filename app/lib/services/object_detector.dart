@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'yolo_detector.dart';
+
 /// Hasil deteksi objek YOLO untuk satu buah bahan.
 class Detection {
   const Detection(
@@ -28,9 +30,7 @@ abstract class ObjectDetector {
   Future<List<Detection>> detect(Uint8List jpeg);
 }
 
-/// Dipakai sampai uji coba YOLO (langkah 06) selesai.
-/// TODO(MB, IAY): ganti dengan implementasi berbasis plugin `ultralytics_yolo`
-/// + model assets/models/bahan_yolo.tflite setelah ekspor TFLite terbukti jalan.
+/// Dipakai bila model YOLO belum ada di aset (atau bukan Android). Lihat `YoloDetector`.
 class UnavailableDetector implements ObjectDetector {
   const UnavailableDetector();
 
@@ -62,5 +62,10 @@ Map<String, int> countByCatalog(Iterable<String?> catalogIdPerBox) {
   return out;
 }
 
-final objectDetectorProvider =
-    Provider<ObjectDetector>((ref) => const UnavailableDetector());
+/// `YoloDetector` bila `assets/models/bahan_yolo.tflite` ada di APK (Android), selain itu
+/// [UnavailableDetector]. Model baru dimuat saat scan pertama.
+final objectDetectorProvider = FutureProvider<ObjectDetector>((ref) async {
+  final d = await createObjectDetector();
+  if (d is YoloDetector) ref.onDispose(d.dispose);
+  return d;
+});

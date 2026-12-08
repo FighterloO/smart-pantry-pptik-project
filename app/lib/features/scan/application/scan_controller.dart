@@ -31,9 +31,10 @@ final scanPipelineBuilderProvider =
     final cfg = await ref.read(modelsConfigProvider.future);
     final labels = await ref.read(yoloLabelsProvider.future);
     final creds = await ref.read(aiCredentialsLoaderProvider)();
+    final detector = await ref.read(objectDetectorProvider.future);
     final provider = creds?.provider ?? preferredProvider(prefs);
     return ScanPipeline(
-      detector: ref.read(objectDetectorProvider),
+      detector: detector,
       catalog: refData.catalog,
       yoloLabels: labels,
       credentials: creds,
