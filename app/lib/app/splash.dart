@@ -71,8 +71,11 @@ class _SplashOverlayState extends ConsumerState<SplashOverlay>
   Widget build(BuildContext context) {
     return Stack(children: [
       widget.child,
+      // Positioned.fill: tanpa ini Stack memberi batas longgar, sehingga
+      // latar hijau hanya selebar isi kolom (layar tampak terpotong).
       if (!_gone)
-        IgnorePointer(
+        Positioned.fill(
+            child: IgnorePointer(
           ignoring: !_visible,
           child: AnimatedOpacity(
             opacity: _visible ? 1 : 0,
@@ -89,7 +92,7 @@ class _SplashOverlayState extends ConsumerState<SplashOverlay>
               child: _SplashView(intro: _intro, dots: _dots),
             ),
           ),
-        ),
+        )),
     ]);
   }
 }
