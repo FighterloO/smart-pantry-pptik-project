@@ -40,6 +40,7 @@ dependencies:
   intl: ^0.20.3 # >=0.20.3 diwajibkan ultralytics_yolo 0.8 (lewat flutter_localizations)
   shared_preferences: ^2.3.3
   url_launcher: ^6.3.1
+  wakelock_plus: ^1.5.2 # layar tetap menyala di mode masak
 
   # Cadangan & pulihkan (alur E)
   share_plus: ^11.0.0

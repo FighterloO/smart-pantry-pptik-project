@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smartpantry/data/reference_data.dart';
+import 'package:smartpantry/features/mealprep/data/meal_prep_store.dart';
 import 'package:smartpantry/features/mealprep/domain/meal_prep.dart';
 import 'package:smartpantry/features/recipes/domain/recipe_stock.dart';
 
@@ -41,6 +44,8 @@ Recipe _recipe(String id, List<RecipeIngredient> ings, {String? bumbu}) =>
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   final catalog = {
     'cabai_merah': _item('cabai_merah', unit: 'gram', grams: 1),
     'bawang_merah': _item('bawang_merah', unit: 'siung', grams: 5),
@@ -118,20 +123,92 @@ void main() {
     expect(cabai.map((n) => n.unit).toList(), ['gram', 'kg']);
   });
 
-  test('MealPrepPlan JSON bolak-balik; JSON rusak → null', () {
-    final p = MealPrepPlan(
-      bumbuId: 'merah',
+  test('CookPlan JSON bolak-balik; JSON rusak → null', () {
+    final p = CookPlan(
       recipeIds: const ['terong_balado', 'telur_balado'],
       createdAt: DateTime(2026, 12, 8, 9),
-      done: const {'bumbu'},
+      done: const {'bumbu:merah'},
     );
-    final back = MealPrepPlan.fromJson(jsonDecode(jsonEncode(p.toJson())))!;
-    expect(back.bumbuId, 'merah');
+    final back = CookPlan.fromJson(jsonDecode(jsonEncode(p.toJson())))!;
     expect(back.recipeIds, p.recipeIds);
-    expect(back.done, {'bumbu'});
+    expect(back.done, {'bumbu:merah'});
     expect(back.createdAt, p.createdAt);
-    expect(MealPrepPlan.fromJson({'bumbuId': 1}), isNull);
-    expect(MealPrepPlan.fromJson('x'), isNull);
+    expect(CookPlan.fromJson({'recipeIds': 1}), isNull);
+    expect(CookPlan.fromJson('x'), isNull);
+  });
+
+  test('rencana v1 (satu bumbu) dipindah: done bumbu → bumbu:<id>', () {
+    final p = CookPlan.fromV1Json({
+      'bumbuId': 'merah',
+      'recipeIds': ['terong_balado'],
+      'createdAt': '2026-12-08T09:00:00.000',
+      'done': ['bumbu', 'terong_balado'],
+    })!;
+    expect(p.done, {'bumbu:merah', 'terong_balado'});
+    expect(CookPlan.fromV1Json({'recipeIds': []}), isNull);
+  });
+
+  test('sharedBumbu: hanya bumbu yang dipakai ≥2 resep', () {
+    final sop = _recipe('sop', [_ing('wortel', 1, 'buah')]);
+    final putih = _recipe('opor', [_ing('telur_ayam', 1, 'butir')],
+        bumbu: 'putih');
+    final groups = sharedBumbu([terong, sop, putih, telur],
+        {'merah': merah, 'putih': merah});
+    expect(groups.length, 1);
+    expect(groups.single.bumbu.id, 'merah');
+    expect(groups.single.recipes.map((r) => r.id),
+        ['terong_balado', 'telur_balado']);
+    expect(groups.single.doneKey, 'bumbu:merah');
+
+    final plan = CookPlan(
+        recipeIds: const ['terong_balado', 'telur_balado', 'sop'],
+        createdAt: DateTime(2026),
+        done: const {'bumbu:merah', 'sop', 'lama'});
+    final recipes = planRecipes(plan, [sop, terong, telur]);
+    expect(recipes.map((r) => r.id), ['terong_balado', 'telur_balado', 'sop']);
+    expect(planProgress(plan, recipes, groups), (2, 4));
+  });
+
+  group('CookPlanNotifier', () {
+    test('tambah, hapus, centang; kosong → null', () async {
+      SharedPreferences.setMockInitialValues({});
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final n = c.read(cookPlanProvider.notifier);
+      expect(await c.read(cookPlanProvider.future), isNull);
+
+      expect(await n.toggleRecipe('a'), isTrue);
+      expect(await n.toggleRecipe('b'), isTrue);
+      await n.toggleDone('a');
+      expect(c.read(cookPlanProvider).value!.recipeIds, ['a', 'b']);
+      expect(c.read(cookPlanProvider).value!.done, {'a'});
+
+      expect(await n.toggleRecipe('a'), isFalse);
+      expect(c.read(cookPlanProvider).value!.done, isEmpty);
+      await n.toggleRecipe('b');
+      expect(c.read(cookPlanProvider).value, isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(planKey), isNull);
+    });
+
+    test('memindahkan rencana meal prep lama', () async {
+      SharedPreferences.setMockInitialValues({
+        'mealprep.plan.v1': jsonEncode({
+          'bumbuId': 'merah',
+          'recipeIds': ['x', 'y'],
+          'createdAt': '2026-12-08T09:00:00.000',
+          'done': ['bumbu'],
+        }),
+      });
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final p = await c.read(cookPlanProvider.future);
+      expect(p!.recipeIds, ['x', 'y']);
+      expect(p.done, {'bumbu:merah'});
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('mealprep.plan.v1'), isNull);
+      expect(prefs.getString(planKey), isNotNull);
+    });
   });
 
   test(

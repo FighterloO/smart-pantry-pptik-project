@@ -12,9 +12,9 @@ Future<void> main() async {
   await initializeDateFormatting('id_ID');
   // Harus sebelum appRouter dipakai: router membaca status onboarding.
   await OnboardingGate.load();
-  // Ketuk pengingat H-2 → tab Resep (planning Bagian 8, langkah notifikasi).
+  // Ketuk pengingat H-2 → tab Masak (planning Bagian 8, langkah notifikasi).
   await NotificationService.instance.init(onTap: (payload) {
-    if (payload == 'resep') appRouter.go('/resep');
+    if (payload == 'resep') appRouter.go('/masak');
   });
   runApp(const ProviderScope(child: SmartPantryApp()));
 }

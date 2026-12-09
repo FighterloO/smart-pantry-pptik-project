@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../app/mascots.dart';
 import '../../../app/motion.dart';
@@ -14,6 +15,7 @@ import '../../../data/db/database.dart';
 import '../../../data/reference_data.dart';
 import '../../../services/notification_service.dart';
 import '../data/shopping_repository.dart';
+import '../domain/share_text.dart';
 import '../domain/shopping_calc.dart';
 
 /// Daftar belanja & estimasi (UC09–UC11): ketuk baris = masuk keranjang.
@@ -26,7 +28,18 @@ class ShoppingPage extends ConsumerWidget {
     final data = ref.watch(referenceDataProvider).valueOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Belanja')),
+      appBar: AppBar(
+        title: const Text('Belanja'),
+        actions: [
+          if (items.valueOrNull?.isNotEmpty ?? false)
+            IconButton(
+              tooltip: 'Kirim daftar',
+              icon: const Icon(Icons.share_rounded),
+              onPressed: () => SharePlus.instance.share(
+                  ShareParams(text: shoppingShareText(items.requireValue))),
+            ),
+        ],
+      ),
       body: items.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Gagal membuka data: $e')),
@@ -36,6 +49,9 @@ class ShoppingPage extends ConsumerWidget {
             for (final it in list)
               if (!it.checked) it
           ];
+          // Rencana dulu, lalu item lain; judul grup hanya bila ada item rencana.
+          final planTodo = todo.where(isPlanItem).toList();
+          final otherTodo = todo.where((it) => !isPlanItem(it)).toList();
           final done = [
             for (final it in list)
               if (it.checked) it
@@ -47,11 +63,23 @@ class ShoppingPage extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
                 children: [
-                  for (var i = 0; i < todo.length; i++)
+                  if (planTodo.isNotEmpty)
+                    const _GroupHeader(
+                        icon: Icons.checklist_rounded, label: 'Rencana'),
+                  for (var i = 0; i < planTodo.length; i++)
                     FadeSlideIn(
-                      key: ValueKey('fade-shop-${todo[i].id}'),
+                      key: ValueKey('fade-shop-${planTodo[i].id}'),
                       index: i,
-                      child: _ShoppingTile(item: todo[i]),
+                      child: _ShoppingTile(item: planTodo[i]),
+                    ),
+                  if (planTodo.isNotEmpty && otherTodo.isNotEmpty)
+                    const _GroupHeader(
+                        icon: Icons.more_horiz_rounded, label: 'Lainnya'),
+                  for (var i = 0; i < otherTodo.length; i++)
+                    FadeSlideIn(
+                      key: ValueKey('fade-shop-${otherTodo[i].id}'),
+                      index: planTodo.length + i,
+                      child: _ShoppingTile(item: otherTodo[i]),
                     ),
                   if (done.isNotEmpty) ...[
                     Padding(
@@ -78,6 +106,27 @@ class ShoppingPage extends ConsumerWidget {
           ]);
         },
       ),
+    );
+  }
+}
+
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
+      child: Row(children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 6),
+        Text(label,
+            style: TextStyle(fontWeight: FontWeight.w900, color: color)),
+      ]),
     );
   }
 }
@@ -307,9 +356,9 @@ class _EmptyShopping extends StatelessWidget {
                   ?.copyWith(fontWeight: FontWeight.w900)),
           const SizedBox(height: 16),
           FilledButton.tonalIcon(
-            onPressed: () => context.go('/resep'),
+            onPressed: () => context.go('/masak'),
             icon: const Icon(Icons.menu_book_rounded),
-            label: const Text('Resep'),
+            label: const Text('Masak'),
           ),
         ]),
       ),

@@ -6,15 +6,15 @@ import '../../../app/motion.dart';
 import '../../../core/food_visuals.dart';
 import '../../../core/units.dart';
 import '../../../data/reference_data.dart';
-import '../../../services/notification_service.dart';
 import '../../../services/recipe_scorer.dart';
 import '../../shopping/data/shopping_repository.dart';
 import '../../shopping/domain/shopping_calc.dart';
 import '../data/cooking_repository.dart';
 import '../domain/recipe_stock.dart';
+import 'plan_toggle.dart';
 
-/// Detail resep: foto + kredit, bahan ada/kurang, langkah, "Masak sekarang" /
-/// "Tambah kekurangan ke belanja", dan "Resep serupa" (vector search).
+/// Detail resep: foto + kredit, bahan ada/kurang, langkah, "Mulai masak" (mode
+/// masak layar penuh), ＋ Rencana, belanja kekurangan, dan "Resep serupa".
 class RecipeDetailPage extends ConsumerStatefulWidget {
   const RecipeDetailPage({super.key, required this.recipeId});
 
@@ -87,15 +87,6 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
                   color: kindOf(recipe).gradient.last,
                   fontWeight: FontWeight.w800)),
           Text('${recipe.minutes} menit · resep asli ${recipe.portions} porsi'),
-          if (data.bumbu[recipe.bumbu] case final b?)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: ActionChip(
-                avatar: Icon(Icons.blender, color: Color(b.color), size: 18),
-                label: Text('${b.name} · bisa meal prep'),
-                onPressed: () => context.go('/prep/bumbu/${b.id}'),
-              ),
-            ),
           const SizedBox(height: 8),
           Row(children: [
             const Text('Porsi'),
@@ -126,21 +117,32 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
               ),
             ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: plan.canCook
-                ? FilledButton.icon(
-                    onPressed: _busy ? null : () => _cook(recipe, plan),
-                    icon: const Icon(Icons.soup_kitchen),
-                    label: const Text('Masak sekarang'),
-                  )
-                : FilledButton.tonalIcon(
-                    onPressed:
-                        _busy ? null : () => _addShortage(recipe, plan, data),
-                    icon: const Icon(Icons.add_shopping_cart),
-                    label: const Text('Tambah kekurangan ke belanja'),
-                  ),
-          ),
+          Row(children: [
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52)),
+                onPressed: () => context.push('/masak/${recipe.id}/mode',
+                    extra: portions),
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: const Text('Mulai masak'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            PlanToggleButton(recipeId: recipe.id, size: 52),
+          ]),
+          if (!plan.canCook)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(44)),
+                onPressed:
+                    _busy ? null : () => _addShortage(recipe, plan, data),
+                icon: const Icon(Icons.add_shopping_cart),
+                label: Text('Belanja ${plan.missingRequired.length} bahan'),
+              ),
+            ),
           const SizedBox(height: 16),
           Text('Langkah', style: theme.textTheme.titleMedium),
           for (var i = 0; i < recipe.steps.length; i++)
@@ -182,70 +184,12 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
                   title: Text(byId[n.id]!.title),
                   subtitle: Text('kemiripan ${(n.similarity * 100).round()}%'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('/resep/${n.id}'),
+                  onTap: () => context.go('/masak/${n.id}'),
                 ),
           ],
         ],
       ),
     );
-  }
-
-  Future<void> _cook(Recipe recipe, RecipeStockPlan plan) async {
-    final unchecked = plan.needs.where((n) => n.uncomparable).toList();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Masak ${plan.portions} porsi?'),
-        content: SingleChildScrollView(
-          child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Stok yang akan dikurangi:'),
-                const SizedBox(height: 8),
-                if (plan.deductions.isEmpty)
-                  const Text('— tidak ada stok yang tercatat untuk resep ini'),
-                for (final d in plan.deductions)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Text('• ${d.name}: −${formatQty(d.take, d.unit)} '
-                        '${d.usedUp ? '(habis)' : '(sisa ${formatQty(d.remaining, d.unit)})'}'),
-                  ),
-                if (unchecked.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text('Tidak dikurangi otomatis karena satuan stok berbeda: '
-                      '${unchecked.map((n) => n.name).join(', ')}. Ubah manual di tab Dapur bila perlu.'),
-                ],
-              ]),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Masak')),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await ref.read(cookingRepositoryProvider).cook(
-            recipeId: recipe.id,
-            plan: plan,
-            cancelReminder: NotificationService.instance.cancel,
-          );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(
-                  'Selamat memasak! Stok dikurangi dan ${recipe.title} masuk riwayat masak.')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
   }
 
   Future<void> _addShortage(

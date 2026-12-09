@@ -27,10 +27,10 @@ class _SmartPantryAppState extends ConsumerState<SmartPantryApp> {
     }, fireImmediately: true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _rescheduleReminders();
-      // Dibuka dari pengingat saat aplikasi tertutup → langsung ke tab Resep.
+      // Dibuka dari pengingat saat aplikasi tertutup → langsung ke tab Masak.
       if (NotificationService.instance.launchPayload == 'resep') {
         NotificationService.instance.launchPayload = null;
-        appRouter.go('/resep');
+        appRouter.go('/masak');
       }
     });
   }

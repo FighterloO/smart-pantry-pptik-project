@@ -10,6 +10,9 @@ import '../../core/food_visuals.dart';
 import '../../data/db/database.dart';
 import '../../data/reference_data.dart';
 import '../mealprep/data/meal_prep_store.dart';
+import '../mealprep/domain/meal_prep.dart';
+import '../recipes/data/cooking_repository.dart';
+import '../recipes/domain/expiry_suggestion.dart';
 import '../recipes/presentation/recipes_page.dart';
 import '../scan/presentation/add_sheet.dart';
 
@@ -22,18 +25,22 @@ class HomePage extends ConsumerWidget {
     final pantry = ref.watch(activePantryProvider).valueOrNull ?? const [];
     final ranked = ref.watch(rankedRecipesProvider).valueOrNull;
     final data = ref.watch(referenceDataProvider).valueOrNull;
-    final plan = ref.watch(mealPrepProvider).valueOrNull;
+    final plan = ref.watch(cookPlanProvider).valueOrNull;
+    final stock = ref.watch(stockRowsProvider).valueOrNull ?? const [];
     final now = DateTime.now();
 
     final soon =
         pantry.where((it) => daysLeft(it.expiryDate, now) <= 3).toList();
     final cookable = ranked?.where((e) => e.$2.missing.isEmpty).length ?? 0;
-    final planSteps = plan == null ? 0 : 1 + plan.recipeIds.length;
-    final planDone = plan == null
-        ? 0
-        : plan.done
-            .where((d) => d == 'bumbu' || plan.recipeIds.contains(d))
-            .length;
+    final planList = plan == null || data == null
+        ? const <Recipe>[]
+        : planRecipes(plan, data.recipes);
+    final (planDone, planSteps) = plan == null || data == null
+        ? (0, 0)
+        : planProgress(plan, planList, sharedBumbu(planList, data.bumbu));
+    final suggestion = ranked == null
+        ? null
+        : expirySuggestion(stock, [for (final e in ranked) e.$1], now);
 
     return Scaffold(
       appBar: AppBar(
@@ -65,28 +72,26 @@ class HomePage extends ConsumerWidget {
           const SizedBox(height: 12),
           FadeSlideIn(
             index: 1,
-            child: Row(children: [
-              Expanded(
-                child: _SmallTile(
-                  colors: const [Color(0xFFF0954F), Color(0xFFC2532A)],
-                  mascot: Mascot.tomat,
-                  title: 'Masak',
-                  badge: cookable > 0 ? '$cookable siap' : null,
-                  onTap: () => context.go('/resep'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SmallTile(
-                  colors: const [Color(0xFF9A7BD0), Color(0xFF5E43A0)],
-                  mascot: Mascot.cabai,
-                  title: 'Meal prep',
-                  badge: plan == null ? null : '$planDone/$planSteps',
-                  onTap: () => context.go('/prep'),
-                ),
-              ),
-            ]),
+            child: _SmallTile(
+              colors: const [Color(0xFFF0954F), Color(0xFFC2532A)],
+              mascot: Mascot.tomat,
+              title: 'Masak',
+              badges: [
+                if (cookable > 0) (Icons.check_circle_rounded, '$cookable siap'),
+                if (planSteps > 0)
+                  (Icons.checklist_rounded, 'Rencana $planDone/$planSteps'),
+              ],
+              onTap: () =>
+                  context.go(planSteps > 0 ? '/masak/rencana' : '/masak'),
+            ),
           ),
+          if (suggestion != null) ...[
+            const SizedBox(height: 12),
+            FadeSlideIn(
+              index: 2,
+              child: _SuggestionCard(suggestion: suggestion, data: data),
+            ),
+          ],
           const SizedBox(height: 22),
           Row(children: [
             Icon(soon.isEmpty ? Icons.kitchen : Icons.alarm,
@@ -255,13 +260,13 @@ class _SmallTile extends StatelessWidget {
     required this.mascot,
     required this.title,
     required this.onTap,
-    this.badge,
+    this.badges = const [],
   });
 
   final List<Color> colors;
   final Mascot mascot;
   final String title;
-  final String? badge;
+  final List<(IconData, String)> badges;
   final VoidCallback onTap;
 
   @override
@@ -270,12 +275,15 @@ class _SmallTile extends StatelessWidget {
       colors: colors,
       onTap: onTap,
       child: SizedBox(
-        height: 138,
+        height: 120,
         child: Stack(children: [
           Positioned(
             right: 6,
             bottom: 4,
-            child: FoodMascot(mascot, size: 78, phase: 0.5),
+            child: Row(children: [
+              FoodMascot(mascot, size: 70, phase: 0.5),
+              const FoodMascot(Mascot.cabai, size: 60, phase: 0.1),
+            ]),
           ),
           Padding(
             padding: const EdgeInsets.all(14),
@@ -287,22 +295,27 @@ class _SmallTile extends StatelessWidget {
                         color: Colors.white,
                         fontSize: 19,
                         fontWeight: FontWeight.w900)),
-                if (badge != null) ...[
-                  const SizedBox(height: 6),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(99),
+                const SizedBox(height: 8),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final (icon, text) in badges)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(icon, size: 14, color: colors.last),
+                        const SizedBox(width: 4),
+                        Text(text,
+                            style: TextStyle(
+                                color: colors.last,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 12)),
+                      ]),
                     ),
-                    child: Text(badge!,
-                        style: TextStyle(
-                            color: colors.last,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 12)),
-                  ),
-                ],
+                ]),
               ],
             ),
           ),
@@ -422,6 +435,78 @@ class _EmptySteps extends StatelessWidget {
                     color: Theme.of(context).colorScheme.outline),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Tomat habis besok → Sambal Goreng": bahan paling cepat basi + resepnya.
+class _SuggestionCard extends StatelessWidget {
+  const _SuggestionCard({required this.suggestion, this.data});
+
+  final ExpirySuggestion suggestion;
+  final ReferenceData? data;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = suggestion.item;
+    final recipe = suggestion.recipe;
+    final color = AppColors.forStatus(statusFor(suggestion.days));
+    final theme = Theme.of(context);
+    return Material(
+      color: color.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.go('/masak/${recipe.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(children: [
+            Stack(clipBehavior: Clip.none, children: [
+              IngredientAvatar(
+                  catalogId: item.catalogId,
+                  category: data?.catalog[item.catalogId]?.category,
+                  size: 48),
+              Positioned(
+                right: -4,
+                top: -4,
+                child: Icon(Icons.alarm_rounded, size: 18, color: color),
+              ),
+            ]),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${item.name} ${daysText(suggestion.days)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: color, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
+                  Row(children: [
+                    const Icon(Icons.arrow_forward_rounded, size: 16),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(recipe.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w900)),
+                    ),
+                  ]),
+                ],
+              ),
+            ),
+            if (data != null)
+              RecipeArt(
+                  recipe: recipe,
+                  catalog: data!.catalog,
+                  width: 52,
+                  height: 52,
+                  radius: 14),
+          ]),
         ),
       ),
     );

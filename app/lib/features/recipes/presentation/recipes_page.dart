@@ -13,6 +13,8 @@ import '../../shopping/data/shopping_repository.dart';
 import '../../shopping/domain/shopping_calc.dart';
 import '../data/cooking_repository.dart';
 import '../domain/recipe_stock.dart';
+import '../../mealprep/data/meal_prep_store.dart';
+import 'plan_toggle.dart';
 
 /// Daftar resep terurut dengan skor Bagian 6.4.
 final rankedRecipesProvider =
@@ -146,7 +148,8 @@ class RecipesPage extends ConsumerWidget {
         : const <String, RecipeCost>{};
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Masak apa hari ini?')),
+      appBar: AppBar(title: const Text('Masak apa?')),
+      bottomNavigationBar: const PlanBar(),
       body: Column(children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -233,7 +236,7 @@ class RecipesPage extends ConsumerWidget {
                       detail:
                           '${recipe.minutes} mnt · ${missing.isEmpty ? 'bahan lengkap' : 'kurang $missing'}',
                       cost: cost == null ? null : _costLabel(cost),
-                      onTap: () => context.go('/resep/${recipe.id}'),
+                      onTap: () => context.go('/masak/${recipe.id}'),
                     ),
                   );
                 },
@@ -340,10 +343,60 @@ class _RecipeCard extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 8),
+              PlanToggleButton(recipeId: recipe.id, size: 40, showSnack: false),
             ]),
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// Bilah hijau "Rencana (n) →" di bawah daftar resep; muncul bila rencana berisi.
+class PlanBar extends ConsumerWidget {
+  const PlanBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = ref.watch(cookPlanProvider).valueOrNull?.recipeIds.length ?? 0;
+    final scheme = Theme.of(context).colorScheme;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      transitionBuilder: (c, a) => SizeTransition(
+          sizeFactor: a,
+          child: FadeTransition(opacity: a, child: c)),
+      child: n == 0
+          ? const SizedBox(width: double.infinity, key: ValueKey(0))
+          : Padding(
+              key: const ValueKey(1),
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+              child: Material(
+                color: scheme.primary,
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => context.go('/masak/rencana'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    child: Row(children: [
+                      Icon(Icons.checklist_rounded, color: scheme.onPrimary),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text('Rencana ($n)',
+                            style: TextStyle(
+                                color: scheme.onPrimary,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800)),
+                      ),
+                      Icon(Icons.arrow_forward_rounded,
+                          color: scheme.onPrimary),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

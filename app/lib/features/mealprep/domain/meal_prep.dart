@@ -2,51 +2,106 @@ import '../../../core/units.dart';
 import '../../../data/reference_data.dart';
 import '../../recipes/domain/recipe_stock.dart';
 
-/// Rencana meal prep: satu bumbu dasar dibuat sekali untuk beberapa masakan.
+/// Rencana masak: beberapa resep pilihan pengguna. Resep yang memakai bumbu dasar
+/// yang sama digabung menjadi satu langkah "buat bumbu sekali" (meal prep otomatis).
 /// Disimpan di HP (SharedPreferences) sebagai JSON.
-class MealPrepPlan {
-  const MealPrepPlan({
-    required this.bumbuId,
+class CookPlan {
+  const CookPlan({
     required this.recipeIds,
     required this.createdAt,
     this.done = const {},
   });
 
-  final String bumbuId;
   final List<String> recipeIds;
   final DateTime createdAt;
 
-  /// Langkah yang sudah dicentang: 'bumbu' dan/atau id resep.
+  /// Langkah yang sudah dicentang: `bumbu:<id>` dan/atau id resep.
   final Set<String> done;
 
-  MealPrepPlan copyWith({List<String>? recipeIds, Set<String>? done}) =>
-      MealPrepPlan(
-        bumbuId: bumbuId,
+  bool contains(String recipeId) => recipeIds.contains(recipeId);
+
+  CookPlan copyWith({List<String>? recipeIds, Set<String>? done}) => CookPlan(
         recipeIds: recipeIds ?? this.recipeIds,
         createdAt: createdAt,
         done: done ?? this.done,
       );
 
   Map<String, dynamic> toJson() => {
-        'bumbuId': bumbuId,
         'recipeIds': recipeIds,
         'createdAt': createdAt.toIso8601String(),
         'done': done.toList(),
       };
 
-  static MealPrepPlan? fromJson(Object? j) {
+  static CookPlan? fromJson(Object? j) {
     if (j is! Map<String, dynamic>) return null;
-    final bumbuId = j['bumbuId'];
     final ids = j['recipeIds'];
-    if (bumbuId is! String || ids is! List) return null;
-    return MealPrepPlan(
-      bumbuId: bumbuId,
+    if (ids is! List) return null;
+    return CookPlan(
       recipeIds: ids.whereType<String>().toList(),
       createdAt:
           DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
       done: (j['done'] as List? ?? const []).whereType<String>().toSet(),
     );
   }
+
+  /// Rencana lama (v1, satu bumbu): `done: ['bumbu']` → `bumbu:<bumbuId>`.
+  static CookPlan? fromV1Json(Object? j) {
+    if (j is! Map<String, dynamic>) return null;
+    final bumbuId = j['bumbuId'];
+    final plan = fromJson(j);
+    if (bumbuId is! String || plan == null) return null;
+    return plan.copyWith(done: {
+      for (final d in plan.done) d == 'bumbu' ? bumbuDoneKey(bumbuId) : d,
+    });
+  }
+}
+
+/// Kunci centang langkah "buat bumbu" di [CookPlan.done].
+String bumbuDoneKey(String bumbuId) => 'bumbu:$bumbuId';
+
+/// Satu bumbu dasar yang dipakai ≥2 resep rencana: cukup dibuat sekali.
+class BumbuGroup {
+  const BumbuGroup(this.bumbu, this.recipes);
+
+  final Bumbu bumbu;
+  final List<Recipe> recipes;
+
+  String get doneKey => bumbuDoneKey(bumbu.id);
+}
+
+/// Kelompokkan resep rencana menurut [Recipe.bumbu]. Hanya bumbu yang dipakai
+/// minimal [minRecipes] resep yang dikembalikan, urut kemunculan pertama.
+List<BumbuGroup> sharedBumbu(List<Recipe> recipes, Map<String, Bumbu> bumbu,
+    {int minRecipes = 2}) {
+  final byBumbu = <String, List<Recipe>>{};
+  for (final r in recipes) {
+    final id = r.bumbu;
+    if (id == null || bumbu[id] == null) continue;
+    (byBumbu[id] ??= []).add(r);
+  }
+  return [
+    for (final e in byBumbu.entries)
+      if (e.value.length >= minRecipes) BumbuGroup(bumbu[e.key]!, e.value),
+  ];
+}
+
+/// Resep rencana yang masih ada di data, sesuai urutan rencana.
+List<Recipe> planRecipes(CookPlan plan, List<Recipe> all) {
+  final byId = {for (final r in all) r.id: r};
+  return [
+    for (final id in plan.recipeIds)
+      if (byId[id] != null) byId[id]!
+  ];
+}
+
+/// Kemajuan rencana: (selesai, total langkah). Langkah = bumbu bersama + resep.
+(int, int) planProgress(
+    CookPlan plan, List<Recipe> recipes, List<BumbuGroup> groups) {
+  final keys = [
+    for (final g in groups) g.doneKey,
+    for (final r in recipes) r.id,
+  ];
+  return (keys.where(plan.done.contains).length, keys.length);
 }
 
 /// Satu baris jumlah bahan (mis. "cabai merah 300 gram").
@@ -114,11 +169,14 @@ Map<String, double> bumbuShares(
   };
 }
 
+/// `recipeId` baris belanja yang berasal dari rencana (dikelompokkan di Belanja).
+const planRecipeId = 'rencana';
+
 /// Semua resep rencana digabung menjadi satu "resep" (porsi asli masing-masing),
 /// supaya [planRecipe] menghitung stok sekali untuk semua masakan.
 Recipe combinedRecipe(List<Recipe> recipes) => Recipe(
-      id: 'mealprep',
-      title: 'Meal prep',
+      id: planRecipeId,
+      title: 'Rencana',
       portions: 1,
       minutes: recipes.fold(0, (s, r) => s + r.minutes),
       ingredients: [for (final r in recipes) ...r.ingredients],
