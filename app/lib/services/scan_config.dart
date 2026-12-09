@@ -12,7 +12,7 @@ import 'quota_counter.dart';
 class ScanPrefs {
   ScanPrefs._();
 
-  /// Penyedia AI pilihan pengguna: `AiProvider.name` ("openRouter" | "gemini").
+  /// Penyedia AI pilihan pengguna: `AiProvider.name` ("openRouter").
   static const provider = 'ai_provider';
 
   /// ID model vision yang diketik pengguna di Atur; mengalahkan `visionPrimary` dari models.json.

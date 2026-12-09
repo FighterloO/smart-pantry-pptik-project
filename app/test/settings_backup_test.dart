@@ -83,7 +83,6 @@ String _models(String updated, {String primary = 'model/a:free'}) =>
           'visionFallback': ['model/b:free', 'model/c:free'],
           'dailyLimit': 50
         },
-        'gemini': {'visionPrimary': 'gemini-x', 'visionFallback': <String>[]},
       },
     });
 
@@ -157,7 +156,7 @@ void main() {
         validateModelsJson({
           'updated': '',
           'providers': {
-            'gemini': {'visionFallback': 'bukan-list'},
+            'openRouter': {'visionFallback': 'bukan-list'},
           },
         }),
         isNotNull,
@@ -291,14 +290,6 @@ void main() {
       expect(req.headers['Authorization'], 'Bearer $key');
     });
 
-    test('Gemini GET /models', () async {
-      final adapter = _FakeAdapter((o) => _text('{"data":[]}', 200));
-      final v = KeyValidator(dio: Dio()..httpClientAdapter = adapter);
-      expect(await v.check(AiProvider.gemini, 'AIza-xyz'), KeyCheck.valid);
-      expect(adapter.requests.single.uri.toString(),
-          'https://generativelanguage.googleapis.com/v1beta/openai/models');
-    });
-
     test('401/403/400 -> invalid, tidak boleh disimpan', () async {
       for (final code in [400, 401, 403]) {
         final v =
@@ -346,28 +337,30 @@ void main() {
 
       final s = const AppSettings()
           .copyWith(
-              provider: AiProvider.gemini,
-              reminderHour: 19,
-              hiddenIngredients: {'udang', 'kacang_tanah'})
-          .withModel(AiProvider.gemini,
-              primary: true, modelId: ' gemini-kustom ')
+              reminderHour: 19, hiddenIngredients: {'udang', 'kacang_tanah'})
+          .withModel(AiProvider.openRouter,
+              primary: true, modelId: ' model-kustom ')
           .withModel(AiProvider.openRouter,
               primary: false, modelId: 'x/y:free');
       await store.write(s);
       final back = (await SettingsStore.open()).read();
       expect(back.toJson(), s.toJson());
-      expect(back.primaryModel[AiProvider.gemini], 'gemini-kustom');
+      expect(back.primaryModel[AiProvider.openRouter], 'model-kustom');
       expect(back.reminderLabel, '19.00');
 
-      await store
-          .write(back.withModel(AiProvider.gemini, primary: true, modelId: ''));
-      expect(store.read().primaryModel.containsKey(AiProvider.gemini), isFalse);
+      await store.write(
+          back.withModel(AiProvider.openRouter, primary: true, modelId: ''));
+      expect(store.read().primaryModel.containsKey(AiProvider.openRouter),
+          isFalse);
     });
 
     test('fromJson toleran terhadap nilai rusak', () {
       final s = AppSettings.fromJson(
           {'provider': 'claude', 'reminderHour': 99, 'hiddenIngredients': 'x'});
       expect(s.provider, AiProvider.openRouter);
+      // pengaturan lama yang masih memilih Gemini jatuh ke OpenRouter
+      expect(AppSettings.fromJson({'provider': 'gemini'}).provider,
+          AiProvider.openRouter);
       expect(s.reminderHour, 7);
       expect(s.hiddenIngredients, isEmpty);
     });

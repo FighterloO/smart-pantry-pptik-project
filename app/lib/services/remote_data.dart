@@ -62,7 +62,7 @@ String? validatePricesJson(Object? json) {
   return null;
 }
 
-/// `models.json`: `{"updated": str, "providers": {"openRouter"|"gemini": {"visionPrimary": str,
+/// `models.json`: `{"updated": str, "providers": {"openRouter": {"visionPrimary": str,
 /// "visionFallback": [str], "embedModel": str?, "dailyLimit": int?}}}`.
 String? validateModelsJson(Object? json) {
   if (json is! Map<String, dynamic>) return 'Bukan objek JSON.';

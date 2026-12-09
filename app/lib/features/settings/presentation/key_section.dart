@@ -9,7 +9,6 @@ import '../../../services/settings_store.dart';
 /// Halaman pembuatan key gratis tiap penyedia.
 String keyPageUrl(AiProvider p) => switch (p) {
       AiProvider.openRouter => 'https://openrouter.ai/keys',
-      AiProvider.gemini => 'https://aistudio.google.com/apikey',
     };
 
 List<String> _guideSteps(AiProvider p) => switch (p) {
@@ -19,13 +18,6 @@ List<String> _guideSteps(AiProvider p) => switch (p) {
           'Salin key yang diawali "sk-or-v1-". Key hanya ditampilkan sekali.',
           'Kembali ke sini, tempel key, lalu tekan "Simpan key".',
           'Model gratis (akhiran ":free") cukup untuk scan, tanpa saldo. Batas ±50 permintaan/hari.',
-        ],
-      AiProvider.gemini => const [
-          'Buka aistudio.google.com lalu masuk dengan akun Google.',
-          'Tekan "Get API key" lalu "Create API key".',
-          'Salin key yang diawali "AIza".',
-          'Kembali ke sini, pilih Gemini, tempel key, lalu tekan "Simpan key".',
-          'Tingkat gratis Gemini cukup untuk pemakaian rumah tangga.',
         ],
     };
 
@@ -81,7 +73,7 @@ Future<void> showKeyGuide(BuildContext context, AiProvider p) =>
       ),
     );
 
-/// Bagian "Kunci API · penyedia AI": pilih penyedia, tempel key, verifikasi, ganti, hapus.
+/// Bagian "Kunci API" OpenRouter: tempel key, verifikasi, ganti, hapus.
 class KeySection extends ConsumerStatefulWidget {
   const KeySection({super.key});
 
@@ -105,17 +97,6 @@ class _KeySectionState extends ConsumerState<KeySection> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
-  }
-
-  Future<void> _setProvider(AiProvider p) async {
-    setState(() {
-      _editing = false;
-      _error = null;
-      _keyCtrl.clear();
-    });
-    await ref
-        .read(settingsProvider.notifier)
-        .change((s) => s.copyWith(provider: p));
   }
 
   Future<void> _save(AiProvider p) async {
@@ -186,15 +167,6 @@ class _KeySectionState extends ConsumerState<KeySection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<AiProvider>(
-          segments: [
-            for (final p in AiProvider.values)
-              ButtonSegment(value: p, label: Text(p.label))
-          ],
-          selected: {provider},
-          onSelectionChanged: _busy ? null : (s) => _setProvider(s.first),
-        ),
-        const SizedBox(height: 12),
         if (info.isLoading)
           const LinearProgressIndicator()
         else if (saved != null && !_editing)

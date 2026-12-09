@@ -16,7 +16,7 @@ String _fmtDate(DateTime? d) => d == null
     ? 'tanggal belum ada'
     : DateFormat('d MMM yyyy', 'id_ID').format(d);
 
-/// Tab Atur (mockup layar 6): penyedia + key, model, pengingat, preferensi makanan,
+/// Tab Atur (mockup layar 6): key OpenRouter, model, pengingat, preferensi makanan,
 /// harga & cadangan, bantuan, catatan privasi.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -28,7 +28,7 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: const [
-          _Header('Kunci API · penyedia AI'),
+          _Header('Kunci API OpenRouter'),
           KeySection(),
           _Header('Model AI'),
           _ModelSection(),
@@ -216,7 +216,7 @@ class _ModelPickerState extends State<_ModelPicker> {
                 enableSuggestions: false,
                 decoration: const InputDecoration(
                   labelText: 'ID model kustom',
-                  hintText: 'mis. google/gemini-2.0-flash-exp:free',
+                  hintText: 'mis. google/gemma-4-31b-it:free',
                 ),
                 onSubmitted: (v) {
                   if (v.trim().isNotEmpty) Navigator.pop(context, v.trim());

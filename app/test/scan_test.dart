@@ -43,7 +43,7 @@ class FakeAi implements AiClient {
   final calls = <AiCall>[];
 
   @override
-  AiProvider get provider => AiProvider.gemini;
+  AiProvider get provider => AiProvider.openRouter;
 
   @override
   Future<String> ask({
@@ -148,7 +148,7 @@ void main() {
   ScanPipeline pipeline({
     ObjectDetector detector = const UnavailableDetector(),
     FakeAi? ai,
-    AiCredentials? creds = const AiCredentials(AiProvider.gemini, 'kunci-uji'),
+    AiCredentials? creds = const AiCredentials(AiProvider.openRouter, 'kunci-uji'),
     ModelChoice models = const ModelChoice('m-utama', ['m-cadangan']),
     Map<int, String> labels = const {},
   }) {
@@ -507,15 +507,17 @@ void main() {
             'visionFallback': ['b', 'a', ''],
             'dailyLimit': 50,
           },
-          'gemini': {'visionPrimary': '', 'visionFallback': <String>[]},
+          // data lama dari repo: penyedia yang sudah dihapus diabaikan
+          'gemini': {'visionPrimary': 'g', 'visionFallback': <String>[]},
         },
       });
+      expect(cfg.providers.keys, [AiProvider.openRouter]);
       expect(cfg.choiceFor(AiProvider.openRouter).chain, ['a', 'b']);
       expect(cfg.choiceFor(AiProvider.openRouter, override: 'x').chain,
           ['x', 'b', 'a']);
-      expect(cfg.choiceFor(AiProvider.gemini).isEmpty, isTrue);
-      expect(
-          cfg.dailyLimitFor(AiProvider.gemini), ModelsConfig.defaultDailyLimit);
+      expect(cfg.dailyLimitFor(AiProvider.openRouter), 50);
+      expect(const ModelsConfig({}).dailyLimitFor(AiProvider.openRouter),
+          ModelsConfig.defaultDailyLimit);
     });
   });
 }

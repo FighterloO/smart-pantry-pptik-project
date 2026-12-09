@@ -94,7 +94,7 @@ extension KeyCheckMessage on KeyCheck {
 }
 
 /// Panggilan ringan untuk memastikan key benar sebelum disimpan (Planning 6.x "Validasi key"):
-/// OpenRouter `GET {baseUrl}/key`, Gemini `GET {baseUrl}/models`.
+/// OpenRouter `GET {baseUrl}/key`.
 ///
 /// Sengaja tanpa LogInterceptor dan tanpa meneruskan DioException ke luar,
 /// supaya header Authorization (berisi key) tidak pernah tercetak ke log.
@@ -110,7 +110,6 @@ class KeyValidator {
 
   static String checkUrl(AiProvider p) => switch (p) {
         AiProvider.openRouter => '${p.baseUrl}/key',
-        AiProvider.gemini => '${p.baseUrl}/models',
       };
 
   Future<KeyCheck> check(AiProvider p, String key) async {
@@ -142,7 +141,6 @@ class KeyValidator {
 
   static KeyCheck fromStatus(int? code) {
     if (code == 200) return KeyCheck.valid;
-    // Gemini membalas 400 "API key not valid" untuk key yang salah.
     if (code == 400 || code == 401 || code == 403) return KeyCheck.invalid;
     return KeyCheck.unknown;
   }

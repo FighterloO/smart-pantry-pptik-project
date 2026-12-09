@@ -3,10 +3,11 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-/// Penyedia AI yang didukung. Keduanya memakai format OpenAI (chat/completions).
+/// Penyedia AI: hanya OpenRouter (model ":free" tanpa saldo). Gemini dihapus
+/// karena tidak ada tingkat gratis yang bisa diandalkan. Tetap enum supaya
+/// penyedia lain berformat OpenAI (chat/completions) mudah ditambah lagi.
 enum AiProvider {
-  openRouter('OpenRouter', 'https://openrouter.ai/api/v1'),
-  gemini('Gemini', 'https://generativelanguage.googleapis.com/v1beta/openai');
+  openRouter('OpenRouter', 'https://openrouter.ai/api/v1');
 
   const AiProvider(this.label, this.baseUrl);
 
