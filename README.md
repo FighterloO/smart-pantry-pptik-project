@@ -89,5 +89,10 @@ python tools/catalog/build_index.py --embed    # + embedding (butuh EMBED_API_KE
 
 ## Lisensi
 
-Direncanakan **AGPL-3.0** (mengikuti Ultralytics YOLO). File `LICENSE` ditambahkan lewat GitHub
-(Add file → Create new file → `LICENSE` → Choose a license template → GNU AGPLv3).
+**GNU AGPL-3.0**, lihat [`LICENSE`](LICENSE). Dipilih karena aplikasi memakai Ultralytics YOLO
+(plugin `ultralytics_yolo`) yang juga berlisensi AGPL-3.0. Siapa pun boleh memakai, mengubah, dan
+membagikan kode ini, asalkan versi turunannya (termasuk yang dijalankan sebagai layanan) juga
+dibuka dengan lisensi yang sama.
+
+Ilustrasi resep di `app/assets/recipes/` adalah aset proyek (lihat README di folder itu); data harga
+bersumber dari Info Pangan Jakarta.
